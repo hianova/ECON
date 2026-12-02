@@ -103,7 +103,19 @@ ring0-gate: hygiene-gate flow-dep $(ECON_FLOW) $(ECON_ABI_H) $(ECON_FIR)
 		'#include <stdio.h>' \
 		'static flow_ir_prog_t g_prog;' \
 		'static uint8_t g_buf[FLOW_IR_MAX_FILE_BYTES];' \
-		'int main(void) {' \
+		'static int r0_is_help(const char *s) {' \
+		'  if (!s) return 0;' \
+		'  if (s[0] == '\''-'\'' && s[1] == '\''h'\'' && s[2] == '\''\0'\'') return 1;' \
+		'  if (s[0] == '\''-'\'' && s[1] == '\''-'\'' && s[2] == '\''h'\'' && s[3] == '\''e'\'' &&' \
+		'      s[4] == '\''l'\'' && s[5] == '\''p'\'' && s[6] == '\''\0'\'') return 1;' \
+		'  return 0;' \
+		'}' \
+		'int main(int argc, char **argv) {' \
+		'  if (argc >= 2 && r0_is_help(argv[1])) {' \
+		'    printf("Usage: econ_ring0_gate [--help|-h]\n");' \
+		'    printf("  Verifies WireFrame64, ECN2 wire codec, and %s (Pure-GPR).\n", "$(ECON_FIR)");' \
+		'    return 0;' \
+		'  }' \
 		'  if (ECON_TOTAL_CELLS != 2U) return 1;' \
 		'  econ_wire_frame_t wf = {UINT64_C(0x45434F4E57495231), 1ULL, 2ULL, 3ULL, 4ULL, INT64_C(22500) * FLOW_Q16_ONE, 1U, 3U, 9ULL};' \
 		'  uint8_t wire[64]; econ_wire_frame_pack_bytes(wire, &wf);' \

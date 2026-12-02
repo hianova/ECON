@@ -86,6 +86,22 @@ def main() -> None:
     assert f_sp["searu_shortfall"] >= 0.0 and f_sp["shock_horizon_margin"] <= 1e6
     sess.close()
 
+    # ABI seal, symbol & SHA-256 verification checks
+    info = EconFastSession.abi_info()
+    assert info["abi_seal"] == EconFastSession.EXPECTED_ABI_SEAL
+    assert len(str(info["lib_sha256"])) == 64
+    for bad_call in (
+        lambda: EconFastSession._load_lib("/nonexistent/libecon.dylib"),
+        lambda: EconFastSession._load_lib(expected_sha256="0" * 64),
+        lambda: EconFastSession._load_lib("/usr/lib/libSystem.B.dylib"),
+    ):
+        raised = False
+        try:
+            bad_call()
+        except (FileNotFoundError, RuntimeError):
+            raised = True
+        assert raised, "Expected EconFastSession._load_lib to reject invalid/mismatched library"
+
     # 22/22 Zero-FP-Trust Tamper-Rejection Suite
     cert_dir = "build/certs"
     with tempfile.TemporaryDirectory() as tmp:

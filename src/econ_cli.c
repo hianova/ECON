@@ -19,7 +19,7 @@ static void print_usage(void) {
     printf("ECON v%s — Institutional Safety-Margin Theory & Formal Commercial DRC/LVS Auditor\n",
            ECON_VERSION_STRING);
     printf("Usage:\n");
-    printf("  econ_cli --version | selftest | cert-verify <cert.json> [--no-hash]\n");
+    printf("  econ_cli --version | --help | -h | selftest | cert-verify <cert.json> [--no-hash]\n");
     printf("  econ_cli arb-scan <chain.csv> [--json f] [--cert c] [--emit-lean l --name M]\n");
     printf("  econ_cli mot-bound <mkt.csv> [--payoff fwd_start|var_swap|lookback] [--param P] [--json f] [--cert c] [--emit-lean l --name M]\n");
     printf("  econ_cli risk-dro <risk.json> [--alpha A] [--json f] [--cert c] [--emit-lean l --name M]\n");
@@ -836,6 +836,11 @@ static void parse_common_flags(int argc, char **argv, int start_idx,
 
 int main(int argc, char **argv) {
     if (argc < 2) { print_usage(); return 1; }
+    if (strcmp(argv[1], "--help") == 0 || strcmp(argv[1], "-h") == 0 ||
+        strcmp(argv[1], "help") == 0) {
+        print_usage();
+        return 0;
+    }
     if (strcmp(argv[1], "--version") == 0) {
         printf("ECON %s\n", ECON_VERSION_STRING);
         return 0;

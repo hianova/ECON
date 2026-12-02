@@ -4,11 +4,27 @@
 from __future__ import annotations
 
 import ctypes
+import hashlib
 import json
 import os
 import subprocess
 import sys
 import tempfile
+
+
+def _fnv1a64(text: str) -> int:
+    h = 0xCBF29CE484222325
+    for b in text.encode("utf-8"):
+        h = ((h ^ b) * 0x100000001B3) & 0xFFFFFFFFFFFFFFFF
+    return h
+
+
+def _sha256_file(path: str) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
 
 
 class EconEngine:
@@ -157,15 +173,76 @@ class EconFastSession:
     """In-process persistent ctypes clearing & MS session over build/libecon.{dylib,so}."""
 
     _LIB_CACHE: dict[str, ctypes.CDLL] = {}
+    _LIB_META: dict[str, dict[str, str | int]] = {}
+    EXPECTED_ABI_SCHEMA = (
+        "econ:v=2.0.0:wire=1:sz_cert=37528:sz_net=8480:sz_wire=152:"
+        "syms=econ_clear_session_create,econ_clear_session_destroy,"
+        "econ_clear_session_sweep,econ_fast_ms_eval,econ_fast_agency_eval,"
+        "econ_fast_adverse_eval,econ_fast_margin_eval,econ_fast_supply_eval"
+    )
+    EXPECTED_ABI_SEAL = _fnv1a64(EXPECTED_ABI_SCHEMA)
+    REQUIRED_SYMBOLS = (
+        "econ_ffi_abi_seal",
+        "econ_ffi_abi_schema",
+        "econ_clear_session_create",
+        "econ_clear_session_destroy",
+        "econ_clear_session_sweep",
+        "econ_fast_ms_eval",
+        "econ_fast_agency_eval",
+        "econ_fast_adverse_eval",
+        "econ_fast_margin_eval",
+        "econ_fast_supply_eval",
+    )
 
     @classmethod
-    def _load_lib(cls, lib_path: str | None = None) -> ctypes.CDLL:
+    def _default_lib_path(cls) -> str:
+        ext = "dylib" if sys.platform == "darwin" else "so"
+        return os.path.join("build", f"libecon.{ext}")
+
+    @classmethod
+    def abi_info(cls, lib_path: str | None = None) -> dict[str, str | int]:
         if lib_path is None:
-            ext = "dylib" if sys.platform == "darwin" else "so"
-            lib_path = os.path.join("build", f"libecon.{ext}")
+            lib_path = cls._default_lib_path()
         key = os.path.abspath(lib_path)
+        cls._load_lib(key)
+        return dict(cls._LIB_META[key])
+
+    @classmethod
+    def _load_lib(cls, lib_path: str | None = None, expected_sha256: str | None = None) -> ctypes.CDLL:
+        if lib_path is None:
+            lib_path = cls._default_lib_path()
+        key = os.path.abspath(lib_path)
+        if not os.path.isfile(key):
+            raise FileNotFoundError(f"ECON shared library not found: {key}")
+        lib_sha256 = _sha256_file(key)
+        pinned_sha = expected_sha256 or os.environ.get("ECON_LIB_SHA256")
+        if pinned_sha and lib_sha256.lower() != pinned_sha.strip().lower():
+            raise RuntimeError(
+                f"ECON shared library SHA-256 mismatch for {key}: "
+                f"got {lib_sha256}, expected {pinned_sha.strip().lower()}"
+            )
         if key not in cls._LIB_CACHE:
             lib = ctypes.CDLL(key)
+            missing = [sym for sym in cls.REQUIRED_SYMBOLS if not hasattr(lib, sym)]
+            if missing:
+                raise RuntimeError(
+                    f"ECON shared library {key} failed ABI symbol check (missing: {', '.join(missing)})"
+                )
+            lib.econ_ffi_abi_seal.argtypes = []
+            lib.econ_ffi_abi_seal.restype = ctypes.c_uint64
+            lib.econ_ffi_abi_schema.argtypes = []
+            lib.econ_ffi_abi_schema.restype = ctypes.c_char_p
+
+            raw_schema = lib.econ_ffi_abi_schema()
+            got_schema = raw_schema.decode("utf-8") if raw_schema else ""
+            got_seal = int(lib.econ_ffi_abi_seal())
+            if got_schema != cls.EXPECTED_ABI_SCHEMA or got_seal != cls.EXPECTED_ABI_SEAL or _fnv1a64(got_schema) != got_seal:
+                raise RuntimeError(
+                    f"ECON FFI ABI seal mismatch for {key}: "
+                    f"got seal=0x{got_seal:016x} schema='{got_schema}', "
+                    f"expected seal=0x{cls.EXPECTED_ABI_SEAL:016x} schema='{cls.EXPECTED_ABI_SCHEMA}'"
+                )
+
             lib.econ_clear_session_create.argtypes = [ctypes.c_char_p]
             lib.econ_clear_session_create.restype = ctypes.c_void_p
             lib.econ_clear_session_destroy.argtypes = [ctypes.c_void_p]
@@ -195,6 +272,12 @@ class EconFastSession:
                 ctypes.c_char_p, ctypes.c_double, ctypes.POINTER(ctypes.c_double)
             ]
             lib.econ_fast_supply_eval.restype = ctypes.c_int
+            cls._LIB_META[key] = {
+                "path": key,
+                "abi_seal": got_seal,
+                "abi_schema": got_schema,
+                "lib_sha256": lib_sha256,
+            }
             cls._LIB_CACHE[key] = lib
         return cls._LIB_CACHE[key]
 

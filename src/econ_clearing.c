@@ -4,6 +4,7 @@
 
 #include <ctype.h>
 #include <math.h>
+#include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -336,4 +337,35 @@ int econ_clear_session_sweep(void *sess, double alpha_fire, double beta_def,
     out_metrics6[4] = res.systemic_shortfall;
     out_metrics6[5] = res.min_bailout_total;
     return 0;
+}
+
+static pthread_once_t g_econ_abi_once = PTHREAD_ONCE_INIT;
+static char g_econ_abi_schema[512];
+static uint64_t g_econ_abi_seal = UINT64_C(0);
+
+static void econ_init_abi_seal(void) {
+    snprintf(g_econ_abi_schema, sizeof(g_econ_abi_schema),
+             "econ:v=%s:wire=%u:sz_cert=%zu:sz_net=%zu:sz_wire=%zu:"
+             "syms=econ_clear_session_create,econ_clear_session_destroy,"
+             "econ_clear_session_sweep,econ_fast_ms_eval,econ_fast_agency_eval,"
+             "econ_fast_adverse_eval,econ_fast_margin_eval,econ_fast_supply_eval",
+             ECON_VERSION_STRING, (unsigned)ECON_WIRE_VERSION,
+             sizeof(econ_cert_record_t), sizeof(econ_clearing_net_t),
+             sizeof(econ_wire_cert_t));
+    uint64_t h = UINT64_C(0xcbf29ce484222325);
+    for (const unsigned char *p = (const unsigned char *)g_econ_abi_schema; *p != '\0'; ++p) {
+        h ^= (uint64_t)(*p);
+        h *= UINT64_C(0x100000001b3);
+    }
+    g_econ_abi_seal = h;
+}
+
+const char *econ_ffi_abi_schema(void) {
+    pthread_once(&g_econ_abi_once, econ_init_abi_seal);
+    return g_econ_abi_schema;
+}
+
+uint64_t econ_ffi_abi_seal(void) {
+    pthread_once(&g_econ_abi_once, econ_init_abi_seal);
+    return g_econ_abi_seal;
 }

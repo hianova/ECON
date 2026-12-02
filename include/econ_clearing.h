@@ -48,6 +48,10 @@ void  econ_clear_session_destroy(void *sess);
 int   econ_clear_session_sweep(void *sess, double alpha_fire, double beta_def,
                                double shock_scale, double *out_metrics6);
 
+/* FFI ABI seal & canonical schema contract for Python ctypes verification */
+uint64_t    econ_ffi_abi_seal(void);
+const char *econ_ffi_abi_schema(void);
+
 #ifdef __cplusplus
 }
 #endif
