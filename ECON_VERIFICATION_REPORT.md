@@ -153,4 +153,11 @@ Independent Pure-Stdlib Golden-Oracle Verification & Lean 4 `leanchecker` Audit 
 | clear_r0(contagion_4) | p_lo=247, init=1, contag=2 | Fraction exact: eq_lo=584<=ext=587 | 0-tol EXACT | PASS |
 | tvar_gate(cap=842) | VaR=777, TVaR_ceil=843, ok=0 | Fraction exact: sum=2527/3 | 0-tol EXACT | PASS |
 | tvar_gate(cap=843) | VaR=777, TVaR_ceil=843, ok=1 | Fraction exact: sum=2527/3 | 0-tol EXACT | PASS |
+| ibnr_asl(boundary_pass) | env=[11417,11645], ceded=2500, ret=6000 | Fraction exact: cons=1, ok=1 | max_diff=0 | PASS |
+| ibnr_asl(underfund_veto) | carried=11416<env_lo=11417, vetoed=1 | Fraction exact: shortfall=1 | max_diff=0 | PASS |
+| ibnr_gate(non_monotone_ldf) | ldf_floor=[1200000, 1500000, 1050000], mono=0, vetoed=1 | Fraction exact: ldf[0]<ldf[1] rejected | max_diff=0 | PASS |
+| asl_gate(exhausted_solvency_veto) | ceded=1000, spill=1500, eff_surp=0<req=1500 | Fraction exact: cons=1, vetoed=1 | max_diff=0 | PASS |
+| EVAL_DB(as_of=2018-12-31) | gross=96230, ceded=0, ok=1 | mode=ro strict-causal, env=[476639,488509] | max_diff=0 | PASS |
+| EVAL_DB(as_of=2021-12-31) | gross=126371, ceded=0, ok=1 | mode=ro strict-causal, env=[365785,381263] | max_diff=0 | PASS |
+| EVAL_DB(as_of=2024-12-31) | gross=3656664, ceded=1000000, ok=0 | mode=ro strict-causal, env=[4626382,5045258] | max_diff=0 | PASS |
 

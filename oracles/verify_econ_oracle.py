@@ -12,6 +12,8 @@ import os
 import subprocess
 import tempfile
 
+from verify_ibnr_asl_oracle import verify_ibnr_asl_suite
+
 
 def run_cli(args: list[str]) -> str:
     res = subprocess.run(["./build/econ_cli"] + args, check=True, capture_output=True, text=True)
@@ -793,6 +795,7 @@ def verify_ring0_exact(bench_dir: str) -> list[tuple[str, str, str, str, str]]:
                 "PASS",
             ))
 
+    out_rows.extend(verify_ibnr_asl_suite("./build/econ_cli"))
     return out_rows
 
 

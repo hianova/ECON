@@ -28,8 +28,8 @@ FLOW_INC_FLAGS := -I"$(FLOW_DIR)/core" -I"$(FLOW_DIR)/sdk"
 
 ECON_CFLAGS  := -std=c17 -O3 -Wall -Wextra -Werror -Wpedantic -Wconversion -Iinclude $(FLOW_INC_FLAGS)
 ECON_LDFLAGS := -lm -pthread
-ECON_HDRS    := include/econ_cert.h include/econ_wire.h include/econ_fin.h include/econ_actuary.h include/econ_clearing.h include/econ_mech.h include/econ_agency.h include/econ_adverse.h include/econ_margin.h include/econ_inst.h include/econ_ring0.h
-ECON_SRCS    := src/econ_cert.c src/econ_fin.c src/econ_actuary.c src/econ_clearing.c src/econ_mech.c src/econ_agency.c src/econ_adverse.c src/econ_margin.c src/econ_inst.c src/econ_ring0.c
+ECON_HDRS    := include/econ_cert.h include/econ_wire.h include/econ_fin.h include/econ_actuary.h include/econ_clearing.h include/econ_mech.h include/econ_agency.h include/econ_adverse.h include/econ_margin.h include/econ_inst.h include/econ_ring0.h include/econ_ibnr_asl_ring0.h
+ECON_SRCS    := src/econ_cert.c src/econ_fin.c src/econ_actuary.c src/econ_clearing.c src/econ_mech.c src/econ_agency.c src/econ_adverse.c src/econ_margin.c src/econ_inst.c src/econ_ring0.c src/econ_ibnr_asl_ring0.c
 
 NOGPR_FLAG   := $(shell $(CC) -mgeneral-regs-only -x c -c /dev/null -o /dev/null 2>/dev/null && echo -mgeneral-regs-only)
 NOJT_FLAG    := $(shell $(CC) -fno-jump-tables -x c -c /dev/null -o /dev/null 2>/dev/null && echo -fno-jump-tables)
@@ -44,11 +44,13 @@ ECON_FLOW     := $(BUILD_DIR)/econ_taifex.flow
 ECON_ABI_H    := $(BUILD_DIR)/econ_ring0_abi.h
 ECON_FIR      := $(BUILD_DIR)/econ_bidask_arb.fir
 RING0_OBJ     := $(BUILD_DIR)/econ_ring0.o
+IBNR_ASL_OBJ  := $(BUILD_DIR)/econ_ibnr_asl_ring0.o
 RING0_GATE_C  := $(BUILD_DIR)/econ_ring0_gate.c
 RING0_GATE_O  := $(BUILD_DIR)/econ_ring0_gate.o
 RING0_GATE    := $(BUILD_DIR)/econ_ring0_gate
 
 ECONCERT_OLN  := $(BUILD_DIR)/EconCert.olean
+IBNR_ASL_OLN  := $(BUILD_DIR)/EconIbnrAsl.olean
 ECON_LIB      := $(BUILD_DIR)/libecon.$(SHLIB_EXT)
 ECON_CLI      := $(BUILD_DIR)/econ_cli
 CERT_DIR      := $(BUILD_DIR)/certs
@@ -67,9 +69,9 @@ hygiene-gate: | $(BUILD_DIR)
 		(echo "ERROR: Econ.lean violates SSOT pure-config rule!" >&2 && exit 1)
 	@econ_lines="$$(wc -l < Econ.lean | tr -d '[:space:]')"; \
 	if [ "$$econ_lines" -gt 150 ]; then echo "ERROR: Econ.lean exceeds 150 lines ($$econ_lines)" >&2; exit 1; fi
-	@! grep -Eq '^[[:space:]]*axiom[[:space:]]|\bsorry\b|native_decide' lean/EconCert.lean || \
-		(echo "ERROR: lean/EconCert.lean contains sorry, axiom, or native_decide!" >&2 && exit 1)
-	@printf '#include "econ_cert.h"\n#include "econ_wire.h"\n#include "econ_fin.h"\n#include "econ_actuary.h"\n#include "econ_clearing.h"\n#include "econ_mech.h"\n#include "econ_agency.h"\n#include "econ_adverse.h"\n#include "econ_margin.h"\n#include "econ_inst.h"\n#include "econ_ring0.h"\nint econ_cpp20_probe(void){ return (int)(sizeof(econ_cert_record_t) + sizeof(econ_wire_cert_t) + sizeof(econ_r0_xol_req_t)); }\n' | \
+	@! grep -Eq '^[[:space:]]*axiom[[:space:]]|\bsorry\b|native_decide' lean/EconCert.lean lean/EconIbnrAsl.lean || \
+		(echo "ERROR: lean/ contains sorry, axiom, or native_decide!" >&2 && exit 1)
+	@printf '#include "econ_cert.h"\n#include "econ_wire.h"\n#include "econ_fin.h"\n#include "econ_actuary.h"\n#include "econ_clearing.h"\n#include "econ_mech.h"\n#include "econ_agency.h"\n#include "econ_adverse.h"\n#include "econ_margin.h"\n#include "econ_inst.h"\n#include "econ_ring0.h"\n#include "econ_ibnr_asl_ring0.h"\nint econ_cpp20_probe(void){ return (int)(sizeof(econ_cert_record_t) + sizeof(econ_wire_cert_t) + sizeof(econ_r0_xol_req_t) + sizeof(econ_r0_ibnr_asl_req_t)); }\n' | \
 		$(CXX) -x c++ -std=c++20 -Wall -Wextra -Wpedantic -Werror -Iinclude $(FLOW_INC_FLAGS) -c - -o $(BUILD_DIR)/.cpp_probe.o
 	@rm -f $(BUILD_DIR)/.cpp_probe.o
 	@echo "  [PASS] Hygiene + Thin Econ.lean (<=150 lines, 0 theorems) + C++20 Header Cleanliness"
@@ -95,21 +97,32 @@ $(ECON_ABI_H) $(ECON_FIR): $(ECON_FLOW)
 $(RING0_OBJ): src/econ_ring0.c include/econ_ring0.h | $(BUILD_DIR)
 	@$(CC) $(CFLAGS_R0_OBJ) -Iinclude $(FLOW_INC_FLAGS) -c src/econ_ring0.c -o $@
 	@test -z "$$(nm -u $@)" || (echo "ERROR: Undefined symbols in $@" >&2 && nm -u $@ >&2 && exit 1)
-	@! objdump -d $@ | grep -Eq '[[:space:]](blr|br|udiv|sdiv)[[:space:]]' || \
+	@! objdump -d $@ | grep -Eq '[[:space:]](blr|br|udiv|sdiv|divq?|idivq?)[[:space:]]' || \
 		(echo "ERROR: Forbidden br/blr/div instruction in $@!" >&2 && exit 1)
 	@! objdump -d $@ | grep -Eq '([[:space:]]|%)(fadd|fsub|fmul|fdiv|scvtf|ucvtf|fcvtzs|fcvtzu|fcmp|fmov)' || \
 		(echo "ERROR: FPU/SIMD instruction leaked into $@!" >&2 && exit 1)
+	@if command -v auditor >/dev/null 2>&1; then auditor bug src/econ_ring0.c -Iinclude $(FLOW_INC_FLAGS) --check-nsw --strict; fi
 
-ring0-gate: hygiene-gate flow-dep $(ECON_FLOW) $(ECON_ABI_H) $(ECON_FIR) $(RING0_OBJ)
-	@echo "=== [Gate 2] Ring-0 320B FLOW + Pure-GPR Bid-Ask Arbitrage .fir + Actuarial/Clearing Kernels ==="
+$(IBNR_ASL_OBJ): src/econ_ibnr_asl_ring0.c include/econ_ibnr_asl_ring0.h | $(BUILD_DIR)
+	@$(CC) $(CFLAGS_R0_OBJ) -Iinclude $(FLOW_INC_FLAGS) -c src/econ_ibnr_asl_ring0.c -o $@
+	@test -z "$$(nm -u $@)" || (echo "ERROR: Undefined symbols in $@" >&2 && nm -u $@ >&2 && exit 1)
+	@! objdump -d $@ | grep -Eq '[[:space:]](blr|br|udiv|sdiv|divq?|idivq?)[[:space:]]' || \
+		(echo "ERROR: Forbidden br/blr/div instruction in $@!" >&2 && exit 1)
+	@! objdump -d $@ | grep -Eq '([[:space:]]|%)(fadd|fsub|fmul|fdiv|scvtf|ucvtf|fcvtzs|fcvtzu|fcmp|fmov)' || \
+		(echo "ERROR: FPU/SIMD instruction leaked into $@!" >&2 && exit 1)
+	@if command -v auditor >/dev/null 2>&1; then auditor bug src/econ_ibnr_asl_ring0.c -Iinclude $(FLOW_INC_FLAGS) --check-nsw --strict; fi
+
+ring0-gate: hygiene-gate flow-dep $(ECON_FLOW) $(ECON_ABI_H) $(ECON_FIR) $(RING0_OBJ) $(IBNR_ASL_OBJ)
+	@echo "=== [Gate 2] Ring-0 320B FLOW + Pure-GPR Bid-Ask Arbitrage .fir + Actuarial/Clearing/IBNR-ASL Kernels ==="
 	@"$(FLOW_BIN)" verify $(ECON_FLOW)
-	@printf '#include "econ_ring0_abi.h"\n#include "econ_wire.h"\n#include "econ_ring0.h"\n#include "flow_ir.h"\nint r0_cpp(void){ return (int)(sizeof(econ_wire_frame_t) + sizeof(econ_manifold_state_t) + sizeof(econ_wire_cert_t) + sizeof(econ_r0_clearing_res_t)); }\n' | \
+	@printf '#include "econ_ring0_abi.h"\n#include "econ_wire.h"\n#include "econ_ring0.h"\n#include "econ_ibnr_asl_ring0.h"\n#include "flow_ir.h"\nint r0_cpp(void){ return (int)(sizeof(econ_wire_frame_t) + sizeof(econ_manifold_state_t) + sizeof(econ_wire_cert_t) + sizeof(econ_r0_clearing_res_t) + sizeof(econ_r0_ibnr_asl_res_t)); }\n' | \
 		$(CXX) -x c++ -std=c++20 -Wall -Wextra -Wpedantic -Werror -Iinclude $(FLOW_INC_FLAGS) -I$(BUILD_DIR) -c - -o $(BUILD_DIR)/.r0_cpp.o
 	@rm -f $(BUILD_DIR)/.r0_cpp.o
 	@printf '%s\n' \
 		'#include "econ_ring0_abi.h"' \
 		'#include "econ_wire.h"' \
 		'#include "econ_ring0.h"' \
+		'#include "econ_ibnr_asl_ring0.h"' \
 		'#include "flow_ir_io.h"' \
 		'#include <stdio.h>' \
 		'static flow_ir_prog_t g_prog;' \
@@ -124,7 +137,7 @@ ring0-gate: hygiene-gate flow-dep $(ECON_FLOW) $(ECON_ABI_H) $(ECON_FIR) $(RING0
 		'int main(int argc, char **argv) {' \
 		'  if (argc >= 2 && r0_is_help(argv[1])) {' \
 		'    printf("Usage: econ_ring0_gate [--help|-h]\n");' \
-		'    printf("  Verifies WireFrame64, ECN2 wire codec, %s, and Ring-0 XoL/Clearing/TVaR (Pure-GPR).\n", "$(ECON_FIR)");' \
+		'    printf("  Verifies WireFrame64, ECN2/EIBA wire codecs, %s, and Ring-0 XoL/Clearing/TVaR/IBNR-ASL (Pure-GPR).\n", "$(ECON_FIR)");' \
 		'    return 0;' \
 		'  }' \
 		'  if (ECON_TOTAL_CELLS != 2U) return 1;' \
@@ -165,7 +178,26 @@ ring0-gate: hygiene-gate flow-dep $(ECON_FLOW) $(ECON_ABI_H) $(ECON_FIR) $(RING0
 		'  econ_r0_tvar_req_t tr = {4U, 0U, 5000, 10000, 850, {900, 100, 800, 200}};' \
 		'  econ_r0_tvar_res_t tres = {0};' \
 		'  if (econ_r0_tvar_gate(&tr, &tres) != ECON_R0_OK || tres.tvar_ceil != 850 || !tres.solvency_ok) return 14;' \
-		'  printf("  [ECON-GPR] WireFrame64 64B + ECN2 (%zuB) + econ_bidask_arb.fir + XoL/Clear/TVaR 0-ULP PASS\n", ecn2_len);' \
+		'  econ_r0_ibnr_asl_req_t jr = {0};' \
+		'  jr.ibnr.n_years = 3U; jr.ibnr.case_included_in_tri = 1U; jr.ibnr.require_monotone_ldf = 1U;' \
+		'  jr.ibnr.factor_scale = ECON_IBNR_FACTOR_SCALE; jr.ibnr.tail_factor_scaled = 1050000;' \
+		'  jr.ibnr.ldf_min_scaled = 1000000; jr.ibnr.ldf_max_scaled = 2500000;' \
+		'  jr.ibnr.tri[0] = 100; jr.ibnr.tri[1] = 150; jr.ibnr.tri[2] = 180;' \
+		'  jr.ibnr.tri[3] = 200; jr.ibnr.tri[4] = 300; jr.ibnr.tri[6] = 250;' \
+		'  jr.ibnr.paid_to_date[0] = 180; jr.ibnr.paid_to_date[1] = 200; jr.ibnr.paid_to_date[2] = 150;' \
+		'  jr.ibnr.case_reserve[1] = 100; jr.ibnr.case_reserve[2] = 100;' \
+		'  jr.ibnr.earned_premium[0] = 300; jr.ibnr.earned_premium[1] = 500; jr.ibnr.earned_premium[2] = 700;' \
+		'  jr.ibnr.elr_scaled[0] = 650000; jr.ibnr.elr_scaled[1] = 700000; jr.ibnr.elr_scaled[2] = 700000;' \
+		'  jr.ibnr.ibnr_held = 350;' \
+		'  jr.asl.n_perils = 2U; jr.asl.deduct_retained_from_surplus = 1U;' \
+		'  jr.asl.attachment_point = 500; jr.asl.limit = 400; jr.asl.surplus = 800; jr.asl.required_reserve = 200;' \
+		'  jr.asl.peril_gross[0] = 400; jr.asl.peril_gross[1] = 350;' \
+		'  econ_r0_ibnr_asl_res_t jres = {0};' \
+		'  if (econ_r0_ibnr_asl_guardrail(&jr, &jres) != ECON_IBNR_OK || !jres.guardrail_ok || !jres.asl.conservation_ok) return 15;' \
+		'  uint8_t eiba[160]; size_t eiba_len = 0U; econ_ibnr_asl_wire_summary_t esum = {0};' \
+		'  if (econ_r0_ibnr_asl_pack_summary(20241231U, &jres, eiba, sizeof(eiba), &eiba_len) != ECON_IBNR_OK) return 16;' \
+		'  if (econ_r0_ibnr_asl_unpack_summary(eiba, eiba_len, &esum) != ECON_IBNR_OK || esum.ceded_agg_loss != 250) return 17;' \
+		'  printf("  [ECON-GPR] WireFrame64 64B + ECN2 (%zuB) + EIBA (%zuB) + econ_bidask_arb.fir + XoL/Clear/TVaR/IBNR-ASL 0-ULP PASS\n", ecn2_len, eiba_len);' \
 		'  return 0;' \
 		'}' > $(RING0_GATE_C)
 	@$(CC) $(CFLAGS_GPR) -Iinclude $(FLOW_INC_FLAGS) -I$(BUILD_DIR) -c $(RING0_GATE_C) -o $(RING0_GATE_O)
@@ -173,7 +205,7 @@ ring0-gate: hygiene-gate flow-dep $(ECON_FLOW) $(ECON_ABI_H) $(ECON_FIR) $(RING0
 		(echo "ERROR: Forbidden br/blr/div instruction in econ_ring0_gate.o!" >&2 && exit 1)
 	@! objdump -d $(RING0_GATE_O) | grep -Eq '([[:space:]]|%)(fadd|fsub|fmul|fdiv|scvtf|ucvtf|fcvtzs|fcvtzu|fcmp|fmov)' || \
 		(echo "ERROR: FPU/SIMD instruction leaked into econ_ring0_gate.o!" >&2 && exit 1)
-	@$(CC) $(CFLAGS_GPR) $(RING0_GATE_O) $(RING0_OBJ) -o $(RING0_GATE)
+	@$(CC) $(CFLAGS_GPR) $(RING0_GATE_O) $(RING0_OBJ) $(IBNR_ASL_OBJ) -o $(RING0_GATE)
 	@$(RING0_GATE)
 	@if [ -x "$(ELE_DIR)/build/ele_bootstrap" ] && [ -f "$(ELE_DIR)/build/pdk_sky130.flow" ]; then \
 		"$(ELE_DIR)/build/ele_bootstrap" --fir-synth $(ECON_FIR) -o $(BUILD_DIR)/econ_bidask_arb.sv --pdk "$(ELE_DIR)/build/pdk_sky130.flow" --gds-out $(BUILD_DIR)/econ_bidask_arb_sky130.gds --verify-fir; \
@@ -182,13 +214,16 @@ ring0-gate: hygiene-gate flow-dep $(ECON_FLOW) $(ECON_ABI_H) $(ECON_FIR) $(RING0
 $(ECONCERT_OLN): lean/EconCert.lean $(FLOW_OLEAN) | $(BUILD_DIR) flow-dep
 	LEAN_PATH="$(FLOW_OLEAN_DIR):$(BUILD_DIR)" $(LEAN) -DwarningAsError=true -o $@ $<
 
+$(IBNR_ASL_OLN): lean/EconIbnrAsl.lean | $(BUILD_DIR)
+	$(LEAN) -DwarningAsError=true -o $@ $<
+
 $(ECON_LIB): $(ECON_SRCS) $(ECON_HDRS) $(FLOW_H) $(SEARU_H) | $(BUILD_DIR)
 	$(CC) $(ECON_CFLAGS) -fPIC $(SHLIB_FLAGS) $(ECON_SRCS) $(ECON_LDFLAGS) -o $@
 
 $(ECON_CLI): src/econ_cli.c $(ECON_SRCS) $(ECON_HDRS) $(FLOW_H) $(SEARU_H) | $(BUILD_DIR)
 	$(CC) $(ECON_CFLAGS) src/econ_cli.c $(ECON_SRCS) $(ECON_LDFLAGS) -o $@
 
-econ-build: hygiene-gate $(ECONCERT_OLN) $(ECON_LIB) $(ECON_CLI)
+econ-build: hygiene-gate $(ECONCERT_OLN) $(IBNR_ASL_OLN) $(ECON_LIB) $(ECON_CLI)
 
 econ-benchmarks:
 	python3 oracles/gen_benchmarks.py
@@ -196,6 +231,18 @@ econ-benchmarks:
 econ-gate: econ-build econ-benchmarks
 	@echo "=== [Gate 3] ECON v2.0.0 8-Pillar Engine, Zero-FP-Trust __int128 Certs & Lean 4 Audits ==="
 	LEAN_PATH="$(FLOW_OLEAN_DIR):$(BUILD_DIR)" leanchecker EconCert
+	LEAN_PATH="$(BUILD_DIR)" leanchecker EconIbnrAsl
+	@python3 -c 'import re; txt=open("lean/EconIbnrAsl.lean").read(); thms=re.findall(r"^\s*theorem\s+(\S+)", txt, re.M); assert len(thms)>=10; open("$(BUILD_DIR)/AxiomAuditIbnr.lean","w").write("import EconIbnrAsl\n" + "".join(f"#print axioms EconIbnrAsl.{t}\n" for t in thms))'
+	@ax_ibnr="$$(LEAN_PATH="$(BUILD_DIR)" $(LEAN) -DwarningAsError=true $(BUILD_DIR)/AxiomAuditIbnr.lean)"; \
+		! printf '%s\n' "$$ax_ibnr" | grep -Eq 'sorryAx|Lean\.ofReduceBool|Lean\.trustCompiler'
+	@if command -v z3 >/dev/null 2>&1; then \
+		z3_out="$$(z3 proofs/econ_ibnr_asl_ring0.smt2)"; \
+		test "$$z3_out" = "$$(printf 'sat\nunsat\nunsat\nunsat\nunsat')" || (echo "ERROR: Z3 QF_NIA proof mismatch: $$z3_out" >&2 && exit 1); \
+		z3 proofs/econ_falsify.smt2 >/dev/null; \
+		echo "  [Z3 PASS] proofs/econ_ibnr_asl_ring0.smt2 (QF_NIA: 1 sat + 4 unsat) & proofs/econ_falsify.smt2 PASS"; \
+	fi
+	@test -z "$$(./$(ECON_CLI) --help 2>&1 >/dev/null)" || (echo "ERROR: --help emitted stderr" >&2 && exit 1)
+	@test -z "$$(./$(ECON_CLI) -h 2>&1 >/dev/null)" || (echo "ERROR: -h emitted stderr" >&2 && exit 1)
 	./$(ECON_CLI) selftest
 	@mkdir -p $(CERT_DIR)
 	./$(ECON_CLI) bench --dir benchmarks --out $(BUILD_DIR)/econ_bench.json --cert-dir $(CERT_DIR)
@@ -219,13 +266,14 @@ econ-gate: econ-build econ-benchmarks
 		LEAN_PATH="$(FLOW_OLEAN_DIR):$(BUILD_DIR)" leanchecker $$m || exit 1; \
 	done
 	python3 oracles/verify_econ_oracle.py --bench $(BUILD_DIR)/econ_bench.json --bench-dir benchmarks --cert-dir $(CERT_DIR) --report ECON_VERIFICATION_REPORT.md
+	python3 oracles/verify_ibnr_asl_oracle.py --cli ./$(ECON_CLI)
 	python3 oracles/test_tools.py
 
 all: hygiene-gate ring0-gate econ-build
 
 test: ring0-gate econ-gate
 	@echo "================================================================================"
-	@echo "   ALL ECON v2.0.0 RING-0, LEAN 4 (39 THMS), 8-PILLAR & INSTITUTIONAL DRC GATES PASS"
+	@echo "   ALL ECON v2.0.0 RING-0, LEAN 4 (49 THMS), Z3 QF_NIA & INSTITUTIONAL GATES PASS"
 	@echo "================================================================================"
 
 verify: test

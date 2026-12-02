@@ -264,6 +264,42 @@ def main() -> None:
         assert tv_veto["vetoed"] == 1 and tv_veto["tvar_ceil"] == 451 and tv_pass["solvency_ok"] == 1
         assert subprocess.run(["build/econ_cli", "tvar-gate", tvar_p, "--alpha-num", "10000", "--alpha-den", "10000"], capture_output=True, text=True).returncode != 0
 
+        # Ring-0 IBNR + Multi-Peril ASL CLI & SDK checks
+        ibnr_asl_p = os.path.join(tmp, "ibnr_asl.json")
+        json.dump({
+            "n_years": 3,
+            "case_included_in_tri": 1,
+            "require_monotone_ldf": 1,
+            "factor_scale": 1000000,
+            "tail_factor_scaled": 1050000,
+            "ldf_min_scaled": 1000000,
+            "ldf_max_scaled": 2500000,
+            "tri": [100, 150, 180, 200, 300, 0, 250, 0, 0],
+            "paid_to_date": [180, 200, 150],
+            "case_reserve": [0, 100, 100],
+            "earned_premium": [300, 500, 700],
+            "elr_scaled": [650000, 700000, 700000],
+            "ibnr_held": 350,
+            "deduct_retained_from_surplus": 1,
+            "attachment_point": 500,
+            "limit": 400,
+            "surplus": 800,
+            "required_reserve": 200,
+            "peril_gross": [300, 250, 200],
+        }, open(ibnr_asl_p, "w"))
+        ir_pass = eng.ibnr_gate(ibnr_asl_p)
+        ir_veto = eng.ibnr_gate(ibnr_asl_p, ibnr_held=10)
+        assert ir_pass["ibnr_gate_ok"] == 1 and ir_veto["reserve_adequate"] == 0 and ir_veto["vetoed"] == 1
+        ar_pass = eng.asl_gate(ibnr_asl_p)
+        ar_veto = eng.asl_gate(ibnr_asl_p, surplus=650)
+        assert ar_pass["conservation_ok"] == 1 and ar_pass["asl_gate_ok"] == 1
+        assert ar_veto["surplus_adequate"] == 0 and ar_veto["vetoed"] == 1
+        jr_pass = eng.ibnr_asl(ibnr_asl_p)
+        jr_veto = eng.ibnr_asl(ibnr_asl_p, ibnr_held=10, surplus=800)
+        assert jr_pass["guardrail_ok"] == 1 and jr_veto["vetoed"] == 1
+        # Invalid negative attachment must be rejected with non-zero exit code
+        assert subprocess.run(["build/econ_cli", "asl-gate", ibnr_asl_p, "--attach", "-1"], capture_output=True, text=True).returncode != 0
+
     print("  [TEST_TOOLS PASS] CLI + EconEngine + EconFastSession + Ring-0 + 22/22 Tamper-Rejection + ECN2 Wire checks PASS")
 
 

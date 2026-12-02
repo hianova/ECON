@@ -191,6 +191,47 @@ class EconEngine:
             args += ["--alpha-num", str(alpha_num), "--alpha-den", str(alpha_den)]
         return self._run_json(args)
 
+    def ibnr_gate(self, json_path: str, ibnr_held: int | None = None) -> dict:
+        args = ["ibnr-gate", json_path]
+        if ibnr_held is not None:
+            args += ["--ibnr-held", str(ibnr_held)]
+        return self._run_json(args)
+
+    def asl_gate(
+        self,
+        json_path: str,
+        surplus: int | None = None,
+        attach: int | None = None,
+        limit: int | None = None,
+    ) -> dict:
+        args = ["asl-gate", json_path]
+        if surplus is not None:
+            args += ["--surplus", str(surplus)]
+        if attach is not None:
+            args += ["--attach", str(attach)]
+        if limit is not None:
+            args += ["--limit", str(limit)]
+        return self._run_json(args)
+
+    def ibnr_asl(
+        self,
+        json_path: str,
+        ibnr_held: int | None = None,
+        surplus: int | None = None,
+        attach: int | None = None,
+        limit: int | None = None,
+    ) -> dict:
+        args = ["ibnr-asl", json_path]
+        if ibnr_held is not None:
+            args += ["--ibnr-held", str(ibnr_held)]
+        if surplus is not None:
+            args += ["--surplus", str(surplus)]
+        if attach is not None:
+            args += ["--attach", str(attach)]
+        if limit is not None:
+            args += ["--limit", str(limit)]
+        return self._run_json(args)
+
 
 class EconFastSession:
     """In-process persistent ctypes clearing & MS session over build/libecon.{dylib,so}."""

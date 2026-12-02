@@ -9,6 +9,7 @@
 #include "econ_margin.h"
 #include "econ_mech.h"
 #include "econ_ring0.h"
+#include "econ_ibnr_asl_ring0.h"
 
 #include <ctype.h>
 #include <inttypes.h>
@@ -40,11 +41,14 @@ static void print_usage(void) {
     printf("  econ_cli xol-tower <xol.json> [--gross G] [--json f]\n");
     printf("  econ_cli clear-r0 <net.json> [--scale S] [--json f]\n");
     printf("  econ_cli tvar-gate <tvar.json> [--capital C] [--alpha-num N --alpha-den D] [--json f]\n");
+    printf("  econ_cli ibnr-gate <ibnr.json> [--ibnr-held H] [--json f]\n");
+    printf("  econ_cli asl-gate <asl.json> [--surplus S] [--attach A] [--limit L] [--json f]\n");
+    printf("  econ_cli ibnr-asl <spec.json> [--ibnr-held H] [--surplus S] [--attach A] [--limit L] [--json f]\n");
     printf("  econ_cli bench --dir <bench_dir> --out <bench.json> --cert-dir <certs_dir>\n");
 }
 
 static int run_selftest(void) {
-    int pass = 0, total = 31;
+    int pass = 0, total = 34;
 
     /* T01: SHA-256 NIST KAT */
     char hex[65];
@@ -585,6 +589,94 @@ static int run_selftest(void) {
     printf("  [T31] Ring-0 Tail-VaR Solvency Gate   : %s (VaR=%" PRId64 ", TVaR_ceil=%" PRId64 ")\n",
            ok31 ? "PASS" : "FAIL", tres31_pass.var_alpha, tres31_pass.tvar_ceil);
 
+    /* T32: Ring-0 IBNR Development-Triangle CL/BF Adequacy & Link-Ratio Gate */
+    econ_r0_ibnr_req_t ireq32;
+    memset(&ireq32, 0, sizeof(ireq32));
+    ireq32.n_years = 3U;
+    ireq32.case_included_in_tri = 1U;
+    ireq32.require_monotone_ldf = 1U;
+    ireq32.factor_scale = ECON_IBNR_FACTOR_SCALE;
+    ireq32.tail_factor_scaled = 1050000;
+    ireq32.ldf_min_scaled = 1000000;
+    ireq32.ldf_max_scaled = 2500000;
+    /* Row 0: 100, 150, 180; Row 1: 200, 300; Row 2: 250 -> ldf0=1.5, ldf1=1.2 */
+    ireq32.tri[0 * 3 + 0] = 100; ireq32.tri[0 * 3 + 1] = 150; ireq32.tri[0 * 3 + 2] = 180;
+    ireq32.tri[1 * 3 + 0] = 200; ireq32.tri[1 * 3 + 1] = 300;
+    ireq32.tri[2 * 3 + 0] = 250;
+    ireq32.paid_to_date[0] = 180; ireq32.case_reserve[0] = 0;
+    ireq32.paid_to_date[1] = 200; ireq32.case_reserve[1] = 100;
+    ireq32.paid_to_date[2] = 150; ireq32.case_reserve[2] = 100;
+    ireq32.earned_premium[0] = 300; ireq32.elr_scaled[0] = 650000;
+    ireq32.earned_premium[1] = 500; ireq32.elr_scaled[1] = 700000;
+    ireq32.earned_premium[2] = 700; ireq32.elr_scaled[2] = 700000;
+    ireq32.ibnr_held = 350;
+    econ_r0_ibnr_res_t ires32_ok, ires32_under, ires32_nonmono;
+    int32_t irc32a = econ_r0_ibnr_gate(&ireq32, &ires32_ok);
+    ireq32.ibnr_held = 10;
+    int32_t irc32b = econ_r0_ibnr_gate(&ireq32, &ires32_under);
+    econ_r0_ibnr_req_t ireq32_nm = ireq32;
+    ireq32_nm.ibnr_held = 400;
+    ireq32_nm.tri[0 * 3 + 2] = 240; /* ldf1 = 240/150 = 1.6 > ldf0 = 1.5 */
+    ireq32_nm.paid_to_date[0] = 240;
+    int32_t irc32c = econ_r0_ibnr_gate(&ireq32_nm, &ires32_nonmono);
+    int ok32 = (irc32a == ECON_IBNR_OK && irc32b == ECON_IBNR_OK && irc32c == ECON_IBNR_OK &&
+                ires32_ok.link_ratios_monotone == 1U && ires32_ok.link_ratios_bounded == 1U &&
+                ires32_ok.ibnr_gate_ok == 1U && ires32_under.reserve_adequate == 0U &&
+                ires32_under.vetoed == 1U && ires32_nonmono.link_ratios_monotone == 0U &&
+                ires32_nonmono.vetoed == 1U);
+    if (ok32) pass++;
+    printf("  [T32] Ring-0 IBNR CL/BF Adequacy Gate  : %s (env=[%" PRId64 ",%" PRId64 "] req_ibnr=%" PRId64 ")\n",
+           ok32 ? "PASS" : "FAIL", ires32_ok.envelope_ult_lo, ires32_ok.envelope_ult_hi,
+           ires32_ok.required_ibnr_lb);
+
+    /* T33: Ring-0 Multi-Peril ASL Conservation & Solvency Veto Gate */
+    econ_r0_ibnr_asl_req_t jreq33;
+    memset(&jreq33, 0, sizeof(jreq33));
+    ireq32.ibnr_held = 350;
+    jreq33.ibnr = ireq32;
+    jreq33.asl.n_perils = 3U;
+    jreq33.asl.deduct_retained_from_surplus = 1U;
+    jreq33.asl.attachment_point = 500;
+    jreq33.asl.limit = 400;
+    jreq33.asl.surplus = 800;
+    jreq33.asl.required_reserve = 200;
+    jreq33.asl.peril_gross[0] = 300;
+    jreq33.asl.peril_gross[1] = 250;
+    jreq33.asl.peril_gross[2] = 200; /* gross=750 -> ret=500, ceded=250, eff_surp=300 >= 200 */
+    econ_r0_ibnr_asl_res_t jres33_ok, jres33_veto;
+    int32_t jrc33a = econ_r0_ibnr_asl_guardrail(&jreq33, &jres33_ok);
+    jreq33.asl.surplus = 650; /* eff_surp=150 < 200 -> hard solvency veto */
+    int32_t jrc33b = econ_r0_ibnr_asl_guardrail(&jreq33, &jres33_veto);
+    int ok33 = (jrc33a == ECON_IBNR_OK && jrc33b == ECON_IBNR_OK &&
+                jres33_ok.asl.conservation_ok == 1U && jres33_ok.asl.bounds_ok == 1U &&
+                jres33_ok.asl.ceded_agg_loss == 250 && jres33_ok.asl.total_retained_loss == 500 &&
+                jres33_ok.guardrail_ok == 1U && jres33_veto.asl.surplus_adequate == 0U &&
+                jres33_veto.vetoed == 1U);
+    if (ok33) pass++;
+    printf("  [T33] Ring-0 Multi-Peril ASL Guardrail: %s (ceded=%" PRId64 ", ret=%" PRId64 ", surp=%" PRId64 ")\n",
+           ok33 ? "PASS" : "FAIL", jres33_ok.asl.ceded_agg_loss,
+           jres33_ok.asl.total_retained_loss, jres33_ok.asl.effective_surplus);
+
+    /* T34: Ring-0 EIBA Explicit-pay_len Wire Codec & Tamper/Truncation Trap */
+    uint8_t eiba34[256];
+    size_t eiba_len34 = 0U;
+    econ_ibnr_asl_wire_summary_t esum34;
+    int ok34 = (econ_r0_ibnr_asl_pack_summary(20241231U, &jres33_ok, eiba34, sizeof(eiba34), &eiba_len34) == ECON_IBNR_OK &&
+                econ_r0_ibnr_asl_unpack_summary(eiba34, eiba_len34, &esum34) == ECON_IBNR_OK &&
+                esum34.as_of_ymd == 20241231U && esum34.guardrail_ok == 1U &&
+                esum34.ceded_agg_loss == 250 && esum34.total_retained_loss == 500);
+    if (ok34) {
+        if (econ_r0_ibnr_asl_unpack_summary(eiba34, eiba_len34 - 1U, &esum34) == ECON_IBNR_OK) ok34 = 0;
+        eiba34[16] ^= 0x01U;
+        if (econ_r0_ibnr_asl_unpack_summary(eiba34, eiba_len34, &esum34) == ECON_IBNR_OK) ok34 = 0;
+        eiba34[16] ^= 0x01U;
+        eiba34[8] = 0xFFU; /* corrupt pay_len */
+        if (econ_r0_ibnr_asl_unpack_summary(eiba34, eiba_len34, &esum34) == ECON_IBNR_OK) ok34 = 0;
+    }
+    if (ok34) pass++;
+    printf("  [T34] Ring-0 EIBA Explicit-pay_len Wire: %s (bytes=%zu)\n",
+           ok34 ? "PASS" : "FAIL", eiba_len34);
+
     printf("  SELFTEST SUMMARY: %d / %d PASSED\n", pass, total);
     return (pass == total) ? 0 : 1;
 }
@@ -1002,6 +1094,125 @@ static int parse_tvar_req_cli(const char *path, econ_r0_tvar_req_t *req) {
     req->n_losses = nl;
     free(buf);
     return 0;
+}
+
+static int parse_ibnr_req_buf(const char *buf, econ_r0_ibnr_req_t *req) {
+    if (!buf || !req) return -1;
+    memset(req, 0, sizeof(*req));
+    const char *v;
+    if ((v = find_json_key_cli(buf, "n_years")) == NULL) return -1;
+    long long ny = strtoll(v, NULL, 10);
+    if (ny < 2 || ny > (long long)ECON_IBNR_MAX_YEARS) return -1;
+    req->n_years = (uint32_t)ny;
+    req->case_included_in_tri = 1U;
+    if ((v = find_json_key_cli(buf, "case_included_in_tri")) != NULL) {
+        req->case_included_in_tri = (strtoll(v, NULL, 10) != 0) ? 1U : 0U;
+    }
+    req->require_monotone_ldf = 1U;
+    if ((v = find_json_key_cli(buf, "require_monotone_ldf")) != NULL) {
+        req->require_monotone_ldf = (strtoll(v, NULL, 10) != 0) ? 1U : 0U;
+    }
+    req->factor_scale = ECON_IBNR_FACTOR_SCALE;
+    if ((v = find_json_key_cli(buf, "factor_scale")) != NULL) req->factor_scale = (int64_t)strtoll(v, NULL, 10);
+    req->tail_factor_scaled = req->factor_scale;
+    if ((v = find_json_key_cli(buf, "tail_factor_scaled")) != NULL) req->tail_factor_scaled = (int64_t)strtoll(v, NULL, 10);
+    req->ldf_min_scaled = req->factor_scale;
+    if ((v = find_json_key_cli(buf, "ldf_min_scaled")) != NULL) req->ldf_min_scaled = (int64_t)strtoll(v, NULL, 10);
+    req->ldf_max_scaled = req->factor_scale * 5;
+    if ((v = find_json_key_cli(buf, "ldf_max_scaled")) != NULL) req->ldf_max_scaled = (int64_t)strtoll(v, NULL, 10);
+    if ((v = find_json_key_cli(buf, "ibnr_held")) != NULL) req->ibnr_held = (int64_t)strtoll(v, NULL, 10);
+
+    uint32_t n_tri = 0U, n_paid = 0U, n_case = 0U, n_prem = 0U, n_elr = 0U;
+    if (parse_i64_array_cli(buf, "tri", req->tri, ECON_IBNR_MAX_YEARS * ECON_IBNR_MAX_YEARS, &n_tri) != 0 ||
+        n_tri != req->n_years * req->n_years) return -1;
+    if (parse_i64_array_cli(buf, "paid_to_date", req->paid_to_date, ECON_IBNR_MAX_YEARS, &n_paid) != 0 ||
+        n_paid != req->n_years) return -1;
+    if (parse_i64_array_cli(buf, "case_reserve", req->case_reserve, ECON_IBNR_MAX_YEARS, &n_case) != 0 ||
+        n_case != req->n_years) return -1;
+    if (parse_i64_array_cli(buf, "earned_premium", req->earned_premium, ECON_IBNR_MAX_YEARS, &n_prem) != 0 ||
+        n_prem != req->n_years) return -1;
+    if (parse_i64_array_cli(buf, "elr_scaled", req->elr_scaled, ECON_IBNR_MAX_YEARS, &n_elr) != 0 ||
+        n_elr != req->n_years) return -1;
+    return 0;
+}
+
+static int parse_asl_req_buf(const char *buf, econ_r0_asl_req_t *req) {
+    if (!buf || !req) return -1;
+    memset(req, 0, sizeof(*req));
+    const char *v;
+    req->deduct_retained_from_surplus = 1U;
+    if ((v = find_json_key_cli(buf, "deduct_retained_from_surplus")) != NULL) {
+        req->deduct_retained_from_surplus = (strtoll(v, NULL, 10) != 0) ? 1U : 0U;
+    }
+    if ((v = find_json_key_cli(buf, "attachment_point")) != NULL) req->attachment_point = (int64_t)strtoll(v, NULL, 10);
+    if ((v = find_json_key_cli(buf, "limit")) != NULL) req->limit = (int64_t)strtoll(v, NULL, 10);
+    if ((v = find_json_key_cli(buf, "surplus")) != NULL) req->surplus = (int64_t)strtoll(v, NULL, 10);
+    if ((v = find_json_key_cli(buf, "required_reserve")) != NULL) req->required_reserve = (int64_t)strtoll(v, NULL, 10);
+
+    uint32_t np = 0U, nd = 0U, ns = 0U;
+    if (parse_i64_array_cli(buf, "peril_gross", req->peril_gross, ECON_ASL_MAX_PERILS, &np) != 0 || np == 0U) {
+        return -1;
+    }
+    req->n_perils = np;
+    if (find_json_key_cli(buf, "peril_deductible") != NULL) {
+        if (parse_i64_array_cli(buf, "peril_deductible", req->peril_deductible, ECON_ASL_MAX_PERILS, &nd) != 0 ||
+            nd != np) return -1;
+    }
+    if (find_json_key_cli(buf, "peril_sublimit") != NULL) {
+        if (parse_i64_array_cli(buf, "peril_sublimit", req->peril_sublimit, ECON_ASL_MAX_PERILS, &ns) != 0 ||
+            ns != np) return -1;
+    }
+    return 0;
+}
+
+static void write_ibnr_json_cli(FILE *fp, const econ_r0_ibnr_res_t *r) {
+    fprintf(fp, "{\"n_years\": %u, \"link_ratios_monotone\": %u, \"link_ratios_bounded\": %u, "
+                "\"link_ratio_ok\": %u, \"reserve_adequate\": %u, \"prudent_envelope_ok\": %u, "
+                "\"ibnr_gate_ok\": %u, \"vetoed\": %u, \"total_paid\": %" PRId64 ", "
+                "\"total_case\": %" PRId64 ", \"total_reported\": %" PRId64 ", \"ibnr_held\": %" PRId64 ", "
+                "\"total_carried\": %" PRId64 ", \"ult_cl_lo\": %" PRId64 ", \"ult_cl_hi\": %" PRId64 ", "
+                "\"ult_bf_lo\": %" PRId64 ", \"ult_bf_hi\": %" PRId64 ", \"envelope_ult_lo\": %" PRId64 ", "
+                "\"envelope_ult_hi\": %" PRId64 ", \"required_ibnr_lb\": %" PRId64 ", "
+                "\"required_ibnr_ub\": %" PRId64 ", \"reserve_margin_lb\": %" PRId64 ", "
+                "\"reserve_margin_ub\": %" PRId64 ", \"ldf_floor\": [",
+            r->n_years, r->link_ratios_monotone, r->link_ratios_bounded, r->link_ratio_ok,
+            r->reserve_adequate, r->prudent_envelope_ok, r->ibnr_gate_ok, r->vetoed,
+            r->total_paid, r->total_case, r->total_reported, r->ibnr_held, r->total_carried,
+            r->ult_cl_lo, r->ult_cl_hi, r->ult_bf_lo, r->ult_bf_hi, r->envelope_ult_lo,
+            r->envelope_ult_hi, r->required_ibnr_lb, r->required_ibnr_ub,
+            r->reserve_margin_lb, r->reserve_margin_ub);
+    for (uint32_t j = 0U; j + 1U < r->n_years; ++j) {
+        fprintf(fp, "%" PRId64 "%s", r->ldf_floor[j], (j + 2U < r->n_years) ? ", " : "");
+    }
+    fprintf(fp, "], \"ldf_ceil\": [");
+    for (uint32_t j = 0U; j + 1U < r->n_years; ++j) {
+        fprintf(fp, "%" PRId64 "%s", r->ldf_ceil[j], (j + 2U < r->n_years) ? ", " : "");
+    }
+    fprintf(fp, "], \"cdf_lo\": [");
+    for (uint32_t j = 0U; j < r->n_years; ++j) {
+        fprintf(fp, "%" PRId64 "%s", r->cdf_lo[j], (j + 1U < r->n_years) ? ", " : "");
+    }
+    fprintf(fp, "], \"cdf_hi\": [");
+    for (uint32_t j = 0U; j < r->n_years; ++j) {
+        fprintf(fp, "%" PRId64 "%s", r->cdf_hi[j], (j + 1U < r->n_years) ? ", " : "");
+    }
+    fprintf(fp, "]}");
+}
+
+static void write_asl_json_cli(FILE *fp, const econ_r0_asl_res_t *a) {
+    fprintf(fp, "{\"n_perils\": %u, \"conservation_ok\": %u, \"bounds_ok\": %u, "
+                "\"treaty_exhausted\": %u, \"within_attachment\": %u, \"surplus_adequate\": %u, "
+                "\"asl_gate_ok\": %u, \"vetoed\": %u, \"gross_agg_loss\": %" PRId64 ", "
+                "\"subject_agg_loss\": %" PRId64 ", \"primary_peril_retained\": %" PRId64 ", "
+                "\"treaty_primary_ret\": %" PRId64 ", \"ceded_agg_loss\": %" PRId64 ", "
+                "\"spillover_agg_loss\": %" PRId64 ", \"total_retained_loss\": %" PRId64 ", "
+                "\"effective_surplus\": %" PRId64 ", \"required_reserve\": %" PRId64 ", "
+                "\"surplus_margin\": %" PRId64 "}",
+            a->n_perils, a->conservation_ok, a->bounds_ok, a->treaty_exhausted,
+            a->within_attachment, a->surplus_adequate, a->asl_gate_ok, a->vetoed,
+            a->gross_agg_loss, a->subject_agg_loss, a->primary_peril_retained,
+            a->treaty_primary_ret, a->ceded_agg_loss, a->spillover_agg_loss,
+            a->total_retained_loss, a->effective_surplus, a->required_reserve, a->surplus_margin);
 }
 
 int main(int argc, char **argv) {
@@ -1655,6 +1866,144 @@ int main(int argc, char **argv) {
                 rc = 0;
             }
         }
+    } else if (strcmp(argv[1], "ibnr-gate") == 0 && argc >= 3) {
+        int has_ibnr_ov = 0;
+        int64_t ibnr_ov = 0;
+        for (int i = 3; i + 1 < argc; ++i) {
+            if (strcmp(argv[i], "--ibnr-held") == 0) {
+                ibnr_ov = (int64_t)strtoll(argv[++i], NULL, 10);
+                has_ibnr_ov = 1;
+            }
+        }
+        parse_common_flags(argc, argv, 3, &json_out, &cert_out, &lean_out, &mod_name);
+        char *buf = read_json_file_cli(argv[2]);
+        econ_r0_ibnr_req_t *ireq = (econ_r0_ibnr_req_t *)calloc(1, sizeof(*ireq));
+        econ_r0_ibnr_res_t *ires = (econ_r0_ibnr_res_t *)calloc(1, sizeof(*ires));
+        if (buf && ireq && ires && parse_ibnr_req_buf(buf, ireq) == 0) {
+            if (has_ibnr_ov) ireq->ibnr_held = ibnr_ov;
+            if (econ_r0_ibnr_gate(ireq, ires) == ECON_IBNR_OK) {
+                printf("[IBNR-GATE] %s -> n=%u carried=%" PRId64 " env=[%" PRId64 ", %" PRId64
+                       "] req_ibnr=%" PRId64 " mono=%u bnd=%u [%s]\n",
+                       argv[2], ires->n_years, ires->total_carried, ires->envelope_ult_lo,
+                       ires->envelope_ult_hi, ires->required_ibnr_lb,
+                       ires->link_ratios_monotone, ires->link_ratios_bounded,
+                       ires->ibnr_gate_ok ? "PASS" : "VETOED");
+                if (json_out) {
+                    FILE *fp = fopen(json_out, "wb");
+                    if (fp) {
+                        write_ibnr_json_cli(fp, ires);
+                        fprintf(fp, "\n");
+                        fclose(fp);
+                    }
+                }
+                rc = 0;
+            }
+        }
+        free(buf);
+        free(ireq);
+        free(ires);
+    } else if (strcmp(argv[1], "asl-gate") == 0 && argc >= 3) {
+        int has_surp_ov = 0, has_att_ov = 0, has_lim_ov = 0;
+        int64_t surp_ov = 0, att_ov = 0, lim_ov = 0;
+        for (int i = 3; i + 1 < argc; ++i) {
+            if (strcmp(argv[i], "--surplus") == 0) {
+                surp_ov = (int64_t)strtoll(argv[++i], NULL, 10);
+                has_surp_ov = 1;
+            } else if (strcmp(argv[i], "--attach") == 0) {
+                att_ov = (int64_t)strtoll(argv[++i], NULL, 10);
+                has_att_ov = 1;
+            } else if (strcmp(argv[i], "--limit") == 0) {
+                lim_ov = (int64_t)strtoll(argv[++i], NULL, 10);
+                has_lim_ov = 1;
+            }
+        }
+        parse_common_flags(argc, argv, 3, &json_out, &cert_out, &lean_out, &mod_name);
+        char *buf = read_json_file_cli(argv[2]);
+        econ_r0_asl_req_t *areq = (econ_r0_asl_req_t *)calloc(1, sizeof(*areq));
+        econ_r0_asl_res_t *ares = (econ_r0_asl_res_t *)calloc(1, sizeof(*ares));
+        if (buf && areq && ares && parse_asl_req_buf(buf, areq) == 0) {
+            if (has_surp_ov) areq->surplus = surp_ov;
+            if (has_att_ov) areq->attachment_point = att_ov;
+            if (has_lim_ov) areq->limit = lim_ov;
+            if (econ_r0_asl_gate(areq, ares) == ECON_IBNR_OK) {
+                printf("[ASL-GATE] %s -> perils=%u gross=%" PRId64 " ceded=%" PRId64
+                       " retained=%" PRId64 " eff_surplus=%" PRId64 " req=%" PRId64 " [%s]\n",
+                       argv[2], ares->n_perils, ares->gross_agg_loss, ares->ceded_agg_loss,
+                       ares->total_retained_loss, ares->effective_surplus,
+                       ares->required_reserve, ares->asl_gate_ok ? "PASS" : "VETOED");
+                if (json_out) {
+                    FILE *fp = fopen(json_out, "wb");
+                    if (fp) {
+                        write_asl_json_cli(fp, ares);
+                        fprintf(fp, "\n");
+                        fclose(fp);
+                    }
+                }
+                rc = 0;
+            }
+        }
+        free(buf);
+        free(areq);
+        free(ares);
+    } else if (strcmp(argv[1], "ibnr-asl") == 0 && argc >= 3) {
+        int has_ibnr_ov = 0, has_surp_ov = 0, has_att_ov = 0, has_lim_ov = 0;
+        int64_t ibnr_ov = 0, surp_ov = 0, att_ov = 0, lim_ov = 0;
+        for (int i = 3; i + 1 < argc; ++i) {
+            if (strcmp(argv[i], "--ibnr-held") == 0) {
+                ibnr_ov = (int64_t)strtoll(argv[++i], NULL, 10);
+                has_ibnr_ov = 1;
+            } else if (strcmp(argv[i], "--surplus") == 0) {
+                surp_ov = (int64_t)strtoll(argv[++i], NULL, 10);
+                has_surp_ov = 1;
+            } else if (strcmp(argv[i], "--attach") == 0) {
+                att_ov = (int64_t)strtoll(argv[++i], NULL, 10);
+                has_att_ov = 1;
+            } else if (strcmp(argv[i], "--limit") == 0) {
+                lim_ov = (int64_t)strtoll(argv[++i], NULL, 10);
+                has_lim_ov = 1;
+            }
+        }
+        parse_common_flags(argc, argv, 3, &json_out, &cert_out, &lean_out, &mod_name);
+        char *buf = read_json_file_cli(argv[2]);
+        econ_r0_ibnr_asl_req_t *jreq = (econ_r0_ibnr_asl_req_t *)calloc(1, sizeof(*jreq));
+        econ_r0_ibnr_asl_res_t *jres = (econ_r0_ibnr_asl_res_t *)calloc(1, sizeof(*jres));
+        if (buf && jreq && jres &&
+            parse_ibnr_req_buf(buf, &jreq->ibnr) == 0 &&
+            parse_asl_req_buf(buf, &jreq->asl) == 0) {
+            if (has_ibnr_ov) jreq->ibnr.ibnr_held = ibnr_ov;
+            if (has_surp_ov) jreq->asl.surplus = surp_ov;
+            if (has_att_ov) jreq->asl.attachment_point = att_ov;
+            if (has_lim_ov) jreq->asl.limit = lim_ov;
+            if (econ_r0_ibnr_asl_guardrail(jreq, jres) == ECON_IBNR_OK) {
+                printf("[IBNR-ASL] %s -> carried=%" PRId64 " env=[%" PRId64 ",%" PRId64
+                       "] gross=%" PRId64 " ceded=%" PRId64 " ret=%" PRId64
+                       " req_res=%" PRId64 " eff_surp=%" PRId64 " [%s]\n",
+                       argv[2], jres->ibnr.total_carried, jres->ibnr.envelope_ult_lo,
+                       jres->ibnr.envelope_ult_hi, jres->asl.gross_agg_loss,
+                       jres->asl.ceded_agg_loss, jres->asl.total_retained_loss,
+                       jres->required_tail_ibnr_reserve, jres->asl.effective_surplus,
+                       jres->guardrail_ok ? "PASS" : "VETOED");
+                if (json_out) {
+                    FILE *fp = fopen(json_out, "wb");
+                    if (fp) {
+                        fprintf(fp, "{\"guardrail_ok\": %u, \"vetoed\": %u, "
+                                    "\"ibnr_shortfall\": %" PRId64 ", "
+                                    "\"required_tail_ibnr_reserve\": %" PRId64 ", \"ibnr\": ",
+                                jres->guardrail_ok, jres->vetoed, jres->ibnr_shortfall,
+                                jres->required_tail_ibnr_reserve);
+                        write_ibnr_json_cli(fp, &jres->ibnr);
+                        fprintf(fp, ", \"asl\": ");
+                        write_asl_json_cli(fp, &jres->asl);
+                        fprintf(fp, "}\n");
+                        fclose(fp);
+                    }
+                }
+                rc = 0;
+            }
+        }
+        free(buf);
+        free(jreq);
+        free(jres);
     } else {
         print_usage();
     }
