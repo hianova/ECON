@@ -245,7 +245,26 @@ def main() -> None:
             r_bad = subprocess.run(["build/econ_cli", "unpack-wire", bp], capture_output=True, text=True)
             assert r_bad.returncode != 0, f"unpack-wire failed to reject {bad_tag}"
 
-    print("  [TEST_TOOLS PASS] CLI + EconEngine + EconFastSession + 22/22 Tamper-Rejection + ECN2 Wire checks PASS")
+        # Ring-0 CLI & SDK checks (XoL, Clearing, Tail-VaR + invalid rejection)
+        xol_p = os.path.join(tmp, "xol.json")
+        json.dump({"gross_loss": 125000, "retentions": [10000, 35000], "limits": [25000, 50000]}, open(xol_p, "w"))
+        xr = eng.xol_tower(xol_p)
+        assert xr["conservation_ok"] == 1 and xr["total_reinsurer"] == 75000 and xr["total_cedent"] == 50000
+        xol_bad = os.path.join(tmp, "xol_bad.json")
+        json.dump({"gross_loss": 125000, "retentions": [10000, 20000], "limits": [25000, 50000]}, open(xol_bad, "w"))
+        assert subprocess.run(["build/econ_cli", "xol-tower", xol_bad], capture_output=True, text=True).returncode != 0
+
+        cr0 = eng.clear_r0("benchmarks/clearing/ring_network_6.json", scale=1000)
+        assert cr0["conservation_ok"] == 1 and cr0["priority_and_liability_ok"] == 1 and cr0["converged_lo"] == 1
+
+        tvar_p = os.path.join(tmp, "tvar.json")
+        json.dump({"alpha_num": 6000, "alpha_den": 10000, "capital": 450, "losses": [500, 100, 401, 200, 300]}, open(tvar_p, "w"))
+        tv_veto = eng.tvar_gate(tvar_p)
+        tv_pass = eng.tvar_gate(tvar_p, capital=451)
+        assert tv_veto["vetoed"] == 1 and tv_veto["tvar_ceil"] == 451 and tv_pass["solvency_ok"] == 1
+        assert subprocess.run(["build/econ_cli", "tvar-gate", tvar_p, "--alpha-num", "10000", "--alpha-den", "10000"], capture_output=True, text=True).returncode != 0
+
+    print("  [TEST_TOOLS PASS] CLI + EconEngine + EconFastSession + Ring-0 + 22/22 Tamper-Rejection + ECN2 Wire checks PASS")
 
 
 if __name__ == "__main__":

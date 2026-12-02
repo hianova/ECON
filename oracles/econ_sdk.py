@@ -168,6 +168,29 @@ class EconEngine:
     def unpack_wire(self, in_path: str) -> dict:
         return self._run_json(["unpack-wire", in_path])
 
+    def xol_tower(self, json_path: str, gross_loss: int | None = None) -> dict:
+        args = ["xol-tower", json_path]
+        if gross_loss is not None:
+            args += ["--gross", str(gross_loss)]
+        return self._run_json(args)
+
+    def clear_r0(self, json_path: str, scale: int = 1000) -> dict:
+        return self._run_json(["clear-r0", json_path, "--scale", str(scale)])
+
+    def tvar_gate(
+        self,
+        json_path: str,
+        capital: int | None = None,
+        alpha_num: int | None = None,
+        alpha_den: int | None = None,
+    ) -> dict:
+        args = ["tvar-gate", json_path]
+        if capital is not None:
+            args += ["--capital", str(capital)]
+        if alpha_num is not None and alpha_den is not None:
+            args += ["--alpha-num", str(alpha_num), "--alpha-den", str(alpha_den)]
+        return self._run_json(args)
+
 
 class EconFastSession:
     """In-process persistent ctypes clearing & MS session over build/libecon.{dylib,so}."""

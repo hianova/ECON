@@ -1,6 +1,6 @@
 # ECON v2.0.0 Verification Report
 
-Independent Pure-Stdlib Golden-Oracle Verification & Lean 4 `leanchecker` Audit across 8 Pillars (`M1–M30`).
+Independent Pure-Stdlib Golden-Oracle Verification & Lean 4 `leanchecker` Audit across 8 Pillars + Ring-0 Kernels (`M1–M39`).
 
 ## 1. Pillar 2 — Model-Free Finance (Bid-Ask Arb & 2-Period MOT/SOS)
 
@@ -139,4 +139,18 @@ Independent Pure-Stdlib Golden-Oracle Verification & Lean 4 `leanchecker` Audit 
 | inst_exch_rep.econcert.json | ECN2=71B (JSON=770B, 10.8x smaller) | M*=(600,5843,1765)->600bps, sha=58e981a350b2.. | 0B diff, FNV64=EXACT | PASS |
 | inst_supp_raw.econcert.json | ECN2=78B (JSON=781B, 10.0x smaller) | M*=(-100,-4644,-17354)->-17354bps, sha=6e9f9775af30.. | 0B diff, FNV64=EXACT | PASS |
 | inst_supp_rep.econcert.json | ECN2=72B (JSON=766B, 10.6x smaller) | M*=(800,8746,872)->800bps, sha=85bffbc2a68f.. | 0B diff, FNV64=EXACT | PASS |
+
+## 12. Ring-0 Pure-GPR XoL, Exact Clearing & Tail-VaR (`fractions.Fraction` 0-Tolerance)
+
+| Kernel Case | Ring-0 Output | Fraction Exact Oracle | Agreement | Status |
+| --- | --- | --- | --- | --- |
+| xol_tower(gross=5000) | ced=5000, reins=0, spill=0 | Fraction exact: cons=1, active=0/3 | 0-tol EXACT | PASS |
+| xol_tower(gross=22000) | ced=10000, reins=12000, spill=0 | Fraction exact: cons=1, active=1/3 | 0-tol EXACT | PASS |
+| xol_tower(gross=87500) | ced=12500, reins=75000, spill=0 | Fraction exact: cons=1, active=2/3 | 0-tol EXACT | PASS |
+| xol_tower(gross=140000) | ced=35000, reins=105000, spill=20000 | Fraction exact: cons=1, active=3/3 | 0-tol EXACT | PASS |
+| clear_r0(ring_network_6.json) | p_lo=42325, eq_lo=52695, contag=2 | Fraction Tarski: p_lo=42325, def=5 | 0-tol EXACT | PASS |
+| clear_r0(ecb_core_periphery_12.json) | p_lo=308300, eq_lo=204296, contag=0 | Fraction Tarski: p_lo=308300, def=6 | 0-tol EXACT | PASS |
+| clear_r0(contagion_4) | p_lo=247, init=1, contag=2 | Fraction exact: eq_lo=584<=ext=587 | 0-tol EXACT | PASS |
+| tvar_gate(cap=842) | VaR=777, TVaR_ceil=843, ok=0 | Fraction exact: sum=2527/3 | 0-tol EXACT | PASS |
+| tvar_gate(cap=843) | VaR=777, TVaR_ceil=843, ok=1 | Fraction exact: sum=2527/3 | 0-tol EXACT | PASS |
 

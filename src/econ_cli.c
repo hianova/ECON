@@ -8,7 +8,9 @@
 #include "econ_inst.h"
 #include "econ_margin.h"
 #include "econ_mech.h"
+#include "econ_ring0.h"
 
+#include <ctype.h>
 #include <inttypes.h>
 #include <math.h>
 #include <stdio.h>
@@ -35,11 +37,14 @@ static void print_usage(void) {
     printf("  econ_cli audit-inst <inst.json> [--json f] [--cert c] [--emit-lean l --name M]\n");
     printf("  econ_cli pack-wire <inst.json|cert.econcert.json> <out.ecn2>\n");
     printf("  econ_cli unpack-wire <in.ecn2> [--json f]\n");
+    printf("  econ_cli xol-tower <xol.json> [--gross G] [--json f]\n");
+    printf("  econ_cli clear-r0 <net.json> [--scale S] [--json f]\n");
+    printf("  econ_cli tvar-gate <tvar.json> [--capital C] [--alpha-num N --alpha-den D] [--json f]\n");
     printf("  econ_cli bench --dir <bench_dir> --out <bench.json> --cert-dir <certs_dir>\n");
 }
 
 static int run_selftest(void) {
-    int pass = 0, total = 28;
+    int pass = 0, total = 31;
 
     /* T01: SHA-256 NIST KAT */
     char hex[65];
@@ -515,6 +520,71 @@ static int run_selftest(void) {
     if (ok28) pass++;
     printf("  [T28] ECN2 Zigzag Extremes & M* Guard : %s\n", ok28 ? "PASS" : "FAIL");
 
+    /* T29: Ring-0 Pure-GPR XoL Reinsurance Layering Conservation */
+    econ_r0_xol_req_t xreq29;
+    memset(&xreq29, 0, sizeof(xreq29));
+    xreq29.gross_loss = 140000;
+    xreq29.n_layers = 3U;
+    xreq29.layers[0] = (econ_r0_xol_layer_t){10000, 25000};
+    xreq29.layers[1] = (econ_r0_xol_layer_t){35000, 50000};
+    xreq29.layers[2] = (econ_r0_xol_layer_t){90000, 30000}; /* 5k gap + 30k layer + 20k spillover */
+    econ_r0_xol_res_t xres29, xres29_bad;
+    int32_t xrc29 = econ_r0_xol_tower(&xreq29, &xres29);
+    econ_r0_xol_req_t xbad29 = xreq29;
+    xbad29.layers[1].retention = 20000; /* overlapping layer must be rejected */
+    int ok29 = (xrc29 == ECON_R0_OK && xres29.conservation_ok == 1U &&
+                xres29.primary_retention == 10000 && xres29.total_reinsurer == 105000 &&
+                xres29.total_cedent == 35000 && xres29.top_spillover == 20000 &&
+                xres29.active_layers == 3U && xres29.exhausted_layers == 3U &&
+                econ_r0_xol_tower(&xbad29, &xres29_bad) != ECON_R0_OK);
+    if (ok29) pass++;
+    printf("  [T29] Ring-0 XoL Tower Conservation   : %s (reins=%" PRId64 ", ced=%" PRId64 ")\n",
+           ok29 ? "PASS" : "FAIL", xres29.total_reinsurer, xres29.total_cedent);
+
+    /* T30: Ring-0 Pure-GPR Eisenberg-Noe Clearing & Contagion Detection */
+    econ_r0_clearing_req_t creq30;
+    memset(&creq30, 0, sizeof(creq30));
+    creq30.n_banks = 4U;
+    /* Bank 0 defaults initially (e0=10 + 60 = 70 < 100).
+     * Bank 1 (e1=35, full=115>=100) and Bank 2 (e2=42, full=102>=100) are solvent under full payment
+     * but both default via cascading contagion! */
+    creq30.ext_assets[0] = 10; creq30.ext_assets[1] = 35; creq30.ext_assets[2] = 42; creq30.ext_assets[3] = 500;
+    creq30.L[0 * 4 + 1] = 80; creq30.L[0 * 4 + 3] = 20;
+    creq30.L[1 * 4 + 2] = 60; creq30.L[1 * 4 + 3] = 40;
+    creq30.L[2 * 4 + 0] = 60; creq30.L[2 * 4 + 3] = 40;
+    econ_r0_clearing_res_t cres30;
+    int32_t crc30 = econ_r0_clearing_solve(&creq30, &cres30);
+    int ok30 = (crc30 == ECON_R0_OK && cres30.converged_lo == 1U && cres30.converged_hi == 1U &&
+                cres30.priority_and_liability_ok == 1U && cres30.conservation_ok == 1U &&
+                cres30.initial_default_count == 1U && cres30.default_count_lo == 3U &&
+                cres30.contagion_count_lo == 2U && cres30.total_equity_lo <= cres30.total_ext_assets);
+    if (ok30) pass++;
+    printf("  [T30] Ring-0 Eisenberg-Noe Contagion  : %s (init=%u, def=%u, contag=%u)\n",
+           ok30 ? "PASS" : "FAIL", cres30.initial_default_count,
+           cres30.default_count_lo, cres30.contagion_count_lo);
+
+    /* T31: Ring-0 Pure-GPR Tail-VaR Solvency Coverage Veto Gate */
+    econ_r0_tvar_req_t treq31;
+    memset(&treq31, 0, sizeof(treq31));
+    treq31.n_losses = 5U;
+    treq31.alpha_num = 6000; treq31.alpha_den = 10000; /* k0 = 3 -> tail {401, 500} -> sum=901, ceil=451 */
+    treq31.losses[0] = 500; treq31.losses[1] = 100; treq31.losses[2] = 401;
+    treq31.losses[3] = 200; treq31.losses[4] = 300;
+    treq31.capital = 450;
+    econ_r0_tvar_res_t tres31_veto, tres31_pass;
+    int32_t trc31a = econ_r0_tvar_gate(&treq31, &tres31_veto);
+    treq31.capital = 451;
+    int32_t trc31b = econ_r0_tvar_gate(&treq31, &tres31_pass);
+    int ok31 = (trc31a == ECON_R0_OK && trc31b == ECON_R0_OK &&
+                tres31_veto.tail_start_idx == 3U && tres31_veto.tail_count == 2U &&
+                tres31_veto.var_alpha == 401 && tres31_veto.tvar_floor == 450 &&
+                tres31_veto.tvar_ceil == 451 && tres31_veto.vetoed == 1U &&
+                tres31_veto.solvency_ok == 0U && tres31_pass.solvency_ok == 1U &&
+                tres31_pass.vetoed == 0U && tres31_pass.solvency_surplus == 0);
+    if (ok31) pass++;
+    printf("  [T31] Ring-0 Tail-VaR Solvency Gate   : %s (VaR=%" PRId64 ", TVaR_ceil=%" PRId64 ")\n",
+           ok31 ? "PASS" : "FAIL", tres31_pass.var_alpha, tres31_pass.tvar_ceil);
+
     printf("  SELFTEST SUMMARY: %d / %d PASSED\n", pass, total);
     return (pass == total) ? 0 : 1;
 }
@@ -832,6 +902,106 @@ static void parse_common_flags(int argc, char **argv, int start_idx,
         else if (strcmp(argv[i], "--emit-lean") == 0 && i + 1 < argc) *lean_out = argv[++i];
         else if (strcmp(argv[i], "--name") == 0 && i + 1 < argc) *mod_name = argv[++i];
     }
+}
+
+static char *read_json_file_cli(const char *path) {
+    if (!path) return NULL;
+    FILE *fp = fopen(path, "rb");
+    if (!fp) return NULL;
+    if (fseek(fp, 0, SEEK_END) != 0) { fclose(fp); return NULL; }
+    long sz = ftell(fp);
+    if (sz <= 0 || sz > 2L * 1024L * 1024L) { fclose(fp); return NULL; }
+    rewind(fp);
+    char *buf = (char *)malloc((size_t)sz + 1U);
+    if (!buf) { fclose(fp); return NULL; }
+    size_t nr = fread(buf, 1U, (size_t)sz, fp);
+    fclose(fp);
+    buf[nr] = '\0';
+    return buf;
+}
+
+static const char *find_json_key_cli(const char *json, const char *key) {
+    if (!json || !key) return NULL;
+    char pat[64];
+    snprintf(pat, sizeof(pat), "\"%s\"", key);
+    const char *p = strstr(json, pat);
+    if (!p) return NULL;
+    p += strlen(pat);
+    while (*p != '\0' && isspace((unsigned char)*p)) ++p;
+    if (*p != ':') return NULL;
+    ++p;
+    while (*p != '\0' && isspace((unsigned char)*p)) ++p;
+    return p;
+}
+
+static int parse_i64_array_cli(const char *json, const char *key,
+                               int64_t *out, uint32_t max_elems, uint32_t *out_count) {
+    const char *v = find_json_key_cli(json, key);
+    if (!v || *v != '[' || !out || !out_count) return -1;
+    ++v;
+    uint32_t cnt = 0U;
+    while (*v != '\0') {
+        while (*v != '\0' && (isspace((unsigned char)*v) || *v == ',')) ++v;
+        if (*v == ']') {
+            *out_count = cnt;
+            return 0;
+        }
+        if (cnt >= max_elems) return -1;
+        char *ep = NULL;
+        long long val = strtoll(v, &ep, 10);
+        if (ep == v) return -1;
+        out[cnt++] = (int64_t)val;
+        v = ep;
+    }
+    return -1;
+}
+
+static int parse_xol_req_cli(const char *path, econ_r0_xol_req_t *req) {
+    if (!path || !req) return -1;
+    char *buf = read_json_file_cli(path);
+    if (!buf) return -1;
+    memset(req, 0, sizeof(*req));
+    const char *v = find_json_key_cli(buf, "gross_loss");
+    if (!v) { free(buf); return -1; }
+    req->gross_loss = (int64_t)strtoll(v, NULL, 10);
+
+    int64_t rets[ECON_R0_MAX_XOL_LAYERS] = {0};
+    int64_t lims[ECON_R0_MAX_XOL_LAYERS] = {0};
+    uint32_t nr = 0U, nl = 0U;
+    if (parse_i64_array_cli(buf, "retentions", rets, ECON_R0_MAX_XOL_LAYERS, &nr) != 0 ||
+        parse_i64_array_cli(buf, "limits", lims, ECON_R0_MAX_XOL_LAYERS, &nl) != 0 ||
+        nr == 0U || nr != nl) {
+        free(buf);
+        return -1;
+    }
+    req->n_layers = nr;
+    for (uint32_t i = 0U; i < nr; ++i) {
+        req->layers[i].retention = rets[i];
+        req->layers[i].limit = lims[i];
+    }
+    free(buf);
+    return 0;
+}
+
+static int parse_tvar_req_cli(const char *path, econ_r0_tvar_req_t *req) {
+    if (!path || !req) return -1;
+    char *buf = read_json_file_cli(path);
+    if (!buf) return -1;
+    memset(req, 0, sizeof(*req));
+    const char *v;
+    req->alpha_num = 9900;
+    req->alpha_den = 10000;
+    if ((v = find_json_key_cli(buf, "alpha_num")) != NULL) req->alpha_num = (int64_t)strtoll(v, NULL, 10);
+    if ((v = find_json_key_cli(buf, "alpha_den")) != NULL) req->alpha_den = (int64_t)strtoll(v, NULL, 10);
+    if ((v = find_json_key_cli(buf, "capital")) != NULL) req->capital = (int64_t)strtoll(v, NULL, 10);
+    uint32_t nl = 0U;
+    if (parse_i64_array_cli(buf, "losses", req->losses, ECON_R0_MAX_LOSSES, &nl) != 0 || nl == 0U) {
+        free(buf);
+        return -1;
+    }
+    req->n_losses = nl;
+    free(buf);
+    return 0;
 }
 
 int main(int argc, char **argv) {
@@ -1324,6 +1494,166 @@ int main(int argc, char **argv) {
                 }
             }
             rc = 0;
+        }
+    } else if (strcmp(argv[1], "xol-tower") == 0 && argc >= 3) {
+        int has_gross_ov = 0;
+        int64_t gross_ov = 0;
+        for (int i = 3; i + 1 < argc; ++i) {
+            if (strcmp(argv[i], "--gross") == 0) {
+                gross_ov = (int64_t)strtoll(argv[++i], NULL, 10);
+                has_gross_ov = 1;
+            }
+        }
+        parse_common_flags(argc, argv, 3, &json_out, &cert_out, &lean_out, &mod_name);
+        econ_r0_xol_req_t xreq;
+        econ_r0_xol_res_t xres;
+        if (parse_xol_req_cli(argv[2], &xreq) == 0) {
+            if (has_gross_ov) xreq.gross_loss = gross_ov;
+            if (econ_r0_xol_tower(&xreq, &xres) == ECON_R0_OK) {
+                printf("[XOL-TOWER] %s -> gross=%" PRId64 " cedent=%" PRId64 " reinsurer=%" PRId64
+                       " spillover=%" PRId64 " active=%u/%u exhausted=%u cons=%u\n",
+                       argv[2], xres.gross_loss, xres.total_cedent, xres.total_reinsurer,
+                       xres.top_spillover, xres.active_layers, xres.n_layers,
+                       xres.exhausted_layers, xres.conservation_ok);
+                if (json_out) {
+                    FILE *fp = fopen(json_out, "wb");
+                    if (fp) {
+                        fprintf(fp, "{\"gross_loss\": %" PRId64 ", \"primary_retention\": %" PRId64 ", "
+                                    "\"total_reinsurer\": %" PRId64 ", \"total_cedent\": %" PRId64 ", "
+                                    "\"top_spillover\": %" PRId64 ", \"n_layers\": %u, "
+                                    "\"active_layers\": %u, \"exhausted_layers\": %u, "
+                                    "\"conservation_ok\": %u, \"layer_ceded\": [",
+                                xres.gross_loss, xres.primary_retention, xres.total_reinsurer,
+                                xres.total_cedent, xres.top_spillover, xres.n_layers,
+                                xres.active_layers, xres.exhausted_layers, xres.conservation_ok);
+                        for (uint32_t i = 0U; i < xres.n_layers; ++i) {
+                            fprintf(fp, "%" PRId64 "%s", xres.layer_ceded[i],
+                                    (i + 1U < xres.n_layers) ? ", " : "");
+                        }
+                        fprintf(fp, "]}\n");
+                        fclose(fp);
+                    }
+                }
+                rc = 0;
+            }
+        }
+    } else if (strcmp(argv[1], "clear-r0") == 0 && argc >= 3) {
+        int64_t scale = 1000;
+        for (int i = 3; i + 1 < argc; ++i) {
+            if (strcmp(argv[i], "--scale") == 0) scale = (int64_t)strtoll(argv[++i], NULL, 10);
+        }
+        parse_common_flags(argc, argv, 3, &json_out, &cert_out, &lean_out, &mod_name);
+        econ_clearing_net_t net;
+        if (scale > 0 && scale <= 1000000 && econ_parse_clearing_net(argv[2], &net) == 0 &&
+            net.n_banks > 0 && (uint32_t)net.n_banks <= ECON_R0_MAX_BANKS) {
+            econ_r0_clearing_req_t creq;
+            memset(&creq, 0, sizeof(creq));
+            creq.n_banks = (uint32_t)net.n_banks;
+            for (uint32_t i = 0U; i < creq.n_banks; ++i) {
+                double ev = net.ext_assets[i] * (double)scale;
+                creq.ext_assets[i] = (ev >= 0.0 && ev < 1e15) ? (int64_t)llround(ev) : 0;
+                for (uint32_t j = 0U; j < creq.n_banks; ++j) {
+                    double lv = net.L[(size_t)i * ECON_CERT_MAX_BANKS + (size_t)j] * (double)scale;
+                    creq.L[(size_t)i * (size_t)creq.n_banks + (size_t)j] =
+                        (lv >= 0.0 && lv < 1e15) ? (int64_t)llround(lv) : 0;
+                }
+            }
+            econ_r0_clearing_res_t cres;
+            if (econ_r0_clearing_solve(&creq, &cres) == ECON_R0_OK) {
+                printf("[CLEAR-R0] %s -> banks=%u scale=%" PRId64 " paid=[%" PRId64 ", %" PRId64
+                       "] eq_lo=%" PRId64 " def=(init=%u, lo=%u, contag=%u) cons=%u prio=%u\n",
+                       argv[2], cres.n_banks, scale, cres.total_paid_lo, cres.total_paid_hi,
+                       cres.total_equity_lo, cres.initial_default_count, cres.default_count_lo,
+                       cres.contagion_count_lo, cres.conservation_ok, cres.priority_and_liability_ok);
+                if (json_out) {
+                    FILE *fp = fopen(json_out, "wb");
+                    if (fp) {
+                        fprintf(fp, "{\"n_banks\": %u, \"scale\": %" PRId64 ", "
+                                    "\"converged_lo\": %u, \"converged_hi\": %u, "
+                                    "\"rounds_lo\": %u, \"rounds_hi\": %u, "
+                                    "\"total_obligations\": %" PRId64 ", \"total_ext_assets\": %" PRId64 ", "
+                                    "\"total_paid_lo\": %" PRId64 ", \"total_paid_hi\": %" PRId64 ", "
+                                    "\"total_equity_lo\": %" PRId64 ", \"total_equity_hi\": %" PRId64 ", "
+                                    "\"systemic_shortfall_lo\": %" PRId64 ", "
+                                    "\"initial_default_count\": %u, \"default_count_lo\": %u, "
+                                    "\"default_count_hi\": %u, \"contagion_count_lo\": %u, "
+                                    "\"contagion_count_hi\": %u, \"priority_and_liability_ok\": %u, "
+                                    "\"conservation_ok\": %u, \"p_bar\": [",
+                                cres.n_banks, scale, cres.converged_lo, cres.converged_hi,
+                                cres.rounds_lo, cres.rounds_hi, cres.total_obligations,
+                                cres.total_ext_assets, cres.total_paid_lo, cres.total_paid_hi,
+                                cres.total_equity_lo, cres.total_equity_hi, cres.systemic_shortfall_lo,
+                                cres.initial_default_count, cres.default_count_lo, cres.default_count_hi,
+                                cres.contagion_count_lo, cres.contagion_count_hi,
+                                cres.priority_and_liability_ok, cres.conservation_ok);
+                        for (uint32_t i = 0U; i < cres.n_banks; ++i) {
+                            fprintf(fp, "%" PRId64 "%s", cres.p_bar[i], (i + 1U < cres.n_banks) ? ", " : "");
+                        }
+                        fprintf(fp, "], \"p_lo\": [");
+                        for (uint32_t i = 0U; i < cres.n_banks; ++i) {
+                            fprintf(fp, "%" PRId64 "%s", cres.p_lo[i], (i + 1U < cres.n_banks) ? ", " : "");
+                        }
+                        fprintf(fp, "], \"p_hi\": [");
+                        for (uint32_t i = 0U; i < cres.n_banks; ++i) {
+                            fprintf(fp, "%" PRId64 "%s", cres.p_hi[i], (i + 1U < cres.n_banks) ? ", " : "");
+                        }
+                        fprintf(fp, "], \"equity_lo\": [");
+                        for (uint32_t i = 0U; i < cres.n_banks; ++i) {
+                            fprintf(fp, "%" PRId64 "%s", cres.equity_lo[i], (i + 1U < cres.n_banks) ? ", " : "");
+                        }
+                        fprintf(fp, "]}\n");
+                        fclose(fp);
+                    }
+                }
+                rc = 0;
+            }
+        }
+    } else if (strcmp(argv[1], "tvar-gate") == 0 && argc >= 3) {
+        int has_cap_ov = 0, has_anum = 0, has_aden = 0;
+        int64_t cap_ov = 0, anum_ov = 0, aden_ov = 0;
+        for (int i = 3; i + 1 < argc; ++i) {
+            if (strcmp(argv[i], "--capital") == 0) {
+                cap_ov = (int64_t)strtoll(argv[++i], NULL, 10);
+                has_cap_ov = 1;
+            } else if (strcmp(argv[i], "--alpha-num") == 0) {
+                anum_ov = (int64_t)strtoll(argv[++i], NULL, 10);
+                has_anum = 1;
+            } else if (strcmp(argv[i], "--alpha-den") == 0) {
+                aden_ov = (int64_t)strtoll(argv[++i], NULL, 10);
+                has_aden = 1;
+            }
+        }
+        parse_common_flags(argc, argv, 3, &json_out, &cert_out, &lean_out, &mod_name);
+        econ_r0_tvar_req_t treq;
+        econ_r0_tvar_res_t tres;
+        if (parse_tvar_req_cli(argv[2], &treq) == 0) {
+            if (has_cap_ov) treq.capital = cap_ov;
+            if (has_anum) treq.alpha_num = anum_ov;
+            if (has_aden) treq.alpha_den = aden_ov;
+            if (econ_r0_tvar_gate(&treq, &tres) == ECON_R0_OK) {
+                printf("[TVAR-GATE] %s -> n=%u k0=%u cnt=%u VaR=%" PRId64 " TVaR=[%" PRId64 ", %" PRId64
+                       "] cap=%" PRId64 " surplus=%" PRId64 " [%s]\n",
+                       argv[2], tres.n_losses, tres.tail_start_idx, tres.tail_count,
+                       tres.var_alpha, tres.tvar_floor, tres.tvar_ceil, tres.capital,
+                       tres.solvency_surplus, tres.solvency_ok ? "PASS" : "VETOED");
+                if (json_out) {
+                    FILE *fp = fopen(json_out, "wb");
+                    if (fp) {
+                        fprintf(fp, "{\"n_losses\": %u, \"alpha_num\": %" PRId64 ", \"alpha_den\": %" PRId64 ", "
+                                    "\"tail_start_idx\": %u, \"tail_count\": %u, \"var_alpha\": %" PRId64 ", "
+                                    "\"tvar_floor\": %" PRId64 ", \"tvar_ceil\": %" PRId64 ", "
+                                    "\"tvar_tail_sum\": %" PRId64 ", \"capital\": %" PRId64 ", "
+                                    "\"solvency_surplus\": %" PRId64 ", \"solvency_ok\": %u, "
+                                    "\"vetoed\": %u, \"min_loss\": %" PRId64 ", \"max_loss\": %" PRId64 "}\n",
+                                tres.n_losses, treq.alpha_num, treq.alpha_den, tres.tail_start_idx,
+                                tres.tail_count, tres.var_alpha, tres.tvar_floor, tres.tvar_ceil,
+                                tres.tvar_tail_sum, tres.capital, tres.solvency_surplus,
+                                tres.solvency_ok, tres.vetoed, tres.min_loss, tres.max_loss);
+                        fclose(fp);
+                    }
+                }
+                rc = 0;
+            }
         }
     } else {
         print_usage();

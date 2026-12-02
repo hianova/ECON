@@ -588,13 +588,221 @@ def verify_ecn2_wire(bench_dir: str, cert_dir: str) -> list[tuple[str, str, str,
     return out_rows
 
 
+def _fraction_xol_oracle(gross: int, rets: list[int], lims: list[int]) -> dict:
+    g = Fraction(gross)
+    ceded = []
+    exhausted = 0
+    active = 0
+    for r, l in zip(rets, lims):
+        rf, lf = Fraction(r), Fraction(l)
+        ex = max(Fraction(0), g - rf)
+        c = min(lf, ex)
+        ceded.append(int(c))
+        if c > 0:
+            active += 1
+        if lf > 0 and g >= rf + lf:
+            exhausted += 1
+    tot_reins = sum(Fraction(c) for c in ceded)
+    tot_ced = g - tot_reins
+    prim = min(g, Fraction(rets[0]))
+    spill = max(Fraction(0), g - (Fraction(rets[-1]) + Fraction(lims[-1])))
+    assert tot_ced + tot_reins == g
+    return {
+        "layer_ceded": ceded,
+        "total_reinsurer": int(tot_reins),
+        "total_cedent": int(tot_ced),
+        "primary_retention": int(prim),
+        "top_spillover": int(spill),
+        "active_layers": active,
+        "exhausted_layers": exhausted,
+    }
+
+
+def _fraction_clearing_oracle(ext: list[int], L: list[list[int]]) -> dict:
+    nb = len(ext)
+    pbar = [sum(L[i]) for i in range(nb)]
+
+    def step(p: list[int]) -> list[int]:
+        out = []
+        for i in range(nb):
+            inflow = 0
+            for j in range(nb):
+                if pbar[j] > 0 and p[j] > 0 and L[j][i] > 0:
+                    inflow += math.floor(Fraction(L[j][i] * p[j], pbar[j]))
+            out.append(min(pbar[i], ext[i] + inflow))
+        return out
+
+    def run_fp(up: bool) -> list[int]:
+        cur = list(pbar) if up else [0] * nb
+        for _ in range(4096):
+            nxt = step(cur)
+            if nxt == cur:
+                return nxt
+            cur = nxt
+        raise AssertionError("Fraction clearing fixed point did not converge")
+
+    p_hi = run_fp(True)
+    p_lo = run_fp(False)
+    step1 = step(pbar)
+    init_def = sum(1 for i in range(nb) if step1[i] < pbar[i])
+    def_lo = sum(1 for i in range(nb) if p_lo[i] < pbar[i])
+    contag_lo = sum(1 for i in range(nb) if p_lo[i] < pbar[i] and step1[i] >= pbar[i])
+    eq_lo = []
+    for i in range(nb):
+        inflow_i = sum(
+            math.floor(Fraction(L[j][i] * p_lo[j], pbar[j]))
+            for j in range(nb)
+            if pbar[j] > 0 and p_lo[j] > 0 and L[j][i] > 0
+        )
+        eq_lo.append(ext[i] + inflow_i - p_lo[i])
+    # Zero-phantom-value conservation check
+    for j in range(nb):
+        if pbar[j] > 0:
+            out_j = sum(math.floor(Fraction(L[j][i] * p_lo[j], pbar[j])) for i in range(nb))
+            assert out_j <= p_lo[j]
+    assert sum(eq_lo) <= sum(ext)
+    return {
+        "p_bar": pbar,
+        "p_lo": p_lo,
+        "p_hi": p_hi,
+        "equity_lo": eq_lo,
+        "total_paid_lo": sum(p_lo),
+        "total_paid_hi": sum(p_hi),
+        "total_equity_lo": sum(eq_lo),
+        "initial_default_count": init_def,
+        "default_count_lo": def_lo,
+        "contagion_count_lo": contag_lo,
+    }
+
+
+def _fraction_tvar_oracle(losses: list[int], alpha_num: int, alpha_den: int, capital: int) -> dict:
+    n = len(losses)
+    sl = sorted(losses)
+    k0 = min(n - 1, math.floor(Fraction(alpha_num * n, alpha_den)))
+    tail = sl[k0:]
+    tail_sum = sum(tail)
+    tail_cnt = len(tail)
+    tvar_exact = Fraction(tail_sum, tail_cnt)
+    tvar_floor = math.floor(tvar_exact)
+    tvar_ceil = math.ceil(tvar_exact)
+    solvency_ok = 1 if Fraction(capital) >= tvar_exact else 0
+    return {
+        "tail_start_idx": k0,
+        "tail_count": tail_cnt,
+        "var_alpha": sl[k0],
+        "tvar_floor": tvar_floor,
+        "tvar_ceil": tvar_ceil,
+        "tvar_tail_sum": tail_sum,
+        "solvency_ok": solvency_ok,
+        "vetoed": 1 - solvency_ok,
+        "solvency_surplus": capital - tvar_ceil,
+    }
+
+
+def verify_ring0_exact(bench_dir: str) -> list[tuple[str, str, str, str, str]]:
+    out_rows = []
+    with tempfile.TemporaryDirectory(prefix="econ_r0_") as td:
+        # 1. XoL Reinsurance Tower 0-tolerance Fraction checks
+        xol_spec = os.path.join(td, "xol_tower.json")
+        rets = [10000, 35000, 90000]
+        lims = [25000, 50000, 30000]
+        with open(xol_spec, "w") as f:
+            json.dump({"gross_loss": 0, "retentions": rets, "limits": lims}, f)
+        for gross in (5000, 22000, 87500, 140000):
+            xout = os.path.join(td, f"xol_{gross}.json")
+            run_cli(["xol-tower", xol_spec, "--gross", str(gross), "--json", xout])
+            got = json.load(open(xout))
+            ref = _fraction_xol_oracle(gross, rets, lims)
+            assert got["conservation_ok"] == 1
+            for k, v in ref.items():
+                assert got[k] == v, f"XoL mismatch on {k} at gross={gross}: {got[k]} != {v}"
+            out_rows.append((
+                f"xol_tower(gross={gross})",
+                f"ced={got['total_cedent']}, reins={got['total_reinsurer']}, spill={got['top_spillover']}",
+                f"Fraction exact: cons=1, active={ref['active_layers']}/3",
+                "0-tol EXACT",
+                "PASS",
+            ))
+
+        # 2. Eisenberg-Noe Ring-0 Exact Clearing 0-tolerance Fraction checks
+        for net_name, scale in [
+            ("ring_network_6.json", 1000),
+            ("ecb_core_periphery_12.json", 1000),
+        ]:
+            net_path = os.path.join(bench_dir, "clearing", net_name)
+            raw = json.load(open(net_path))
+            ext = [round(x * scale) for x in raw["ext_assets"]]
+            L = [[round(v * scale) for v in row] for row in raw["liabilities"]]
+            cout = os.path.join(td, net_name + ".r0.json")
+            run_cli(["clear-r0", net_path, "--scale", str(scale), "--json", cout])
+            got = json.load(open(cout))
+            ref = _fraction_clearing_oracle(ext, L)
+            assert got["converged_lo"] == 1 and got["converged_hi"] == 1
+            assert got["conservation_ok"] == 1 and got["priority_and_liability_ok"] == 1
+            for k, v in ref.items():
+                assert got[k] == v, f"clear-r0 mismatch on {net_name}.{k}: {got[k]} != {v}"
+            out_rows.append((
+                f"clear_r0({net_name})",
+                f"p_lo={got['total_paid_lo']}, eq_lo={got['total_equity_lo']}, contag={got['contagion_count_lo']}",
+                f"Fraction Tarski: p_lo={ref['total_paid_lo']}, def={ref['default_count_lo']}",
+                "0-tol EXACT",
+                "PASS",
+            ))
+
+        # Synthetic 4-bank cascade network with strict contagion (init=1, total_def=3, contag=2)
+        cnet_path = os.path.join(td, "contagion_4.json")
+        c_ext = [10, 35, 42, 500]
+        c_L = [[0, 80, 0, 20], [0, 0, 60, 40], [60, 0, 0, 40], [0, 0, 0, 0]]
+        with open(cnet_path, "w") as f:
+            json.dump({"n_banks": 4, "alpha_fire": 0.0, "beta_default": 1.0, "ext_assets": c_ext, "liabilities": c_L}, f)
+        cout4 = os.path.join(td, "contagion_4.r0.json")
+        run_cli(["clear-r0", cnet_path, "--scale", "1", "--json", cout4])
+        got4 = json.load(open(cout4))
+        ref4 = _fraction_clearing_oracle(c_ext, c_L)
+        assert got4["conservation_ok"] == 1 and got4["priority_and_liability_ok"] == 1
+        assert got4["initial_default_count"] == 1 and got4["contagion_count_lo"] == 2
+        for k, v in ref4.items():
+            assert got4[k] == v, f"clear-r0 mismatch on contagion_4.{k}: {got4[k]} != {v}"
+        out_rows.append((
+            "clear_r0(contagion_4)",
+            f"p_lo={got4['total_paid_lo']}, init={got4['initial_default_count']}, contag={got4['contagion_count_lo']}",
+            f"Fraction exact: eq_lo={ref4['total_equity_lo']}<=ext={sum(c_ext)}",
+            "0-tol EXACT",
+            "PASS",
+        ))
+
+        # 3. Tail-VaR Capital Adequacy Gate 0-tolerance Fraction checks
+        tvar_spec = os.path.join(td, "tvar_spec.json")
+        losses = [950, -50, 120, 401, 230, 800, 15, 620, 310, 777]
+        with open(tvar_spec, "w") as f:
+            json.dump({"alpha_num": 7000, "alpha_den": 10000, "capital": 0, "losses": losses}, f)
+        # sorted tail[7:] = [777, 800, 950], sum = 2527, cnt = 3 -> ceil(2527/3) = 843
+        for cap, exp_ok in [(842, 0), (843, 1)]:
+            tout = os.path.join(td, f"tvar_{cap}.json")
+            run_cli(["tvar-gate", tvar_spec, "--capital", str(cap), "--json", tout])
+            got = json.load(open(tout))
+            ref = _fraction_tvar_oracle(losses, 7000, 10000, cap)
+            assert ref["solvency_ok"] == exp_ok
+            for k, v in ref.items():
+                assert got[k] == v, f"tvar-gate mismatch on {k} (cap={cap}): {got[k]} != {v}"
+            out_rows.append((
+                f"tvar_gate(cap={cap})",
+                f"VaR={got['var_alpha']}, TVaR_ceil={got['tvar_ceil']}, ok={got['solvency_ok']}",
+                f"Fraction exact: sum={ref['tvar_tail_sum']}/{ref['tail_count']}",
+                "0-tol EXACT",
+                "PASS",
+            ))
+
+    return out_rows
+
+
 def write_report(report_path: str, fin_rows: list, act_rows: list, clr_rows: list,
                  mech_rows: list, ag_rows: list, adv_rows: list, mgn_rows: list,
                  inst_rows: list, cert_rows: list, lean_rows: list,
-                 wire_rows: list) -> None:
+                 wire_rows: list, ring0_rows: list) -> None:
     with open(report_path, "w") as f:
         f.write("# ECON v2.0.0 Verification Report\n\n")
-        f.write("Independent Pure-Stdlib Golden-Oracle Verification & Lean 4 `leanchecker` Audit across 8 Pillars (`M1–M30`).\n\n")
+        f.write("Independent Pure-Stdlib Golden-Oracle Verification & Lean 4 `leanchecker` Audit across 8 Pillars + Ring-0 Kernels (`M1–M39`).\n\n")
 
         def write_tbl(title: str, cols: list[str], rows: list[tuple]) -> None:
             f.write(f"## {title}\n\n")
@@ -615,6 +823,7 @@ def write_report(report_path: str, fin_rows: list, act_rows: list, clr_rows: lis
         write_tbl("9. Zero-FP-Trust `__int128` Certificate Checks", ["Certificate", "Pillar", "Kind", "Status Tag", "Verify"], cert_rows)
         write_tbl("10. Lean 4 Kernel (`leanchecker`) Axiom Audit (`0 sorryAx`, `0 ofReduceBool`)", ["Module", "Axioms", "Status"], lean_rows)
         write_tbl("11. Canonical Packed Binary Wire Codec (`ECN2` vs JSON)", ["Certificate", "Wire vs JSON Size", "Decoded Institutional Margin & Digest", "Agreement", "Status"], wire_rows)
+        write_tbl("12. Ring-0 Pure-GPR XoL, Exact Clearing & Tail-VaR (`fractions.Fraction` 0-Tolerance)", ["Kernel Case", "Ring-0 Output", "Fraction Exact Oracle", "Agreement", "Status"], ring0_rows)
 
 
 def main() -> None:
@@ -639,9 +848,10 @@ def main() -> None:
     cert_rows = verify_certs(args.cert_dir)
     lean_rows = verify_lean_axioms(args.cert_dir)
     wire_rows = verify_ecn2_wire(args.bench_dir, args.cert_dir)
+    ring0_rows = verify_ring0_exact(args.bench_dir)
     write_report(args.report, fin_rows, act_rows, clr_rows, mech_rows,
-                 ag_rows, adv_rows, mgn_rows, inst_rows, cert_rows, lean_rows, wire_rows)
-    print(f"  [ORACLE PASS] FIN({len(fin_rows)}) + ACT({len(act_rows)}) + CLR({len(clr_rows)}) + MECH({len(mech_rows)}) + AG({len(ag_rows)}) + ADV({len(adv_rows)}) + MGN({len(mgn_rows)}) + INST({len(inst_rows)}) + CERTS({len(cert_rows)}) + LEAN({len(lean_rows)}) + ECN2({len(wire_rows)}) -> {args.report}")
+                 ag_rows, adv_rows, mgn_rows, inst_rows, cert_rows, lean_rows, wire_rows, ring0_rows)
+    print(f"  [ORACLE PASS] FIN({len(fin_rows)}) + ACT({len(act_rows)}) + CLR({len(clr_rows)}) + MECH({len(mech_rows)}) + AG({len(ag_rows)}) + ADV({len(adv_rows)}) + MGN({len(mgn_rows)}) + INST({len(inst_rows)}) + CERTS({len(cert_rows)}) + LEAN({len(lean_rows)}) + ECN2({len(wire_rows)}) + RING0({len(ring0_rows)}) -> {args.report}")
 
 
 if __name__ == "__main__":

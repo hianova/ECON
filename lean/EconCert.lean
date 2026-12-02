@@ -2,8 +2,8 @@
   EconCert — Formal Zero-FP-Trust Verification Kernel for ECON v2.0.0
   ====================================================================
   Imports `Flow.CholeskySDD` and `Flow.Interval` (domain-free, zero IO, zero `sorryAx`,
-  zero `axiom`, zero `Lean.ofReduceBool`) and proves 30 theorems (`M1–M30`)
-  across eight institutional & economic pillars:
+  zero `axiom`, zero `Lean.ofReduceBool`) and proves 39 theorems (`M1–M39`)
+  across eight institutional & economic pillars + Ring-0 Pure-GPR kernels:
     - Core Linear Algebra & LP Duality:
       M1  `sdd_quadratic_form_nonneg`
       M2  `cholesky_sdd_certified_psd`
@@ -43,6 +43,16 @@
       M28 `institution_3d_safety_margin_sound` (+ `checkInstitution3D_sound`)
       M29 `composite_exploit_dominance`
       M30 `minimal_institutional_repair_sound` (+ `checkMinimalRepair_sound`)
+    - Ring-0 Pure-GPR Reinsurance, Clearing Conservation & Tail-VaR Solvency:
+      M31 `xol_single_layer_conservation`
+      M32 `xol_layer_monotone`
+      M33 `xol_tower_conservation`
+      M34 `eisenberg_noe_exact_zero_phantom_outflow`
+      M35 `eisenberg_noe_exact_monotone_and_bounded`
+      M36 `eisenberg_noe_exact_system_conservation`
+      M37 `tvar_loss_and_capital_monotone`
+      M38 `tvar_var_dominance`
+      M39 `tvar_solvency_gate_equivalence_and_additivity`
 -/
 import Flow.CholeskySDD
 import Flow.Interval
@@ -1453,5 +1463,345 @@ theorem checkMinimalRepair_sound (mInc mDro mSys T c1 c2 c3 d1 d2 d3 cost : Int)
   refine ⟨by omega, ?_⟩
   rw [← h.1.1.1.2, ← h.1.1.2, ← h.1.2]
   exact h.2
+
+/-! ## 10. Ring-0 Pure-GPR Reinsurance, Clearing Conservation & Tail-VaR Solvency (M31–M39) -/
+
+def xolReinsurer (R L gross : Int) : Int :=
+  minInt L (posPart (gross - R))
+
+def xolCedent (R L gross : Int) : Int :=
+  gross - xolReinsurer R L gross
+
+def xolSpillover (R L gross : Int) : Int :=
+  posPart (gross - (R + L))
+
+def xolPrimary (R gross : Int) : Int :=
+  minInt gross R
+
+def xolTowerCeded : List (Int × Int) → Int → Int
+  | [], _ => 0
+  | (R, L) :: rest, gross => xolReinsurer R L gross + xolTowerCeded rest gross
+
+def xolTowerDisjoint (minAttach : Int) : List (Int × Int) → Prop
+  | [] => True
+  | (R, L) :: rest => minAttach ≤ R ∧ 0 ≤ L ∧ xolTowerDisjoint (R + L) rest
+
+/-- Theorem M31 (Single-Layer Excess-of-Loss Conservation & Bounds):
+    For any retention `R ≥ 0`, limit `L ≥ 0`, and gross loss `gross ≥ 0`,
+    `cedent + reinsurer = gross`, `primary + reinsurer + spillover = gross`,
+    and both shares remain bounded inside `[0, gross]` and `[0, L]`. -/
+theorem xol_single_layer_conservation (R L gross : Int)
+    (hR : 0 ≤ R) (hL : 0 ≤ L) (hG : 0 ≤ gross) :
+    xolCedent R L gross + xolReinsurer R L gross = gross ∧
+    xolPrimary R gross + xolReinsurer R L gross + xolSpillover R L gross = gross ∧
+    0 ≤ xolReinsurer R L gross ∧ xolReinsurer R L gross ≤ L ∧
+    xolReinsurer R L gross ≤ gross ∧
+    0 ≤ xolCedent R L gross ∧ xolCedent R L gross ≤ gross := by
+  unfold xolCedent xolReinsurer xolPrimary xolSpillover minInt posPart
+  split <;> split <;> split <;> split <;> omega
+
+/-- Theorem M32 (Excess-of-Loss Layer Monotonicity):
+    Both the reinsurer recovery and cedent retained loss are monotonically nondecreasing
+    in gross loss `g1 ≤ g2` (zero cliff discontinuities or moral-hazard drops). -/
+theorem xol_layer_monotone (R L g1 g2 : Int)
+    (_hR : 0 ≤ R) (hL : 0 ≤ L) (hg : g1 ≤ g2) :
+    xolReinsurer R L g1 ≤ xolReinsurer R L g2 ∧
+    xolCedent R L g1 ≤ xolCedent R L g2 := by
+  unfold xolCedent xolReinsurer minInt posPart
+  split <;> split <;> try (split <;> try split <;> omega)
+  all_goals omega
+
+private theorem xol_tower_disjoint_bound (layers : List (Int × Int))
+    (minAttach gross : Int) (hDisj : xolTowerDisjoint minAttach layers) :
+    0 ≤ xolTowerCeded layers gross ∧
+    xolTowerCeded layers gross ≤ posPart (gross - minAttach) := by
+  induction layers generalizing minAttach with
+  | nil =>
+    simp only [xolTowerCeded]
+    exact ⟨Int.le_refl 0, posPart_nonneg _⟩
+  | cons hd tl ih =>
+    rcases hd with ⟨R, L⟩
+    unfold xolTowerDisjoint at hDisj
+    rcases hDisj with ⟨hMinR, hL0, hTl⟩
+    have hRec := ih (R + L) hTl
+    unfold xolTowerCeded xolReinsurer minInt posPart
+    unfold posPart at hRec
+    split <;> split at hRec <;> split <;> omega
+
+/-- Theorem M33 (Multi-Layer XoL Tower Conservation):
+    For any finite tower of disjoint non-negative reinsurance layers (`R_0 ≥ 0`, `R_{i+1} ≥ R_i + L_i`),
+    total reinsurer recoveries lie in `[0, gross]` and total cedent loss `gross - total_reinsurer`
+    satisfies exact conservation `cedent + total_reinsurer = gross` with `0 ≤ cedent ≤ gross`. -/
+theorem xol_tower_conservation (layers : List (Int × Int)) (gross : Int)
+    (hDisj : xolTowerDisjoint 0 layers) (hG : 0 ≤ gross) :
+    let reins := xolTowerCeded layers gross
+    let cedent := gross - reins
+    0 ≤ reins ∧ reins ≤ gross ∧
+    0 ≤ cedent ∧ cedent ≤ gross ∧
+    cedent + reins = gross := by
+  have hB := xol_tower_disjoint_bound layers 0 gross hDisj
+  have hPos : posPart (gross - 0) = gross := by
+    unfold posPart
+    split <;> omega
+  rw [hPos] at hB
+  dsimp only
+  omega
+
+def clearRowSum (n : Nat) (L : Fin n → Fin n → Int) (j : Fin n) : Int :=
+  sumFin n (fun i => L j i)
+
+def clearShare (Lji pBarj pj : Int) : Int :=
+  if 0 < pBarj then (Lji * pj) / pBarj else 0
+
+def clearStepExact (n : Nat) (L : Fin n → Fin n → Int) (e p : Fin n → Int) : Fin n → Int :=
+  fun i =>
+    let pBar_i := clearRowSum n L i
+    let inflow := sumFin n (fun j => clearShare (L j i) (clearRowSum n L j) (p j))
+    minInt pBar_i (e i + inflow)
+
+private theorem clearShare_nonneg (Lji pBarj pj : Int)
+    (hL : 0 ≤ Lji) (hp : 0 ≤ pj) : 0 ≤ clearShare Lji pBarj pj := by
+  unfold clearShare
+  split
+  · exact Int.ediv_nonneg (Int.mul_nonneg hL hp) (by omega)
+  · exact Int.le_refl 0
+
+private theorem clearShare_mono (Lji pBarj p1 p2 : Int)
+    (hL : 0 ≤ Lji) (hp : p1 ≤ p2) :
+    clearShare Lji pBarj p1 ≤ clearShare Lji pBarj p2 := by
+  unfold clearShare
+  split
+  · rename_i hPos
+    exact Int.ediv_le_ediv hPos (Int.mul_le_mul_of_nonneg_left hp hL)
+  · exact Int.le_refl 0
+
+/-- Theorem M34 (Eisenberg-Noe Zero-Phantom-Value Outflow Conservation):
+    Under integer pro-rata clearing `floor(L_{ji} * p_j / pBar_j)`, the sum of payments
+    received by all creditors of bank `j` is nonnegative and NEVER exceeds `p_j`.
+    Rounding cannot synthesize phantom liquidity. -/
+theorem eisenberg_noe_exact_zero_phantom_outflow (n : Nat) (L : Fin n → Fin n → Int)
+    (p : Fin n → Int) (hL : ∀ j i, 0 ≤ L j i) (hp : ∀ j, 0 ≤ p j) :
+    ∀ j : Fin n,
+      0 ≤ sumFin n (fun i => clearShare (L j i) (clearRowSum n L j) (p j)) ∧
+      sumFin n (fun i => clearShare (L j i) (clearRowSum n L j) (p j)) ≤ p j := by
+  intro j
+  constructor
+  · apply sumFin_nonneg
+    intro i
+    exact clearShare_nonneg (L j i) (clearRowSum n L j) (p j) (hL j i) (hp j)
+  · by_cases hPos : 0 < clearRowSum n L j
+    · have hMul :
+          sumFin n (fun i => clearShare (L j i) (clearRowSum n L j) (p j)) * clearRowSum n L j ≤
+            p j * clearRowSum n L j := by
+        rw [sumFin_mul_right]
+        have hTerm :
+            sumFin n (fun i => clearShare (L j i) (clearRowSum n L j) (p j) * clearRowSum n L j) ≤
+              sumFin n (fun i => L j i * p j) := by
+          apply sumFin_le_sumFin
+          intro i
+          unfold clearShare
+          simp only [hPos, ↓reduceIte]
+          exact Int.ediv_mul_le (L j i * p j) (by omega)
+        have hRhs : sumFin n (fun i => L j i * p j) = p j * clearRowSum n L j := by
+          unfold clearRowSum
+          rw [← sumFin_mul_right, Int.mul_comm]
+        omega
+      exact Int.le_of_mul_le_mul_right hMul hPos
+    · have hZero : sumFin n (fun i => clearShare (L j i) (clearRowSum n L j) (p j)) = 0 := by
+        have hEach : (fun i : Fin n => clearShare (L j i) (clearRowSum n L j) (p j)) = (fun _ => 0) := by
+          funext i
+          unfold clearShare
+          simp [hPos]
+        rw [hEach, sumFin_zero]
+      rw [hZero]
+      exact hp j
+
+/-- Theorem M35 (Exact Integer Eisenberg-Noe Monotonicity, Boundedness & Debt Priority):
+    1. `clearStepExact` is monotone over payment vectors (`vecMonotone n`).
+    2. For `e ≥ 0, p ≥ 0`, outputs stay inside `[0, pBar]`.
+    3. At any fixed point `pStar`, limited liability (`pStar ≤ assets`), nonnegative equity,
+       and strict priority of debt over equity (`pStar i < pBar i → equity i = 0`,
+       `0 < equity i → pStar i = pBar i`) hold for every bank. -/
+theorem eisenberg_noe_exact_monotone_and_bounded (n : Nat) (L : Fin n → Fin n → Int)
+    (e : Fin n → Int) (hL : ∀ j i, 0 ≤ L j i) (he : ∀ i, 0 ≤ e i) :
+    vecMonotone n (clearStepExact n L e) ∧
+    (∀ p : Fin n → Int, (∀ j, 0 ≤ p j) →
+      ∀ i, 0 ≤ clearStepExact n L e p i ∧ clearStepExact n L e p i ≤ clearRowSum n L i) ∧
+    (∀ pStar : Fin n → Int, (∀ j, 0 ≤ pStar j) → clearStepExact n L e pStar = pStar →
+      ∀ i : Fin n,
+        let assets := e i + sumFin n (fun j => clearShare (L j i) (clearRowSum n L j) (pStar j))
+        let equity := assets - pStar i
+        pStar i ≤ assets ∧ 0 ≤ equity ∧
+        (pStar i < clearRowSum n L i → equity = 0) ∧
+        (0 < equity → pStar i = clearRowSum n L i)) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro x y hxy i
+    unfold clearStepExact minInt
+    dsimp only
+    have hInf :
+        sumFin n (fun j => clearShare (L j i) (clearRowSum n L j) (x j)) ≤
+        sumFin n (fun j => clearShare (L j i) (clearRowSum n L j) (y j)) := by
+      apply sumFin_le_sumFin
+      intro j
+      exact clearShare_mono (L j i) (clearRowSum n L j) (x j) (y j) (hL j i) (hxy j)
+    split <;> split <;> omega
+  · intro p hp i
+    unfold clearStepExact clearRowSum minInt
+    dsimp only
+    have hBar : 0 ≤ sumFin n (fun k => L i k) := sumFin_nonneg n _ (fun k => hL i k)
+    have hInf : 0 ≤ sumFin n (fun j => clearShare (L j i) (sumFin n (fun k => L j k)) (p j)) :=
+      sumFin_nonneg n _ (fun j => clearShare_nonneg (L j i) _ (p j) (hL j i) (hp j))
+    have hEi := he i
+    split <;> omega
+  · intro pStar _hp hFix i
+    have hEq := congrFun hFix i
+    unfold clearStepExact minInt at hEq
+    dsimp only at hEq
+    split at hEq <;> refine ⟨by omega, by omega, by omega, by omega⟩
+
+/-- Theorem M36 (Global System Equity Conservation at Any Clearing Fixed Point):
+    At any nonnegative clearing fixed point `pStar` (`clearStepExact n L e pStar = pStar`),
+    total post-clearing system equity NEVER exceeds total external cash `∑ e_i`:
+    interbank obligations and pro-rata rounding create ZERO phantom system wealth. -/
+theorem eisenberg_noe_exact_system_conservation (n : Nat) (L : Fin n → Fin n → Int)
+    (e pStar : Fin n → Int) (hL : ∀ j i, 0 ≤ L j i) (hp : ∀ j, 0 ≤ pStar j)
+    (hFix : clearStepExact n L e pStar = pStar) :
+    let equity : Fin n → Int := fun i =>
+      (e i + sumFin n (fun j => clearShare (L j i) (clearRowSum n L j) (pStar j))) - pStar i
+    sumFin n equity ≤ sumFin n e := by
+  dsimp only
+  have hAssets :
+      sumFin n (fun i =>
+        (e i + sumFin n (fun j => clearShare (L j i) (clearRowSum n L j) (pStar j))) - pStar i) =
+      sumFin n e +
+      sumFin n (fun i => sumFin n (fun j => clearShare (L j i) (clearRowSum n L j) (pStar j))) -
+      sumFin n pStar := by
+    have h1 :
+        sumFin n (fun i =>
+          (e i + sumFin n (fun j => clearShare (L j i) (clearRowSum n L j) (pStar j))) - pStar i) =
+        sumFin n (fun i => e i + sumFin n (fun j => clearShare (L j i) (clearRowSum n L j) (pStar j))) -
+        sumFin n pStar := sumFin_sub n _ _
+    rw [h1, sumFin_add]
+  have hSwap :
+      sumFin n (fun i => sumFin n (fun j => clearShare (L j i) (clearRowSum n L j) (pStar j))) =
+      sumFin n (fun j => sumFin n (fun i => clearShare (L j i) (clearRowSum n L j) (pStar j))) :=
+    sumFin_swap _
+  have hOut :
+      sumFin n (fun j => sumFin n (fun i => clearShare (L j i) (clearRowSum n L j) (pStar j))) ≤
+      sumFin n pStar := by
+    apply sumFin_le_sumFin
+    intro j
+    exact (eisenberg_noe_exact_zero_phantom_outflow n L pStar hL hp j).2
+  have _ := hFix
+  omega
+
+def tailSumInt (n k0 : Nat) (loss : Fin n → Int) : Int :=
+  sumFin n (fun i => if k0 ≤ i.val then loss i else 0)
+
+def tailCountInt (n k0 : Nat) : Int :=
+  sumFin n (fun i => if k0 ≤ i.val then (1 : Int) else 0)
+
+def solvencyGateOk (n k0 : Nat) (loss : Fin n → Int) (capital : Int) : Prop :=
+  tailSumInt n k0 loss ≤ capital * tailCountInt n k0
+
+/-- Theorem M37 (Tail-VaR & Solvency Gate Double Monotonicity):
+    1. Pointwise loss dominance (`loss1 ≤ loss2`) implies `tailSumInt loss1 ≤ tailSumInt loss2`.
+    2. If `capital1` passes the solvency gate for `loss2`, then any larger capital
+       `capital1 ≤ capital2` passes the solvency gate for any dominated loss `loss1 ≤ loss2`. -/
+theorem tvar_loss_and_capital_monotone (n k0 : Nat) (loss1 loss2 : Fin n → Int)
+    (capital1 capital2 : Int)
+    (hLoss : ∀ i : Fin n, loss1 i ≤ loss2 i)
+    (hCap : capital1 ≤ capital2)
+    (hGate : solvencyGateOk n k0 loss2 capital1) :
+    tailSumInt n k0 loss1 ≤ tailSumInt n k0 loss2 ∧
+    solvencyGateOk n k0 loss1 capital2 := by
+  have hTail : tailSumInt n k0 loss1 ≤ tailSumInt n k0 loss2 := by
+    unfold tailSumInt
+    apply sumFin_le_sumFin
+    intro i
+    split
+    · exact hLoss i
+    · exact Int.le_refl 0
+  have hCnt : 0 ≤ tailCountInt n k0 := by
+    unfold tailCountInt
+    apply sumFin_nonneg
+    intro i
+    split <;> omega
+  have hMul : capital1 * tailCountInt n k0 ≤ capital2 * tailCountInt n k0 :=
+    Int.mul_le_mul_of_nonneg_right hCap hCnt
+  unfold solvencyGateOk at hGate ⊢
+  exact ⟨hTail, by omega⟩
+
+/-- Theorem M38 (Tail-VaR Dominates VaR on Sorted Loss Tails):
+    For any ascending-sorted loss vector `loss`, the tail average at cutoff `k0 < n`
+    always bounds the quantile `VaR = loss[k0]` from above (`VaR * tailCount ≤ tailSum`).
+    Hence passing the Tail-VaR solvency gate implies `VaR ≤ capital`. -/
+theorem tvar_var_dominance (n k0 : Nat) (hk : k0 < n) (loss : Fin n → Int)
+    (hSorted : ∀ i j : Fin n, i.val ≤ j.val → loss i ≤ loss j) :
+    loss ⟨k0, hk⟩ * tailCountInt n k0 ≤ tailSumInt n k0 loss ∧
+    (∀ capital : Int, solvencyGateOk n k0 loss capital → loss ⟨k0, hk⟩ ≤ capital) := by
+  have hDom : loss ⟨k0, hk⟩ * tailCountInt n k0 ≤ tailSumInt n k0 loss := by
+    unfold tailCountInt tailSumInt
+    rw [sumFin_mul_left]
+    apply sumFin_le_sumFin
+    intro i
+    by_cases hi : k0 ≤ i.val
+    · simp only [hi, ↓reduceIte, Int.mul_one]
+      exact hSorted ⟨k0, hk⟩ i hi
+    · simp only [hi, ↓reduceIte, Int.mul_zero, Int.le_refl]
+  have hCntPos : 0 < tailCountInt n k0 := by
+    unfold tailCountInt
+    have hNonneg : ∀ i : Fin n, 0 ≤ (if k0 ≤ i.val then (1 : Int) else 0) := by
+      intro i; split <;> omega
+    have hSplit := sumFin_split_at n (fun i : Fin n => if k0 ≤ i.val then (1 : Int) else 0) ⟨k0, hk⟩
+    have hRest : 0 ≤ sumFin n (fun j : Fin n => if j = ⟨k0, hk⟩ then 0 else if k0 ≤ j.val then (1 : Int) else 0) := by
+      apply sumFin_nonneg
+      intro j
+      split
+      · exact Int.le_refl 0
+      · exact hNonneg j
+    have hAt : (if k0 ≤ (⟨k0, hk⟩ : Fin n).val then (1 : Int) else 0) = 1 := by simp
+    omega
+  refine ⟨hDom, ?_⟩
+  intro capital hGate
+  unfold solvencyGateOk at hGate
+  exact Int.le_of_mul_le_mul_right (by omega) hCntPos
+
+/-- Theorem M39 (Exact Integer Ceiling Equivalence & Portfolio Solvency Additivity):
+    1. For any positive tail count `0 < m`, `sum ≤ capital * m ↔ (sum + m - 1) / m ≤ capital`,
+       proving the Ring-0 ceiling TVaR gate is exact with zero rounding slack.
+    2. Joint-tail capital adequacy is additive: if `capitalA` covers `lossA` and `capitalB`
+       covers `lossB` on tail `k0`, then `capitalA + capitalB` covers `lossA + lossB`. -/
+theorem tvar_solvency_gate_equivalence_and_additivity (n k0 : Nat)
+    (lossA lossB : Fin n → Int) (capitalA capitalB : Int) :
+    (∀ s m c : Int, 0 < m → (s ≤ c * m ↔ (s + m - 1) / m ≤ c)) ∧
+    (solvencyGateOk n k0 lossA capitalA →
+     solvencyGateOk n k0 lossB capitalB →
+     solvencyGateOk n k0 (fun i => lossA i + lossB i) (capitalA + capitalB)) := by
+  constructor
+  · intro s m c hm
+    constructor
+    · intro hLe
+      have hLt : s + m - 1 < (c + 1) * m := by grind
+      have hDiv : (s + m - 1) / m < c + 1 := Int.ediv_lt_of_lt_mul hm hLt
+      omega
+    · intro hCeil
+      have hMod := Int.ediv_mul_add_emod (s + m - 1) m
+      have hRem0 : 0 ≤ (s + m - 1) % m := Int.emod_nonneg (s + m - 1) (by omega)
+      have hRemLt : (s + m - 1) % m < m := Int.emod_lt_of_pos (s + m - 1) hm
+      have hMul : ((s + m - 1) / m) * m ≤ c * m := Int.mul_le_mul_of_nonneg_right hCeil (by omega)
+      omega
+  · intro hA hB
+    unfold solvencyGateOk tailSumInt at hA hB ⊢
+    have hAdd :
+        sumFin n (fun i => if k0 ≤ i.val then lossA i + lossB i else 0) =
+        sumFin n (fun i => if k0 ≤ i.val then lossA i else 0) +
+        sumFin n (fun i => if k0 ≤ i.val then lossB i else 0) := by
+      rw [← sumFin_add]
+      apply sumFin_congr
+      intro i
+      split <;> omega
+    rw [hAdd]
+    grind
 
 end EconCert
