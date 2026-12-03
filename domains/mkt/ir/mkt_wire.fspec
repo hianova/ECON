@@ -1,0 +1,15 @@
+# FLOW v10.0.0 ArenaSchema: 64-byte MKT Options Manifold Wire Cell
+arena 2 mkt_wire build/mkt_wire.h mkt_wire_cell_t mkt_wire_map_t mkt_wire_arena_t
+
+layout opt_quote_wire mkt_opt_quote_wire_t
+  field strike_q16 0 i64 1
+  field c_bid_q16 64 i64 1
+  field c_ask_q16 128 i64 1
+  field p_bid_q16 192 i64 1
+  field p_ask_q16 256 i64 1
+  field fut_eq_q16 320 i64 1
+  field flags_u64 384 u64 1
+  field seq_u64 448 u64 1
+
+region hdr 0 1 opt_quote_wire MKT_SLOT_HDR -
+region quotes 1 1 opt_quote_wire MKT_SLOT_QUOTES -

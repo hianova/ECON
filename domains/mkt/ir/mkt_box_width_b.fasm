@@ -1,0 +1,12 @@
+module mkt_box_width_b
+mult linear
+flags 1
+input strike 64
+input c_bid 64
+input c_ask 64
+input p_bid 64
+input p_ask 64
+c_spr:64 = SUB c_ask c_bid
+p_spr:64 = SUB p_ask p_bid
+box_w:64 = ADD c_spr p_spr
+output box_w

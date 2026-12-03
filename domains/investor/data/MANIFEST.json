@@ -1,0 +1,30 @@
+{
+  "name": "investor",
+  "source_mode": "live_sec_edgar_fred_time_ro",
+  "fetched_at": "2026-12-03T02:23:46Z",
+  "as_of_utc": 1796264626,
+  "wire_format": "FLWA",
+  "wire_magic": "0x41574C46",
+  "wire_version": 1,
+  "schema_hash": "0x494E565F56313030",
+  "counts": {
+    "records": 140,
+    "buffett_compounder_records": 72,
+    "time_control_records": 68,
+    "record_size_bytes": 128,
+    "payload_bytes": 17920,
+    "dgs10_observations": 2979,
+    "dgs10_latest_bps": 506
+  },
+  "sources": {
+    "sec_edgar": "https://data.sec.gov/api/xbrl/companyfacts/CIK{cik10}.json",
+    "fred_dgs10": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS10&cosd=2015-01-01",
+    "time_capital_db_ro": "/path/to/user/Documents/nature/Time/data/time_capital.db"
+  },
+  "snapshot_file": "investor_snapshot.json",
+  "snapshot_bytes": 80708,
+  "snapshot_sha256": "163f0f7f5b688b09de5c19421547aa1620647f79a9e9be1531212f82d8846e84",
+  "packed_file": "investor_packed.bin",
+  "packed_bytes": 17960,
+  "packed_sha256": "8d5810860de28f1b483e8b7a1054d56ee3126385eabb4eb417aea7017cbdc475"
+}

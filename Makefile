@@ -57,7 +57,7 @@ CERT_DIR      := $(BUILD_DIR)/certs
 CERT_MODS     := CertEconArbBidAsk CertEconSniperUpgrade CertEconMotSos CertEconRiskDro CertEconCopulaObs CertEconClearing CertEconMechVcg CertEconMsDeficit CertEconFisherEq CertEconAgency CertEconAdverse CertEconMargin CertEconInstRaw CertEconInstRepaired
 
 .DEFAULT_GOAL := all
-.PHONY: all hygiene-gate flow-dep ring0-gate econ-build econ-benchmarks econ-gate test verify experiments clean
+.PHONY: all hygiene-gate flow-dep ring0-gate econ-build econ-benchmarks econ-gate domains-verify test verify experiments clean
 
 $(BUILD_DIR):
 	@mkdir -p $(BUILD_DIR)
@@ -276,7 +276,18 @@ test: ring0-gate econ-gate
 	@echo "   ALL ECON v2.0.0 RING-0, LEAN 4 (49 THMS), Z3 QF_NIA & INSTITUTIONAL GATES PASS"
 	@echo "================================================================================"
 
-verify: test
+verify: test domains-verify
+
+domains-verify: $(RING0_OBJ)
+	@echo "=== [Domains Gate 1/3] Verifying ECON/domains/mkt ==="
+	$(MAKE) -C domains/mkt clean test demo
+	@echo "=== [Domains Gate 2/3] Verifying ECON/domains/investor ==="
+	$(MAKE) -C domains/investor clean all selftest lean z3 oracle audit
+	@echo "=== [Domains Gate 3/3] Verifying ECON/domains/proof ==="
+	$(MAKE) -C domains/proof clean pure-gpr cli z3 lean audit oracle
+	@echo "================================================================================"
+	@echo "   ALL 3 ABSORBED ECON DOMAINS (mkt, investor, proof) VERIFIED CLEANLY"
+	@echo "================================================================================"
 
 experiments: econ-build econ-benchmarks
 	python3 experiments/exp1_sniper_vs_econ_arb.py
@@ -291,3 +302,6 @@ experiments: econ-build econ-benchmarks
 
 clean:
 	rm -rf $(BUILD_DIR)
+	$(MAKE) -C domains/mkt clean
+	$(MAKE) -C domains/investor clean
+	$(MAKE) -C domains/proof clean

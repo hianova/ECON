@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Investor — Warren Buffett &amp; Charlie Munger Value-Investing Tribute</title>
+  <style>
+    :root { --bg:#faf9f6; --card:#fff; --ink:#1c1b18; --muted:#5c5850; --line:#e3ded4; --accent:#1d4ed8; --ok:#166534; --okbg:#dcfce7; --veto:#991b1b; --vetobg:#fee2e2; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang TC","Noto Sans TC",sans-serif; line-height:1.65; }
+    main { max-width:980px; margin:0 auto; padding:28px 20px 56px; }
+    h1, h2 { font-family:"Iowan Old Style","Noto Serif TC",Georgia,serif; margin-top:0; }
+    .hero, .panel { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:22px 24px; margin-bottom:20px; }
+    .sub { color:var(--muted); margin:6px 0 16px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px; }
+    .stat { background:#f3efe7; border-radius:10px; padding:12px 14px; }
+    .stat span { font-size:12px; color:var(--muted); display:block; }
+    .stat strong { font-size:16px; }
+    .table-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:10px; }
+    table { width:100%; border-collapse:collapse; font-size:13.5px; }
+    th, td { padding:8px 11px; border-bottom:1px solid var(--line); text-align:left; }
+    th { background:#f3efe7; font-size:12px; color:var(--muted); }
+    tr:last-child td { border-bottom:0; }
+    .badge { padding:2px 8px; border-radius:999px; font-size:12px; font-weight:700; }
+    .ok { background:var(--okbg); color:var(--ok); }
+    .veto { background:var(--vetobg); color:var(--veto); }
+    .code { font-family:ui-monospace,Menlo,monospace; font-size:12.5px; background:#f3efe7; padding:10px 14px; border-radius:8px; border-left:3px solid var(--accent); }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="hero">
+      <div style="font-size:12px;font-weight:700;color:#1d4ed8;">IN TRIBUTE TO WARREN BUFFETT &amp; CHARLIE MUNGER · PURE-INIT LEAN 4 + RING-0</div>
+      <h1>Investor — 價值投資公理與實證研究報告</h1>
+      <p class="sub">將「股東盈餘」、「安全邊際」、「負成本保險浮存金」、「庫藏股增厚」與「20 格打孔卡」寫進零浮點 Ring-0 核芯與 Lean 4 形式定理，對照真實 SEC EDGAR 10-K、FRED DGS10 與 34 家投機／破產對照組。</p>
+      <div class="grid">
+        <div class="stat"><span>12 家複利代表組累計 OE</span><strong>$1,873,685M (45/72 過 Rule #1)</strong></div>
+        <div class="stat"><span>34 家投機/SPAC 對照組</span><strong>34/34 觸發 VETO (下市組 7/7 全攔)</strong></div>
+        <div class="stat"><span>保險浮存金 (CR 90%)</span><strong>資金成本 -10.00%</strong></div>
+        <div class="stat"><span>20 年長抱遞延稅複利優勢</span><strong>+$3,646,929</strong></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>1. 巴菲特 12 大複利企業 — 最新 SEC EDGAR 10-K 股東盈餘與安全邊際</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>代號</th><th>財報期別</th><th>FRED DGS10</th><th>淨利</th><th>CapEx</th><th>股東盈餘 OE</th><th>保守內在價值</th><th>30% MoS 上限</th><th>Rule #1</th></tr></thead>
+          <tbody><tr><td><strong>BRK-B</strong></td><td>2025-12-31</td><td>4.05%</td><td>$66,968M</td><td>$20,927M</td><td><strong>$25,042M</strong></td><td>$311,080M</td><td>$217,756M</td><td><span class='badge ok'>PASS</span></td></tr><tr><td><strong>AAPL</strong></td><td>2026-09-26</td><td>4.95%</td><td>$132,175M</td><td>$9,041M</td><td><strong>$136,056M</strong></td><td>$1,488,275M</td><td>$1,041,792M</td><td><span class='badge ok'>PASS</span></td></tr><tr><td><strong>KO</strong></td><td>2025-12-31</td><td>4.08%</td><td>$13,107M</td><td>$2,112M</td><td><strong>$5,296M</strong></td><td>$33,695M</td><td>$23,586M</td><td><span class='badge veto'>VETO</span></td></tr><tr><td><strong>AXP</strong></td><td>2025-12-31</td><td>4.22%</td><td>$10,833M</td><td>$2,425M</td><td><strong>$10,185M</strong></td><td>$67,518M</td><td>$47,262M</td><td><span class='badge veto'>VETO</span></td></tr><tr><td><strong>MCO</strong></td><td>2025-12-31</td><td>4.09%</td><td>$2,459M</td><td>$326M</td><td><strong>$2,575M</strong></td><td>$27,219M</td><td>$19,053M</td><td><span class='badge ok'>PASS</span></td></tr><tr><td><strong>BAC</strong></td><td>2025-12-31</td><td>4.05%</td><td>$30,509M</td><td>$0M</td><td><strong>$32,823M</strong></td><td>$89,923M</td><td>$62,946M</td><td><span class='badge veto'>VETO</span></td></tr><tr><td><strong>CVX</strong></td><td>2025-12-31</td><td>4.04%</td><td>$12,299M</td><td>$17,347M</td><td><strong>$15,084M</strong></td><td>$147,830M</td><td>$103,481M</td><td><span class='badge veto'>VETO</span></td></tr><tr><td><strong>OXY</strong></td><td>2025-12-31</td><td>4.09%</td><td>$2,369M</td><td>$6,427M</td><td><strong>$3,475M</strong></td><td>$24,299M</td><td>$17,009M</td><td><span class='badge veto'>VETO</span></td></tr><tr><td><strong>COST</strong></td><td>2026-08-30</td><td>5.28%</td><td>$9,226M</td><td>$6,435M</td><td><strong>$5,465M</strong></td><td>$67,036M</td><td>$46,925M</td><td><span class='badge ok'>PASS</span></td></tr><tr><td><strong>MSFT</strong></td><td>2026-06-30</td><td>4.67%</td><td>$133,749M</td><td>$115,948M</td><td><strong>$52,101M</strong></td><td>$590,802M</td><td>$413,561M</td><td><span class='badge ok'>PASS</span></td></tr><tr><td><strong>GOOGL</strong></td><td>2025-12-31</td><td>4.21%</td><td>$132,170M</td><td>$91,447M</td><td><strong>$61,859M</strong></td><td>$737,620M</td><td>$516,334M</td><td><span class='badge ok'>PASS</span></td></tr><tr><td><strong>PG</strong></td><td>2026-06-30</td><td>4.63%</td><td>$16,046M</td><td>$4,409M</td><td><strong>$14,797M</strong></td><td>$148,618M</td><td>$104,032M</td><td><span class='badge ok'>PASS</span></td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>2. Rule #1 永不虧錢濾網 vs 市場先生投機對照組（Time SEC DB）</h2>
+      <p class="sub">在真實歷史申報時間軸下（嚴格 <code>filed &lt;= as_of</code>），破產下市與高估值燒錢股在崩盤前即遭 Rule #1 攔截。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>代號</th><th>財報期別</th><th>保守股東盈餘 OE</th><th>後續真實命運</th><th>Investor Gate</th></tr></thead>
+          <tbody><tr><td><strong>ASTR</strong></td><td>2023-12-31</td><td>$-178M</td><td>是 (已下市/破產)</td><td><span class='badge veto'>VETO</span></td></tr><tr><td><strong>DM</strong></td><td>2023-12-31</td><td>$-323M</td><td>是 (已下市/破產)</td><td><span class='badge veto'>VETO</span></td></tr><tr><td><strong>FSR</strong></td><td>2023-12-31</td><td>$-940M</td><td>是 (已下市/破產)</td><td><span class='badge veto'>VETO</span></td></tr><tr><td><strong>GGR</strong></td><td>2025-12-31</td><td>$-80M</td><td>存續</td><td><span class='badge veto'>VETO</span></td></tr><tr><td><strong>GOEV</strong></td><td>2023-12-31</td><td>$-302M</td><td>是 (已下市/破產)</td><td><span class='badge veto'>VETO</span></td></tr><tr><td><strong>ISRG</strong></td><td>2025-12-31</td><td>$2,877M</td><td>存續</td><td><span class='badge veto'>VETO</span></td></tr><tr><td><strong>LCID</strong></td><td>2025-12-31</td><td>$-2,932M</td><td>存續</td><td><span class='badge veto'>VETO</span></td></tr><tr><td><strong>NKLA</strong></td><td>2024-12-31</td><td>$-958M</td><td>是 (已下市/破產)</td><td><span class='badge veto'>VETO</span></td></tr><tr><td><strong>NVDA</strong></td><td>2026-01-25</td><td>$102,718M</td><td>存續</td><td><span class='badge veto'>VETO</span></td></tr><tr><td><strong>PLUG</strong></td><td>2025-12-31</td><td>$-1,694M</td><td>存續</td><td><span class='badge veto'>VETO</span></td></tr><tr><td><strong>RIDE</strong></td><td>2025-12-31</td><td>$-7M</td><td>是 (已下市/破產)</td><td><span class='badge veto'>VETO</span></td></tr><tr><td><strong>RIVN</strong></td><td>2025-12-31</td><td>$-3,626M</td><td>存續</td><td><span class='badge veto'>VETO</span></td></tr><tr><td><strong>TSLA</strong></td><td>2025-12-31</td><td>$3,855M</td><td>存續</td><td><span class='badge veto'>VETO</span></td></tr><tr><td><strong>VORB</strong></td><td>2022-12-31</td><td>$-219M</td><td>是 (已下市/破產)</td><td><span class='badge veto'>VETO</span></td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>3. 巴菲特數學公理精華（已通過 Pure-Init Lean 4 &amp; Z3 QF_NIA）</h2>
+      <p><strong>1. 遞延稅複利精確代數差</strong>：兩期長抱遞延課稅相較每年短線換手課稅的精確領先優勢為 <code>r² · τ · (S − τ) &gt; 0</code>（只要正報酬且稅率介於 0%–100%，時間永遠站在長抱這方）。</p>
+      <div class="code">theorem tax_deferred_exact_identity : deferredTwoPeriodScaled s r tau - annualTwoPeriodScaled s r tau = r * r * tau * (s - tau)</div>
+      <p style="margin-top:12px;"><strong>2. 庫藏股增厚充要定理</strong>：當且僅當買回價格低於每股內在價值（<code>P · S &lt; V</code>），銷毀 R 股必嚴格推升每股內在價值；高於內在價值回購則嚴格毀滅股東價值。</p>
+      <div class="code">theorem buyback_accretion_iff : v * (s - r) &lt; (v - r * p) * s ↔ p * s &lt; v</div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,2001 @@
+prob_time,prob_market_naive,outcome,event_label
+0.612737,0.260786,1,anomaly detection x computer vision
+0.677870,0.315054,1,artificial intelligence x network models
+0.459073,0.280523,1,artificial intelligence x question answering
+0.580782,0.386204,1,artificial intelligence x technical report
+0.550236,0.249527,1,autonomous driving x training data
+0.875718,0.462158,1,case studies x language models
+0.476368,0.251147,1,computational complexity x linear algebra
+0.465465,0.346662,1,computational complexity x time series
+0.497238,0.240808,1,computer vision x learning based
+0.852169,0.484204,1,data analysis x language models
+0.901932,0.441348,1,data centers x neural network
+0.477721,0.224288,1,data collection x language model
+0.676753,0.318738,1,data collection x language models
+0.523344,0.247477,1,data privacy x language processing
+0.595748,0.304725,1,data privacy x natural language
+0.502077,0.240269,1,data privacy x natural language processing
+0.401076,0.204171,1,deep learning models x random forest
+0.530742,0.392578,1,deep learning x intelligent surface
+0.518513,0.374258,1,deep learning x reconfigurable intelligent surface
+0.409114,0.170413,1,deep neural network x empirical evaluation
+0.409232,0.194701,1,deep neural network x graph convolutional
+0.625009,0.278803,1,deep neural network x low latency
+0.564443,0.411510,1,energy consumption x quantum computers
+0.741239,0.438009,1,energy consumption x quantum computing
+0.695932,0.314035,1,future directions x language models
+0.670717,0.243334,1,future directions x language processing
+0.758573,0.300132,1,future directions x natural language
+0.662621,0.236183,1,future directions x natural language processing
+0.546937,0.120282,1,generative models x protein structures
+0.605481,0.304213,1,high throughput x language models
+0.739654,0.454653,1,information processing x neural network
+0.415155,0.315051,1,language processing x technical report
+0.773142,0.481114,1,machine learning x quantum system
+0.406615,0.306919,1,natural language processing x technical report
+0.435262,0.300132,1,natural language x performance analysis
+0.817997,0.449193,1,quantum algorithms x reinforcement learning
+0.449974,0.299076,1,dynamic analysis x language models
+0.416587,0.160927,1,dynamic analysis x learning based
+0.558140,0.417260,1,distributed energy x machine learning
+0.460952,0.229694,1,quantum computing x scheme based
+0.533383,0.263159,1,memory access x programming languages
+0.484189,0.360766,1,data structures x quantum computing
+0.430675,0.300386,1,anomaly detection x deep reinforcement
+0.430675,0.300386,1,anomaly detection x deep reinforcement learning
+0.797980,0.451714,1,anomaly detection x reinforcement learning
+0.403345,0.290853,1,data structure x graph neural
+0.791978,0.486720,1,data structure x neural networks
+0.485564,0.247802,1,deep reinforcement learning x loss function
+0.485564,0.247802,1,deep reinforcement x loss function
+0.494272,0.250608,1,case studies x cloud computing
+0.474334,0.208757,1,case studies x high-performance computing
+0.425352,0.257033,1,communication systems x computer vision
+0.474184,0.338821,1,communication systems x language processing
+0.637683,0.405992,1,communication systems x natural language
+0.461302,0.330364,1,communication systems x natural language processing
+0.620060,0.390511,1,deep neural network x quantum computing
+0.852539,0.545428,1,deep neural x quantum computing
+0.640336,0.405902,1,energy efficiency x quantum computing
+0.412984,0.170478,1,decision tree x learning model
+0.780949,0.570378,1,neural network x quantum information
+0.744146,0.289856,1,energy consumption x experimental evaluation
+0.437678,0.244579,1,learning applications x quantum computing
+0.425145,0.253746,1,prior knowledge x quantum computing
+0.490255,0.344591,1,quantum computing x resource allocation
+0.498047,0.295963,1,quantum devices x reinforcement learning
+0.452882,0.191750,1,general framework x quantum algorithms
+0.433464,0.190095,1,monte carlo x quantum algorithm
+0.476092,0.301123,1,deep neural network x monte carlo
+0.706091,0.399512,1,reconfigurable intelligent x reinforcement learning
+0.503438,0.156845,1,generative models x variational quantum
+0.451748,0.301423,1,homomorphic encryption x quantum computers
+0.577837,0.246263,1,energy consumption x future directions
+0.496488,0.222736,1,energy efficiency x future directions
+0.826909,0.519544,1,neural network x quantum state
+0.512570,0.248851,1,deep neural networks x random access
+0.628836,0.287038,1,deep neural x random access
+0.465338,0.186079,1,energy efficiency x storage systems
+0.441324,0.170242,1,intelligent surface x resource allocation
+0.801043,0.380040,1,neural networks x random access
+0.419909,0.157983,1,reconfigurable intelligent surface x resource allocation
+0.588547,0.226233,1,reconfigurable intelligent x resource allocation
+0.412323,0.225488,1,language processing x software testing
+0.407625,0.218581,1,natural language processing x software testing
+0.537882,0.215347,1,iot devices x wireless communications
+0.647853,0.301132,1,artificial intelligence x hardware accelerators
+0.884791,0.512620,1,energy consumption x language models
+0.461105,0.339511,1,energy efficiency x time series
+0.550087,0.349555,1,case studies x learning methods
+0.852020,0.445181,1,data flow x machine learning
+0.845492,0.569530,1,extended version x machine learning
+0.806551,0.424598,1,machine learning x operating systems
+0.861286,0.314971,1,deep neural x transformer models
+0.492613,0.269082,1,learning approach x malware detection
+0.438505,0.311612,1,language model x monte carlo
+0.635466,0.422434,1,language models x monte carlo
+0.555283,0.242571,1,language model x machine learning methods
+0.810825,0.427345,1,gene expression x language models
+0.716152,0.329331,1,language model x open source
+0.757644,0.389488,1,language models x software development
+0.623581,0.361304,1,artificial intelligence x matrix multiplication
+0.655646,0.296216,1,artificial intelligence x transformer models
+0.582886,0.345064,1,case studies x language model
+0.637977,0.277844,1,case studies x static analysis
+0.597597,0.247222,1,convolutional neural x future directions
+0.407209,0.252166,1,distributed systems x programming languages
+0.423026,0.206156,1,distributed systems x static analysis
+0.535559,0.179583,1,future directions x representation learning
+0.730373,0.255073,1,graph neural networks x structure prediction
+0.409862,0.216613,1,learning techniques x protein sequences
+0.738338,0.220366,1,representation learning x structure prediction
+0.428988,0.147287,1,autonomous driving x software systems
+0.469227,0.267583,1,case studies x software systems
+0.736776,0.417661,1,artificial intelligence x gene expression
+0.417944,0.212568,1,learning techniques x literature review
+0.793890,0.380125,1,language models x software systems
+0.491108,0.194997,1,learning framework x protein structure
+0.438493,0.257618,1,computer science x machine learning algorithms
+0.639220,0.332100,1,high level x language models
+0.459545,0.259247,1,high level x language processing
+0.452315,0.251879,1,high level x natural language processing
+0.522633,0.177453,1,research directions x unified framework
+0.648886,0.395521,1,algorithm based x deep neural
+0.546555,0.350021,1,algorithm based x deep neural networks
+0.664517,0.305904,1,artificial intelligence x communication system
+0.432153,0.315054,1,artificial intelligence x state space
+0.414063,0.214871,1,computing systems x malware detection
+0.763457,0.443454,1,deep learning x optimization algorithm
+0.595917,0.332100,1,edge devices x language models
+0.447711,0.233914,1,federated learning x wireless communication
+0.596267,0.393158,1,programming languages x training data
+0.453241,0.203754,1,adversarial attacks x machine learning algorithms
+0.691817,0.284583,1,design space x graph neural
+0.619766,0.249196,1,design space x graph neural networks
+0.486617,0.185491,1,graph neural networks x learning frameworks
+0.573426,0.216614,1,graph neural x learning frameworks
+0.717531,0.478792,1,neural network x reconfigurable intelligent
+0.409111,0.311943,1,open source x time series
+0.665647,0.356318,1,lower bounds x quantum computing
+0.408899,0.149453,1,channel state x wireless network
+0.487669,0.249178,1,convolutional neural network x quantum circuits
+0.615521,0.244801,1,convolutional neural network x research directions
+0.524133,0.208777,1,convolutional neural x feature selection
+0.780145,0.322049,1,convolutional neural x research directions
+0.428916,0.177453,1,extended version x model checking
+0.409071,0.268756,1,graph neural networks x variational quantum
+0.425420,0.274647,1,graph neural x optimization algorithm
+0.452074,0.197441,1,image classification x quantum circuits
+0.516668,0.416903,1,model checking x neural network
+0.511570,0.381560,1,quantum states x training data
+0.414928,0.212770,1,case studies x future directions
+0.738291,0.357709,1,energy efficiency x language model
+0.429319,0.205778,1,optimization algorithms x quantum computers
+0.500517,0.251680,1,data processing x learning techniques
+0.605401,0.286582,1,energy efficiency x transfer learning
+0.419224,0.279635,1,deep neural networks x embedded systems
+0.511068,0.320047,1,deep neural x embedded systems
+0.427634,0.168517,1,detection techniques x iot devices
+0.453525,0.333182,1,energy consumption x malware detection
+0.613834,0.261341,1,energy efficiency x model training
+0.622499,0.295963,1,optimization algorithms x reinforcement learning
+0.668467,0.281205,1,graph neural networks x research directions
+0.785731,0.318734,1,graph neural x research directions
+0.456477,0.237240,1,learning algorithms x protein sequence
+0.553265,0.337439,1,building blocks x natural language
+0.498406,0.318738,1,artificial neural x language models
+0.424125,0.247477,1,artificial neural x language processing
+0.570697,0.304725,1,artificial neural x natural language
+0.413515,0.240269,1,artificial neural x natural language processing
+0.672447,0.344471,1,language models x performance evaluation
+0.471828,0.284583,1,cloud computing x graph neural
+0.532525,0.312967,1,edge computing x graph neural networks
+0.422513,0.254747,1,learning techniques x next generation
+0.444625,0.210541,1,anomaly detection x ml models
+0.683972,0.304213,1,data center x language models
+0.502045,0.267589,1,computational complexity x model training
+0.666728,0.377898,1,data processing x reinforcement learning
+0.437228,0.193492,1,data centers x research directions
+0.413609,0.256435,1,detection systems x graph neural
+0.417635,0.296867,1,graph neural x intrusion detection
+0.695482,0.436752,1,edge computing x language models
+0.549466,0.323264,1,deep learning models x iot devices
+0.556148,0.321704,1,deep learning models x power consumption
+0.422110,0.173149,1,control flow x programming languages
+0.637322,0.221609,1,biological systems x graph neural
+0.489787,0.198657,1,biological systems x language model
+0.923742,0.516865,1,deep learning x theoretical analysis
+0.419606,0.169322,1,gene expression x latent space
+0.412371,0.214871,1,malware detection x model training
+0.585999,0.282702,1,case studies x research directions
+0.429388,0.186079,1,energy efficiency x iot applications
+0.766959,0.389154,1,learning models x resource allocation
+0.625258,0.312839,1,machine learning models x resource allocation
+0.615664,0.211444,1,deep learning-based x graph neural
+0.517970,0.180646,1,deep learning-based x graph neural networks
+0.534872,0.231889,1,formal verification x language model
+0.608494,0.359658,1,language models x next generation
+0.506766,0.234062,1,anomaly detection x learning framework
+0.474798,0.309196,1,decision tree x language models
+0.724475,0.340449,1,language models x machine learning methods
+0.613465,0.150442,1,generative models x protein structure
+0.564795,0.369919,1,neural network x operating systems
+0.465554,0.208757,1,case studies x prior knowledge
+0.536409,0.256962,1,artificial intelligence x empirical evaluation
+0.670129,0.406484,1,data structures x learning models
+0.502395,0.328192,1,data structures x machine learning models
+0.467777,0.352965,1,machine learning models x programming languages
+0.715011,0.363629,1,data analysis x language model
+0.421734,0.280294,1,case studies x technical report
+0.436360,0.339986,1,graph neural x lower bounds
+0.762873,0.424598,1,machine learning x security analysis
+0.412114,0.228152,1,differential equations x quantum states
+0.459448,0.336326,1,error correction x language models
+0.885972,0.406186,1,future directions x neural network
+0.410294,0.271600,1,building blocks x quantum computers
+0.778365,0.468400,1,open source x reinforcement learning
+0.496381,0.313540,1,protein sequence x reinforcement learning
+0.609366,0.334498,1,protein sequences x reinforcement learning
+0.431949,0.331876,1,low latency x quantum computing
+0.400720,0.220666,1,biological systems x language processing
+0.555867,0.269432,1,data analysis x loss function
+0.690316,0.391850,1,data structures x deep neural networks
+0.578190,0.357637,1,data structures x learning algorithms
+0.476456,0.260786,1,data structures x quantum circuits
+0.512867,0.285886,1,deep neural network x quantum circuits
+0.740012,0.369690,1,deep neural networks x quantum circuits
+0.635303,0.259790,1,deep neural networks x quantum machine
+0.616161,0.243084,1,deep neural networks x quantum machine learning
+0.802288,0.416612,1,deep neural x quantum circuits
+0.600797,0.286685,1,language processing x spiking neural
+0.539834,0.251506,1,language processing x spiking neural networks
+0.442471,0.221925,1,learning algorithms x quantum devices
+0.479225,0.286323,1,convolutional neural network x time series
+0.660099,0.339632,1,learning model x quantum computing
+0.666341,0.292733,1,quantum computing x supervised learning
+0.403680,0.121632,1,quantum machine x supervised learning
+0.496791,0.236479,1,computational complexity x message passing
+0.637361,0.278073,1,current state x quantum computers
+0.476063,0.194247,1,current state x variational quantum
+0.530643,0.213266,1,distributed training x energy consumption
+0.472725,0.235325,1,edge computing x spiking neural
+0.655430,0.333182,1,energy consumption x theoretical analysis
+0.622633,0.134811,1,generative model x structure prediction
+0.575718,0.258789,1,error correction x optimization problems
+0.597817,0.406469,1,channel estimation x neural networks
+0.461073,0.146624,1,research directions x system design
+0.612929,0.296216,1,artificial intelligence x generative adversarial
+0.681387,0.268540,1,deep learning models x research directions
+0.414204,0.184671,1,detection systems x learning model
+0.589427,0.185491,1,graph neural networks x space exploration
+0.652026,0.216614,1,graph neural x space exploration
+0.565967,0.238627,1,learning model x research directions
+0.858879,0.378349,1,learning models x research directions
+0.531108,0.205425,1,data analysis x quantum machine
+0.518179,0.190404,1,data analysis x quantum machine learning
+0.437217,0.337949,1,data analysis x quantum states
+0.497287,0.260028,1,data analysis x support vector
+0.536856,0.348399,1,access control x language models
+0.763333,0.435372,1,communication systems x deep neural
+0.693584,0.387186,1,communication systems x deep neural networks
+0.650701,0.282731,1,communication systems x edge computing
+0.753048,0.367702,1,data processing x deep neural
+0.448256,0.314971,1,deep neural x mobile devices
+0.511138,0.262392,1,optimization problems x search algorithm
+0.460324,0.150182,1,computer vision x space exploration
+0.638247,0.283522,1,design space x language processing
+0.628728,0.275822,1,design space x natural language processing
+0.444117,0.212962,1,design space x resource allocation
+0.546804,0.215681,1,language processing x space exploration
+0.498368,0.331505,1,learning algorithms x renewable energy
+0.537856,0.208908,1,natural language processing x space exploration
+0.635893,0.269475,1,natural language x space exploration
+0.600252,0.287709,1,computing systems x convolutional neural
+0.481936,0.216750,1,computing systems x convolutional neural networks
+0.517714,0.269164,1,artificial intelligence x distributed training
+0.702331,0.359658,1,computing systems x language models
+0.765829,0.464111,1,language models x power consumption
+0.629134,0.373813,1,case studies x language processing
+0.619105,0.364877,1,case studies x natural language processing
+0.428706,0.275349,1,case studies x software development
+0.532497,0.281127,1,gene expression x learning approach
+0.432828,0.282642,1,gene regulatory x language models
+0.506057,0.309799,1,language processing x software development
+0.486213,0.301739,1,natural language processing x software development
+0.693149,0.276603,1,deep reinforcement learning x research directions
+0.693149,0.276603,1,deep reinforcement x research directions
+0.404502,0.212056,1,detection system x language model
+0.789628,0.320954,1,energy consumption x research directions
+0.532570,0.259505,1,learning methods x model based
+0.814677,0.318382,1,energy consumption x low latency
+0.742186,0.349940,1,language model x learning techniques
+0.427395,0.203267,1,language model x software testing
+0.472091,0.283165,1,probability distributions x reinforcement learning
+0.481882,0.249178,1,computer vision x malware detection
+0.660070,0.282642,1,language models x space exploration
+0.436120,0.301123,1,graph neural networks x monte carlo
+0.584783,0.339986,1,graph neural x monte carlo
+0.659711,0.429781,1,markov chain x neural networks
+0.402062,0.227205,1,gene regulatory x learning algorithms
+0.578866,0.315054,1,artificial intelligence x message passing
+0.511968,0.263176,1,artificial intelligence x feature selection
+0.479496,0.274942,1,artificial intelligence x learning method
+0.630470,0.395451,1,computer science x language models
+0.426055,0.199085,1,autonomous driving x deep neural network
+0.829231,0.388904,1,autonomous driving x neural network
+0.430234,0.260262,1,edge devices x graph neural
+0.481831,0.145955,1,generative models x structure prediction
+0.514415,0.219688,1,computer vision x protein structure
+0.707062,0.387559,1,energy consumption x language model
+0.494630,0.395817,1,iot devices x quantum computing
+0.448333,0.346708,1,language model x power consumption
+0.653460,0.344471,1,data centers x language models
+0.649205,0.225488,1,code generation x language processing
+0.639816,0.218581,1,code generation x natural language processing
+0.689772,0.380323,1,artificial intelligence x software development
+0.647607,0.331956,1,artificial intelligence x test case
+0.612386,0.352237,1,building blocks x language models
+0.483572,0.332196,1,software development x training data
+0.494352,0.244681,1,software testing x training data
+0.730163,0.354443,1,artificial intelligence x loss function
+0.681855,0.343401,1,deep neural network x language model
+0.412463,0.288889,1,language model x low latency
+0.402417,0.252003,1,learning framework x time series
+0.687810,0.411619,1,markov chain x neural network
+0.557625,0.332100,1,combinatorial optimization x language models
+0.487927,0.223270,1,data analysis x generative models
+0.429878,0.233012,1,dynamic programming x energy consumption
+0.702696,0.400596,1,high probability x neural network
+0.610895,0.329492,1,high probability x reinforcement learning
+0.769228,0.502136,1,language models x optimization problems
+0.492435,0.298630,1,learning techniques x theoretical analysis
+0.634845,0.376457,1,markov decision x neural network
+0.459878,0.272719,1,gradient descent x quantum state
+0.427316,0.261770,1,language model x spiking neural
+0.453593,0.263426,1,lower bounds x quantum state
+0.591135,0.278941,1,natural language processing x spiking neural
+0.529089,0.244243,1,natural language processing x spiking neural networks
+0.681646,0.348192,1,natural language x spiking neural
+0.621338,0.309191,1,natural language x spiking neural networks
+0.508478,0.295406,1,computationally efficient x natural language
+0.573215,0.339333,1,computational complexity x quantum states
+0.572084,0.370047,1,differential equations x reinforcement learning
+0.489703,0.464972,1,learning models x polynomial time
+0.542791,0.391746,1,learning models x quantum state
+0.479993,0.313838,1,polynomial time x quantum state
+0.888346,0.608924,1,neural networks x programming language
+0.476803,0.291150,1,artificial intelligence x data flow
+0.539352,0.301132,1,artificial intelligence x scientific computing
+0.497641,0.263426,1,communication systems x convolutional neural network
+0.506932,0.307219,1,communication systems x learning techniques
+0.425863,0.166491,1,next generation x performance evaluation
+0.828116,0.361304,1,artificial intelligence x learning framework
+0.732299,0.274942,1,artificial intelligence x learning frameworks
+0.547725,0.230586,1,energy efficiency x network models
+0.502736,0.305904,1,artificial intelligence x power grid
+0.429184,0.240897,1,edge computing x learning framework
+0.560230,0.422434,1,language models x lower bounds
+0.514169,0.405992,1,lower bounds x natural language
+0.472381,0.257953,1,computational complexity x optimization algorithm
+0.662708,0.305185,1,anomaly detection x deep neural network
+0.472414,0.236500,1,learning based x renewable energy
+0.854887,0.503596,1,neural network x renewable energy
+0.670939,0.356138,1,neural network x storage systems
+0.528732,0.254414,1,deep neural networks x system design
+0.623369,0.293004,1,deep neural x system design
+0.625324,0.241977,1,decision tree x energy consumption
+0.436833,0.254480,1,energy consumption x unified framework
+0.427475,0.230586,1,energy efficiency x unified framework
+0.479487,0.216452,1,bayesian optimization x learning algorithms
+0.528278,0.223229,1,machine learning algorithms x support vector
+0.542846,0.244539,1,convolutional neural networks x machine learning techniques
+0.450217,0.287091,1,learning techniques x renewable energy
+0.620276,0.296625,1,learning algorithms x next generation
+0.449907,0.230290,1,learning approach x spiking neural
+0.447010,0.257748,1,learning techniques x spiking neural
+0.440694,0.296216,1,artificial intelligence x data center
+0.622627,0.335923,1,artificial intelligence x data centers
+0.554306,0.301132,1,artificial intelligence x high-performance computing
+0.437456,0.293123,1,computational complexity x federated learning
+0.448716,0.398354,1,language models x power system
+0.561614,0.309196,1,language models x scientific computing
+0.498125,0.266207,1,federated learning x wireless networks
+0.529594,0.227205,1,learning algorithms x support vector machine
+0.530467,0.232306,1,learning algorithms x vector machine
+0.489590,0.169322,1,anomaly detection x low power
+0.485250,0.287396,1,case studies x learning model
+0.634990,0.432207,1,deep neural networks x programming language
+0.434381,0.309318,1,deep neural networks x trusted execution
+0.705291,0.483647,1,deep neural x programming language
+0.712634,0.455521,1,neural networks x trusted execution
+0.611534,0.383304,1,algorithm based x language models
+0.565553,0.270713,1,bayesian optimization x language models
+0.404993,0.205425,1,biological systems x data analysis
+0.576311,0.202095,1,biological systems x learning methods
+0.535954,0.248851,1,deep neural networks x optimization algorithms
+0.780589,0.380040,1,neural networks x optimization algorithms
+0.609365,0.326224,1,data analysis x learning approach
+0.419405,0.283845,1,data analysis x memory access
+0.525354,0.275982,1,language model x software systems
+0.401137,0.223028,1,matrix multiplication x theoretical analysis
+0.430978,0.212056,1,data center x language model
+0.589600,0.293776,1,language models x symbolic execution
+0.569252,0.248491,1,energy efficiency x performance evaluation
+0.428755,0.225488,1,access patterns x language processing
+0.511522,0.280347,1,access patterns x natural language
+0.419904,0.218581,1,access patterns x natural language processing
+0.519741,0.302958,1,language model x malware detection
+0.498576,0.140060,1,experimental evaluation x high throughput
+0.456744,0.286685,1,experimental evaluation x language processing
+0.618083,0.194623,1,experimental evaluation x memory access
+0.586670,0.348192,1,experimental evaluation x natural language
+0.444585,0.278941,1,experimental evaluation x natural language processing
+0.537200,0.290540,1,high throughput x natural language
+0.437283,0.227649,1,high throughput x natural language processing
+0.611097,0.301551,1,language processing x memory access
+0.683774,0.364673,1,memory access x natural language
+0.593825,0.293604,1,memory access x natural language processing
+0.463088,0.279700,1,convolutional neural network x open source
+0.439472,0.151737,1,learning framework x protein sequences
+0.412256,0.230777,1,machine learning models x protein sequences
+0.664534,0.446082,1,artificial intelligence x programming languages
+0.443372,0.251147,1,computational complexity x ml models
+0.801805,0.427345,1,data structures x language models
+0.461762,0.190173,1,biological systems x graph neural networks
+0.633497,0.374017,1,building blocks x reinforcement learning
+0.479630,0.287396,1,case studies x computer vision
+0.419897,0.174177,1,computer vision x future directions
+0.625697,0.238627,1,computer vision x research directions
+0.487938,0.329869,1,differential equations x learning models
+0.638654,0.263205,1,future directions x training data
+0.475940,0.186536,1,gradient descent x optimization techniques
+0.517115,0.323312,1,language models x state space
+0.486396,0.320122,1,language processing x reasoning about
+0.589643,0.353211,1,learning algorithms x lower bounds
+0.864067,0.409656,1,machine learning x network topology
+0.476707,0.257033,1,monte carlo x quantum circuits
+0.478455,0.311921,1,natural language processing x reasoning about
+0.512213,0.304921,1,next generation x training data
+0.466250,0.319022,1,real time x reinforcement learning
+0.446027,0.276986,1,building blocks x language processing
+0.458980,0.256323,1,building blocks x learning methods
+0.425280,0.269374,1,building blocks x natural language processing
+0.498001,0.199379,1,building blocks x research directions
+0.453539,0.174177,1,computer vision x protein sequences
+0.442088,0.214480,1,computer vision x structure prediction
+0.501275,0.170421,1,protein sequences x research directions
+0.541205,0.179564,1,deep learning models x quantum machine
+0.447616,0.305020,1,deep learning models x quantum states
+0.511301,0.182487,1,detection techniques x machine learning models
+0.455266,0.271337,1,graph neural networks x homomorphic encryption
+0.503130,0.308206,1,graph neural x homomorphic encryption
+0.410549,0.188045,1,future directions x quantum algorithms
+0.425965,0.282642,1,information theory x language models
+0.647993,0.443475,1,language models x quantum states
+0.404247,0.303029,1,data structure x learning algorithms
+0.456616,0.358555,1,graph neural x quantum states
+0.519256,0.279310,1,learning algorithms x linear algebra
+0.540392,0.313619,1,deep reinforcement learning x open source
+0.540392,0.313619,1,deep reinforcement x open source
+0.689614,0.316113,1,edge computing x power consumption
+0.669959,0.367051,1,graph neural networks x optimization problems
+0.557433,0.242953,1,learning model x quantum circuits
+0.423921,0.326475,1,quantum computing x transfer learning
+0.410772,0.315136,1,machine learning models x quantum state
+0.458323,0.422046,1,neural network x quantum system
+0.657404,0.417661,0,artificial intelligence x data structures
+0.464365,0.280523,0,artificial intelligence x reconfigurable intelligent surface
+0.453884,0.231117,0,autonomous driving x graph neural
+0.441143,0.237100,0,based approach x deep neural networks
+0.474595,0.218888,0,bayesian optimization x quantum computing
+0.456045,0.241847,0,big data x deep reinforcement learning
+0.456374,0.280294,0,case studies x low latency
+0.448609,0.279183,0,cloud computing x optimization problems
+0.456134,0.296519,0,communication system x learning models
+0.465059,0.301123,0,communication systems x deep neural network
+0.402509,0.271493,0,communication systems x lower bounds
+0.675027,0.353634,0,computational complexity x graph neural networks
+0.587073,0.365071,0,computational complexity x language model
+0.426247,0.224397,0,computational complexity x prior knowledge
+0.430170,0.196457,0,computationally efficient x deep learning models
+0.517815,0.194366,0,computer vision x ml models
+0.404909,0.154549,0,computing systems x network architecture
+0.698232,0.406469,0,convex optimization x neural networks
+0.429363,0.175840,0,convolutional neural network x hardware accelerators
+0.451366,0.204959,0,convolutional neural networks x data centers
+0.431115,0.299346,0,convolutional neural networks x iot devices
+0.412989,0.233947,0,convolutional neural x data flow
+0.400634,0.249196,0,current state x deep neural network
+0.601807,0.327562,0,current state x deep neural networks
+0.426706,0.216750,0,current state x quantum systems
+0.517800,0.291842,0,data analysis x transfer learning
+0.482070,0.235621,0,data movement x deep reinforcement learning
+0.473847,0.253068,0,data movement x learning methods
+0.404636,0.276603,0,data set x deep reinforcement
+0.471905,0.285645,0,data set x iot devices
+0.407058,0.228563,0,data structures x experimental evaluation
+0.489124,0.291350,0,decision making x optimization problems
+0.546578,0.329492,0,decision tree x reinforcement learning
+0.497745,0.165344,0,deep learning models x domain specific
+0.444647,0.224977,0,deep learning models x performance evaluation
+0.658620,0.403887,0,deep learning x fourier transform
+0.800177,0.363161,0,deep neural network x natural language processing
+0.554144,0.290414,0,deep neural network x resource allocation
+0.661141,0.243084,0,deep neural networks x domain specific
+0.528754,0.297270,0,deep neural networks x protein structures
+0.619104,0.389535,0,deep neural networks x quantum algorithms
+0.703895,0.374889,0,deep neural networks x resource allocation
+0.407255,0.338957,0,deep neural x multiple access
+0.488067,0.427584,0,deep neural x quantum systems
+0.706387,0.401819,0,deep neural x software engineering
+0.706698,0.395521,0,deep neural x variational quantum
+0.556231,0.244857,0,deep reinforcement learning x model training
+0.432884,0.247802,0,deep reinforcement x experimental evaluation
+0.727163,0.304921,0,design space x training data
+0.477335,0.292970,0,distributed systems x energy consumption
+0.527802,0.191216,0,distributed training x energy efficiency
+0.586590,0.218455,0,energy consumption x learning frameworks
+0.484437,0.307623,0,energy consumption x variational quantum
+0.424532,0.214425,0,energy efficiency x linear systems
+0.623921,0.261341,0,energy efficiency x recurrent neural
+0.459989,0.180747,0,energy efficiency x recurrent neural networks
+0.453578,0.255062,0,energy efficiency x supervised learning
+0.475712,0.398354,0,extended version x language models
+0.403206,0.382476,0,extended version x natural language
+0.797146,0.411619,0,general framework x neural network
+0.430473,0.259380,0,gradient descent x machine learning techniques
+0.590887,0.181875,0,graph neural network x protein structure
+0.490740,0.203334,0,graph neural networks x high throughput
+0.452035,0.337193,0,graph neural networks x iot devices
+0.444876,0.271180,0,graph neural x performance evaluation
+0.413873,0.192829,0,hardware design x machine learning algorithms
+0.502426,0.112752,0,image classification x learning frameworks
+0.465938,0.254762,0,intrusion detection x time series
+0.502968,0.193891,0,language model x learning frameworks
+0.477012,0.373577,0,language models x quantum circuit
+0.541390,0.312449,0,language processing x method based
+0.535475,0.259247,0,language processing x network model
+0.411670,0.137018,0,learning framework x protein sequence
+0.540709,0.212999,0,learning framework x research directions
+0.404467,0.219817,0,learning methods x literature review
+0.632535,0.315862,0,learning methods x monte carlo
+0.464958,0.309376,0,learning methods x quantum systems
+0.672224,0.322152,0,learning models x linear algebra
+0.500072,0.271545,0,learning models x low power
+0.453043,0.296519,0,learning models x wireless network
+0.546040,0.291822,0,learning techniques x quantum circuits
+0.475950,0.262392,0,linear algebra x optimization problems
+0.416232,0.242555,0,low latency x theoretical analysis
+0.579507,0.342517,0,machine learning algorithms x optimization problems
+0.470872,0.208852,0,machine learning methods x quantum algorithms
+0.405981,0.173266,0,machine learning methods x quantum circuit
+0.445862,0.303268,0,machine learning models x renewable energy
+0.511940,0.310469,0,machine learning techniques x optimization problems
+0.427376,0.236408,0,machine learning techniques x quantum circuits
+0.461332,0.542637,0,machine learning x type theory
+0.541339,0.280347,0,machine learning-based x natural language
+0.441997,0.209131,0,malware detection x supervised learning
+0.427754,0.329200,0,method based x quantum computing
+0.443389,0.177346,0,model training x recurrent neural
+0.419825,0.213378,0,monte carlo x optimization algorithm
+0.603721,0.358279,0,natural language x quantum circuit
+0.447899,0.382476,0,natural language x renewable energy
+0.806084,0.506893,0,neural network x reasoning about
+0.486255,0.294627,0,optimization algorithm x training data
+0.421748,0.325073,0,optimization problems x representation learning
+0.440684,0.236030,0,power consumption x trusted execution
+0.525102,0.339363,0,quantum algorithm x reinforcement learning
+0.496303,0.223594,0,quantum machine learning x training data
+0.514191,0.239676,0,quantum machine x training data
+0.464142,0.205004,0,recurrent neural x research directions
+0.487906,0.244801,0,research directions x theoretical analysis
+0.421576,0.179051,0,scheme based x wireless networks
+0.510800,0.239676,0,training data x vector machine
+0.530360,0.211793,1,computer vision x spiking neural
+0.460670,0.181268,1,computer vision x spiking neural networks
+0.421770,0.375377,1,open source x quantum computing
+0.501181,0.333691,1,access control x natural language
+0.441789,0.242555,1,computer science x quantum state
+0.543792,0.424205,1,massive mimo x neural networks
+0.425811,0.193492,1,image classification x research directions
+0.545932,0.366763,1,distributed systems x language models
+0.488722,0.150182,1,computer vision x learning frameworks
+0.490374,0.222249,1,deep reinforcement learning x edge devices
+0.490374,0.222249,1,deep reinforcement x edge devices
+0.446985,0.219395,1,edge devices x wireless networks
+0.585543,0.251140,1,hardware accelerators x learning algorithms
+0.686848,0.315073,1,learning algorithms x memory access
+0.453582,0.286323,1,malware detection x time series
+0.605539,0.514058,1,polynomial time x reinforcement learning
+0.454036,0.327764,1,detection systems x language models
+0.455645,0.289682,1,genetic algorithm x reinforcement learning
+0.528915,0.216252,1,hardware accelerators x language model
+0.408115,0.188978,1,hardware accelerators x machine learning algorithms
+0.493312,0.412559,1,intelligent surface x neural networks
+0.638545,0.319764,1,language model x machine learning algorithms
+0.656087,0.498719,1,neural networks x reconfigurable intelligent
+0.484446,0.393695,1,neural networks x reconfigurable intelligent surface
+0.511446,0.269302,1,anomaly detection x convolutional neural networks
+0.416978,0.175624,1,deep neural network x feature selection
+0.498802,0.243084,1,deep neural networks x feature selection
+0.606682,0.280855,1,deep neural x feature selection
+0.802051,0.369919,1,neural network x system design
+0.669799,0.466041,1,iot devices x language models
+0.468895,0.340449,1,language models x network traffic
+0.756351,0.452038,1,language models x time series
+0.744399,0.264379,1,energy efficiency x experimental evaluation
+0.611830,0.196173,1,energy efficiency x system design
+0.651826,0.338288,1,deep reinforcement learning x language model
+0.651826,0.338288,1,deep reinforcement x language model
+0.445661,0.228563,1,gene expression x loss function
+0.578871,0.299076,1,data flow x language models
+0.414085,0.272719,1,gradient descent x malware detection
+0.574227,0.354007,1,deep learning x genetic algorithm
+0.456308,0.292623,1,graph neural networks x malware detection
+0.448943,0.282673,0,algorithm based x learning methods
+0.457663,0.306747,0,anomaly detection x case studies
+0.447375,0.308290,0,anomaly detection x power consumption
+0.448491,0.225725,0,anomaly detection x recurrent neural
+0.401916,0.341296,0,approximation algorithm x neural network
+0.448828,0.256962,0,artificial intelligence x based approach
+0.650298,0.323722,0,artificial intelligence x combinatorial optimization
+0.445004,0.291150,0,artificial intelligence x dynamic programming
+0.478612,0.380323,0,artificial intelligence x power flow
+0.708079,0.285922,0,artificial intelligence x protein sequence
+0.411611,0.188275,0,autonomous driving x deep learning models
+0.419511,0.247197,0,building blocks x iot devices
+0.424572,0.237255,0,cloud computing x deep learning models
+0.408579,0.262617,0,cloud computing x learning methods
+0.575146,0.304921,0,cloud computing x training data
+0.424158,0.237240,0,code generation x learning algorithms
+0.561200,0.271785,0,combinatorial optimization x learning algorithms
+0.693230,0.424205,0,communication system x neural networks
+0.406681,0.232564,0,computational complexity x contrastive learning
+0.617448,0.360281,0,computational complexity x learning techniques
+0.517745,0.270662,0,computational complexity x loss function
+0.445012,0.220131,0,computational complexity x optimization techniques
+0.468652,0.350190,0,computational complexity x programming languages
+0.475969,0.266193,0,computer science x quantum states
+0.442757,0.250429,0,contrastive learning x energy consumption
+0.439549,0.179228,0,control flow x iot devices
+0.400671,0.216750,0,convolutional neural networks x current state
+0.501303,0.244539,0,convolutional neural networks x low latency
+0.577784,0.216750,0,convolutional neural networks x model training
+0.527728,0.287709,0,convolutional neural x current state
+0.472708,0.385484,0,convolutional neural x programming language
+0.408099,0.314181,0,convolutional neural x software development
+0.758783,0.409302,0,cyber-physical systems x deep learning
+0.435565,0.190404,0,data analysis x storage systems
+0.444113,0.193745,0,data processing x homomorphic encryption
+0.618754,0.354007,0,data transmission x deep learning
+0.670742,0.419694,0,deep learning x multiple access
+0.648085,0.337193,0,deep neural network x iot devices
+0.859182,0.442856,0,deep neural network x natural language
+0.432628,0.281205,0,deep neural network x renewable energy
+0.429260,0.268756,0,deep neural network x variational quantum
+0.467285,0.327562,0,deep neural networks x power systems
+0.445350,0.222249,0,deep reinforcement learning x linear programming
+0.410162,0.215039,0,deep reinforcement x message passing
+0.507567,0.166491,0,design space x image classification
+0.474197,0.262617,0,design space x learning methods
+0.456917,0.253068,0,differential equations x learning methods
+0.422743,0.291822,0,embedded systems x learning models
+0.435462,0.295406,0,embedded systems x natural language
+0.553135,0.280103,0,energy consumption x graph neural network
+0.501522,0.384272,0,energy consumption x programming language
+0.641512,0.333182,0,energy consumption x representation learning
+0.675493,0.313100,0,energy consumption x transfer learning
+0.519873,0.257825,0,feature selection x natural language
+0.413553,0.168631,0,generative models x quantum computer
+0.706454,0.317262,0,gradient descent x learning techniques
+0.412293,0.176707,0,graph convolutional x machine learning algorithms
+0.484523,0.369750,0,graph neural x programming languages
+0.445106,0.316171,0,graph neural x technical report
+0.482300,0.191729,0,high level x resource allocation
+0.592984,0.246648,0,high throughput x learning algorithms
+0.595889,0.329492,0,high-performance computing x reinforcement learning
+0.528473,0.307101,0,homomorphic encryption x language processing
+0.403789,0.195483,0,image classification x learning based
+0.798085,0.516466,0,information processing x machine learning
+0.431244,0.270447,0,iot devices x software systems
+0.431467,0.263864,0,learning algorithms x state space
+0.601310,0.303029,0,learning algorithms x structure prediction
+0.440851,0.293921,0,learning approach x quantum states
+0.538949,0.215590,0,learning methods x optimization techniques
+0.547745,0.274423,0,learning methods x quantum circuit
+0.599448,0.301083,0,learning models x processing units
+0.575068,0.378349,0,learning models x renewable energy
+0.424619,0.298630,0,learning techniques x quantum state
+0.444555,0.304207,0,lower bounds x power consumption
+0.542209,0.229135,0,machine learning algorithms x recurrent neural
+0.539103,0.261316,0,machine learning methods x quantum computers
+0.516599,0.364722,0,machine learning models x programming language
+0.554048,0.417260,0,machine learning x temporal logic
+0.611214,0.334498,0,massive mimo x reinforcement learning
+0.500558,0.240270,0,method based x representation learning
+0.405236,0.283165,0,millimeter wave x reinforcement learning
+0.472933,0.262392,0,ml models x optimization problems
+0.764743,0.348645,0,natural language processing x open source
+0.647884,0.317774,0,natural language x network model
+0.409818,0.214974,0,network model x open source
+0.832882,0.493354,0,neural network x software development
+0.850175,0.482537,0,neural network x software systems
+0.515389,0.270847,0,open source x reasoning about
+0.482812,0.279700,0,open source x representation learning
+0.546606,0.313007,0,optimization problems x research directions
+0.638405,0.396092,0,protein structure x reinforcement learning
+0.609861,0.348699,0,protein structures x reinforcement learning
+0.661658,0.364583,0,quantum algorithms x training data
+0.530583,0.271600,0,quantum computers x supervised learning
+0.514220,0.347010,0,quantum computing x representation learning
+0.422172,0.324336,0,reinforcement learning x sufficient conditions
+0.480365,0.302023,0,reinforcement learning x support vector machine
+0.744952,0.435197,1,optimization problems x training data
+0.407042,0.156157,1,structure prediction x unified framework
+0.524552,0.307877,1,biological systems x reinforcement learning
+0.424968,0.250608,1,case studies x current state
+0.645877,0.320125,1,case studies x open source
+0.489553,0.262617,1,current state x learning methods
+0.614677,0.333708,1,learning methods x open source
+0.467220,0.228088,1,learning techniques x network architecture
+0.527733,0.359973,0,access control x deep neural
+0.526521,0.391882,0,artificial intelligence x reasoning about
+0.498839,0.227910,0,artificial neural x learning methods
+0.415967,0.159791,0,bayesian optimization x gradient descent
+0.441822,0.178041,0,bayesian optimization x power consumption
+0.421043,0.247565,0,big data x case studies
+0.419240,0.280103,0,building blocks x energy consumption
+0.550740,0.333593,0,building blocks x learning models
+0.422533,0.223229,0,building blocks x machine learning algorithms
+0.415216,0.169299,0,cloud computing x data movement
+0.796049,0.371439,0,cloud computing x deep neural
+0.585696,0.344686,0,cloud computing x natural language
+0.475896,0.288009,0,communication systems x deep learning models
+0.556072,0.339986,0,communication systems x graph neural
+0.500692,0.298226,0,computational complexity x machine learning techniques
+0.516504,0.200444,0,computer vision x data movement
+0.513226,0.227442,0,computing systems x learning approach
+0.606062,0.202929,0,computing systems x low latency
+0.440033,0.173702,0,convolutional neural networks x optimization techniques
+0.585033,0.246794,0,convolutional neural networks x research directions
+0.496486,0.284583,0,current state x graph neural
+0.859775,0.445854,0,data analysis x deep neural networks
+0.469245,0.249960,0,data analysis x ml models
+0.401511,0.239127,0,data analysis x network architecture
+0.437536,0.269432,0,data analysis x spiking neural
+0.815651,0.412559,0,data center x neural networks
+0.482478,0.223432,0,data movement x edge computing
+0.467599,0.177772,0,data privacy x learning model
+0.421367,0.200159,0,data processing x low latency
+0.503700,0.244801,0,data set x malware detection
+0.560287,0.318616,0,data structures x energy efficiency
+0.524233,0.266193,0,deep learning models x low latency
+0.439254,0.196457,0,deep learning models x scientific computing
+0.486955,0.419694,0,deep learning x quantum system
+0.710251,0.263754,0,deep learning-based x natural language
+0.471188,0.252166,0,deep neural network x experimental evaluation
+0.519299,0.237100,0,deep neural networks x framework based
+0.624007,0.279635,0,deep neural networks x literature review
+0.759129,0.410848,0,deep neural x power system
+0.713379,0.469720,0,deep neural x programming languages
+0.584937,0.304342,0,deep neural x protein sequence
+0.692536,0.357886,0,deep reinforcement learning x natural language processing
+0.483189,0.152851,0,distributed systems x processing units
+0.404118,0.136668,0,distributed training x federated learning
+0.452118,0.186079,0,domain specific x energy efficiency
+0.419440,0.246246,0,edge computing x reconfigurable intelligent
+0.415844,0.256342,0,edge computing x transfer learning
+0.540914,0.318382,0,energy consumption x machine learning techniques
+0.709662,0.250429,0,energy consumption x processing units
+0.477388,0.223468,0,energy consumption x quantum machine
+0.484488,0.314461,0,energy efficiency x monte carlo
+0.450228,0.354570,0,energy efficiency x programming language
+0.562076,0.369919,0,energy sources x neural network
+0.431842,0.265662,0,experimental evaluation x learning methods
+0.525545,0.421723,0,extended version x reinforcement learning
+0.830929,0.463918,0,fourier transform x machine learning
+0.412010,0.338347,0,gene expression x optimization problems
+0.614740,0.318528,0,graph neural networks x open source
+0.494243,0.335597,0,graph neural networks x power consumption
+0.461573,0.340332,0,graph neural networks x programming language
+0.562840,0.316171,0,graph neural x machine learning techniques
+0.440684,0.321252,0,graph neural x quantum computer
+0.466965,0.211444,0,graph neural x random access
+0.426808,0.180772,0,image classification x memory access
+0.781308,0.432115,0,language models x machine learning algorithms
+0.478856,0.255502,0,learning algorithms x performance analysis
+0.436205,0.323513,0,learning algorithms x power flow
+0.500329,0.383610,0,learning algorithms x programming languages
+0.423448,0.279310,0,learning algorithms x test case
+0.465755,0.279976,0,learning methods x memory access
+0.688977,0.401719,0,learning models x monte carlo
+0.458725,0.434449,0,learning models x quantum information
+0.481503,0.207725,0,loss function x research directions
+0.413379,0.261330,0,lower bounds x resource allocation
+0.517250,0.245422,0,machine learning algorithms x memory access
+0.706916,0.463918,0,machine learning x massive mimo
+0.435996,0.424205,0,minimum number x neural networks
+0.420860,0.200013,0,ml models x representation learning
+0.651799,0.394838,0,mobile devices x neural network
+0.497299,0.354260,0,natural language processing x wireless networks
+0.497711,0.209080,0,protein structure x transfer learning
+0.504171,0.286323,0,representation learning x time series
+0.465285,0.258781,0,scientific computing x training data
+0.475679,0.315051,1,computer science x language processing
+0.604405,0.379640,1,computer science x natural language
+0.467042,0.306919,1,computer science x natural language processing
+0.454400,0.242928,1,convolutional neural x literature review
+0.420090,0.229244,1,convolutional neural x machine learning-based
+0.717505,0.435203,1,neural networks x state space
+0.446799,0.200515,1,adversarial attacks x anomaly detection
+0.422353,0.269164,1,artificial intelligence x synthetic data
+0.589170,0.313540,1,code generation x reinforcement learning
+0.440365,0.173986,1,contrastive learning x research directions
+0.553137,0.203334,1,graph neural networks x transformer models
+0.593884,0.235650,1,graph neural x transformer models
+0.598046,0.381118,1,learning models x quantum computer
+0.442005,0.305721,1,machine learning models x quantum computer
+0.403819,0.279700,1,quantum states x theoretical analysis
+0.794458,0.382781,1,code generation x neural network
+0.729941,0.270265,1,energy efficiency x matrix multiplication
+0.493501,0.267629,1,language model x matrix multiplication
+0.477608,0.214871,1,convolutional neural network x model training
+0.700217,0.287709,1,convolutional neural x model training
+0.593666,0.316851,1,convolutional neural x static analysis
+0.668614,0.375413,1,edge computing x training data
+0.437169,0.285886,1,graph neural networks x quantum circuits
+0.516788,0.323728,1,graph neural x quantum circuits
+0.603221,0.329520,1,convolutional neural x wireless communication
+0.623398,0.367827,1,convolutional neural x wireless networks
+0.631306,0.343373,1,combinatorial optimization x deep neural
+0.547180,0.301388,1,combinatorial optimization x deep neural networks
+0.489078,0.144737,1,future directions x next generation
+0.622294,0.288302,1,language models x quantum machine
+0.595199,0.270713,1,language models x quantum machine learning
+0.459167,0.412158,1,language models x quantum state
+0.487741,0.262617,1,learning methods x next generation
+0.453657,0.307146,1,learning methods x quantum state
+0.857591,0.540542,1,neural networks x quantum state
+0.406136,0.270565,1,quantum computing x upper bounds
+0.618497,0.377898,1,quantum computation x reinforcement learning
+0.535646,0.305556,1,computational complexity x learning model
+0.587239,0.409383,1,homomorphic encryption x reinforcement learning
+0.524009,0.284453,1,convolutional neural x model based
+0.432340,0.229244,0,access patterns x convolutional neural
+0.443882,0.268756,0,algorithm based x deep neural network
+0.495838,0.290329,0,algorithm based x machine learning models
+0.434424,0.271668,0,algorithm based x power consumption
+0.696950,0.310543,0,artificial intelligence x contrastive learning
+0.736024,0.394650,0,artificial intelligence x quantum circuits
+0.489558,0.165344,0,bayesian optimization x deep learning models
+0.715517,0.324077,0,big data x deep neural networks
+0.481461,0.227753,0,case studies x high level
+0.434954,0.191975,0,cloud computing x memory access
+0.416732,0.263254,0,combinatorial optimization x convolutional neural
+0.579925,0.186404,0,communication systems x future directions
+0.513174,0.332836,0,communication systems x quantum computers
+0.413350,0.300711,0,computational complexity x data set
+0.418723,0.279504,0,computational complexity x decision making
+0.637957,0.339333,0,computational complexity x deep learning models
+0.576587,0.331607,0,computational complexity x gradient descent
+0.467454,0.261238,0,computational complexity x graph neural network
+0.736684,0.394740,0,computational complexity x language processing
+0.508525,0.251147,0,computational complexity x machine learning methods
+0.730081,0.385518,0,computational complexity x natural language processing
+0.441107,0.266193,0,computer science x deep learning models
+0.467023,0.236408,0,computer science x quantum circuits
+0.486991,0.209049,0,computer vision x computing systems
+0.527994,0.145704,0,computer vision x distributed training
+0.503498,0.194366,0,computer vision x machine learning methods
+0.470037,0.244857,0,computing systems x deep reinforcement
+0.418642,0.207044,0,computing systems x learning based
+0.517904,0.243084,0,control flow x deep neural networks
+0.449066,0.169713,0,convolutional neural networks x learning applications
+0.531668,0.267410,0,convolutional neural networks x quantum algorithms
+0.473619,0.270662,0,convolutional neural x linear algebra
+0.537958,0.238506,0,convolutional neural x optimization techniques
+0.420552,0.187295,0,current state x quantum circuit
+0.411082,0.234820,0,cyber-physical systems x machine learning models
+0.582555,0.330240,0,data analysis x gradient descent
+0.408254,0.306603,0,data analysis x wireless communication
+0.403537,0.242018,0,data flow x learning algorithms
+0.482070,0.235621,0,data movement x deep reinforcement
+0.402576,0.158635,0,data movement x image classification
+0.533508,0.389043,0,data structure x reinforcement learning
+0.531838,0.221724,0,deep learning models x network traffic
+0.696251,0.375377,0,deep learning models x quantum computing
+0.495152,0.253802,0,deep learning models x software systems
+0.530952,0.211459,0,deep neural network x future directions
+0.424544,0.260710,0,deep neural network x protein structure
+0.420287,0.255073,0,deep neural network x structure prediction
+0.522710,0.325611,0,deep neural network x time series
+0.443810,0.364315,0,deep neural networks x extended version
+0.750249,0.361558,0,deep neural networks x machine learning techniques
+0.450272,0.377426,0,deep neural networks x quantum state
+0.416809,0.293042,0,deep neural networks x state space
+0.409331,0.329765,0,deep neural x markov chain
+0.590994,0.338957,0,deep neural x protein structures
+0.496288,0.413754,0,deep neural x quantum computer
+0.543079,0.424907,0,deep neural x quantum state
+0.466261,0.203459,0,deep reinforcement learning x generative models
+0.548917,0.202929,0,design space x low latency
+0.435765,0.188039,0,edge computing x optimization techniques
+0.412964,0.320698,0,edge computing x programming language
+0.677626,0.382602,0,energy consumption x learning techniques
+0.439874,0.207888,0,energy consumption x quantum machine learning
+0.404293,0.342999,0,energy efficiency x programming languages
+0.608045,0.409656,0,functional programming x machine learning
+0.421294,0.155063,0,generative model x research directions
+0.639686,0.249196,0,graph neural networks x model training
+0.434422,0.215347,0,hardware design x iot devices
+0.430573,0.196457,0,high probability x quantum states
+0.403350,0.185012,0,high throughput x machine learning algorithms
+0.586956,0.285699,0,image classification x quantum computing
+0.441809,0.237368,0,iot devices x ml models
+0.438177,0.288889,0,language model x machine learning techniques
+0.562307,0.318738,0,language models x quantum algorithm
+0.750095,0.500583,0,language models x quantum computers
+0.405059,0.327764,0,language models x upper bounds
+0.687397,0.320122,0,language processing x learning based
+0.481978,0.338821,0,language processing x monte carlo
+0.448437,0.357355,0,language processing x quantum states
+0.470136,0.327416,0,language processing x resource allocation
+0.405240,0.192421,0,learning based x ml models
+0.441379,0.215590,0,learning methods x mobile devices
+0.696111,0.382146,0,learning methods x quantum computers
+0.427059,0.231790,0,learning methods x state space
+0.710485,0.375531,0,learning models x low latency
+0.672286,0.401719,0,learning models x lower bounds
+0.454311,0.245337,0,learning techniques x optimization algorithm
+0.437630,0.194366,0,linear algebra x quantum circuits
+0.785761,0.400596,0,literature review x neural network
+0.538065,0.323970,0,lower bounds x machine learning models
+0.518980,0.257033,0,lower bounds x quantum circuits
+0.409803,0.234788,0,machine learning algorithms x structure prediction
+0.766400,0.542637,0,machine learning x reconfigurable intelligent
+0.464197,0.255478,0,malware detection x representation learning
+0.420274,0.202223,0,model based x research directions
+0.577422,0.435203,0,model checking x neural networks
+0.427334,0.240269,0,natural language processing x random forest
+0.416015,0.344686,0,natural language x power systems
+0.573581,0.408407,0,natural language x quantum algorithms
+0.848303,0.436701,0,neural network x test case
+0.438672,0.440482,0,neural networks x quantum theory
+0.436908,0.412559,0,neural networks x time algorithm
+0.441650,0.321704,0,open source x power consumption
+0.475542,0.170253,0,open source x random access
+0.405901,0.272697,0,optimization problems x supervised learning
+0.443701,0.239305,0,optimization problems x wireless network
+0.599058,0.254224,0,optimization techniques x training data
+0.404945,0.276810,0,power consumption x transfer learning
+0.546051,0.383133,0,quantum computing x time series
+0.604442,0.342912,0,reasoning about x training data
+0.579720,0.340303,0,renewable energy x training data
+0.508838,0.227616,0,research directions x transfer learning
+0.466161,0.287357,0,signal processing x training data
+0.511768,0.234501,0,space exploration x training data
+0.781063,0.367702,1,big data x deep neural
+0.472035,0.246161,1,big data x deep neural network
+0.404488,0.280855,1,data transmission x deep neural
+0.426497,0.274500,1,edge computing x theoretical analysis
+0.500602,0.348699,1,formal verification x reinforcement learning
+0.522161,0.227442,1,learning approach x model training
+0.445405,0.300132,1,communication system x natural language
+0.584774,0.390697,1,natural language x wireless communication
+0.644156,0.263176,1,artificial intelligence x bayesian optimization
+0.414328,0.307219,1,learning techniques x monte carlo
+0.515360,0.231713,1,learning techniques x network model
+0.556612,0.299584,1,deep learning models x edge computing
+0.448412,0.239243,1,edge devices x learning methods
+0.508753,0.279660,1,learning model x time series
+0.486507,0.202223,1,data processing x research directions
+0.447665,0.258130,1,hardware design x quantum computing
+0.570102,0.242928,1,convolutional neural x decision tree
+0.496252,0.273115,1,computer vision x open source
+0.569465,0.309842,1,learning models x protein structures
+0.526484,0.274438,1,based approach x deep neural
+0.441889,0.228317,1,code generation x energy consumption
+0.595795,0.305556,1,computational complexity x computer vision
+0.421101,0.254591,1,computational complexity x performance evaluation
+0.517514,0.238506,1,convolutional neural x detection system
+0.660635,0.314564,1,matrix multiplication x training data
+0.677681,0.388904,1,dynamic programming x neural network
+0.693207,0.406469,1,dynamic programming x neural networks
+0.592545,0.210042,1,hardware accelerators x power consumption
+0.490521,0.215039,1,deep reinforcement learning x network models
+0.490521,0.215039,1,deep reinforcement x network models
+0.687303,0.284231,1,deep neural networks x future directions
+0.784173,0.324975,1,deep neural x future directions
+0.435262,0.256751,0,access control x data analysis
+0.538074,0.276857,0,access patterns x learning models
+0.457539,0.296366,0,algorithm based x natural language processing
+0.582034,0.412818,0,artificial intelligence x lower bounds
+0.410289,0.310543,0,artificial intelligence x quantum algorithm
+0.586930,0.284453,0,big data x convolutional neural
+0.453632,0.246161,0,big data x graph neural networks
+0.508603,0.256501,0,case studies x data structure
+0.422791,0.253586,0,case studies x experimental evaluation
+0.440701,0.198667,0,cloud computing x federated learning
+0.411101,0.151308,0,code generation x static analysis
+0.823549,0.463918,0,communication system x machine learning
+0.403952,0.273434,0,communication systems x quantum algorithms
+0.405660,0.267589,0,computational complexity x design space
+0.404349,0.224397,0,computational complexity x hardware accelerators
+0.474668,0.293123,0,computational complexity x transfer learning
+0.657009,0.407891,0,computer science x deep neural
+0.480122,0.229509,0,computer vision x homomorphic encryption
+0.562207,0.290364,0,computer vision x iot devices
+0.499056,0.317953,0,computer vision x optimization problems
+0.451335,0.278055,0,computer vision x wireless networks
+0.597876,0.249196,0,computing systems x graph neural networks
+0.425174,0.244579,0,convex optimization x quantum computing
+0.491735,0.327371,0,convolutional neural networks x optimization problems
+0.765782,0.371530,0,convolutional neural x deep reinforcement
+0.484458,0.244857,0,current state x deep reinforcement learning
+0.457579,0.329765,0,cyber-physical systems x deep neural
+0.507236,0.301083,0,cyber-physical systems x learning models
+0.483785,0.221815,0,data movement x gradient descent
+0.456703,0.334310,0,data structure x deep neural networks
+0.414466,0.160218,0,data structures x random access
+0.497012,0.273119,0,decision making x energy efficiency
+0.620975,0.218642,0,decision tree x energy efficiency
+0.422438,0.196457,0,deep learning models x high-performance computing
+0.513777,0.290008,0,deep learning models x quantum algorithms
+0.449156,0.207456,0,deep neural network x generative models
+0.400553,0.194701,0,deep neural network x machine learning model
+0.424994,0.219132,0,deep neural network x unified framework
+0.594334,0.264989,0,deep neural networks x machine learning-based
+0.404235,0.379923,0,deep neural networks x quantum systems
+0.486811,0.259790,0,deep neural networks x vector machine
+0.686200,0.320047,0,deep neural x literature review
+0.411370,0.351875,0,deep neural x molecular dynamics
+0.624388,0.385615,0,deep neural x quantum circuit
+0.582387,0.413754,0,deep neural x reasoning about
+0.432884,0.247802,0,deep reinforcement learning x experimental evaluation
+0.505957,0.298387,0,deep reinforcement learning x quantum algorithms
+0.434963,0.209049,0,design space x learning model
+0.574581,0.254747,0,design space x learning techniques
+0.445982,0.351624,0,distributed systems x natural language
+0.508345,0.180747,0,empirical evaluation x energy efficiency
+0.471963,0.315765,0,energy consumption x method based
+0.484579,0.237562,0,energy consumption x optimization techniques
+0.449605,0.372159,0,energy consumption x programming languages
+0.634921,0.286676,0,energy consumption x recurrent neural
+0.537164,0.241977,0,energy consumption x scientific computing
+0.486586,0.289128,0,energy efficiency x static analysis
+0.550739,0.273087,0,experimental evaluation x machine learning models
+0.449772,0.217833,0,framework based x training data
+0.514646,0.181434,0,general framework x resource allocation
+0.541920,0.211459,0,graph neural networks x hardware design
+0.688559,0.302645,0,graph neural x memory access
+0.660850,0.324336,0,high throughput x reinforcement learning
+0.407059,0.224977,0,image classification x open source
+0.416813,0.337234,0,information processing x learning models
+0.713339,0.424908,0,language models x quantum algorithms
+0.404350,0.456160,0,language models x quantum information
+0.449567,0.225488,0,language processing x machine learning-based
+0.632909,0.409028,0,language processing x optimization problems
+0.435593,0.247477,0,language processing x random forest
+0.508629,0.363048,0,language processing x wireless networks
+0.563311,0.309172,0,learning algorithms x protein structure
+0.403035,0.328888,0,learning algorithms x technical report
+0.423985,0.226229,0,learning applications x optimization problems
+0.523077,0.300712,0,learning approach x time series
+0.590991,0.232041,0,learning based x static analysis
+0.460824,0.315862,0,learning methods x lower bounds
+0.456103,0.202095,0,learning methods x vector machine
+0.462766,0.219688,0,learning model x protein structure
+0.664516,0.291822,0,learning models x literature review
+0.705075,0.286986,0,learning models x optimization techniques
+0.643144,0.326057,0,learning models x performance evaluation
+0.537614,0.394297,0,learning models x quantum systems
+0.442864,0.266052,0,learning models x security analysis
+0.428104,0.231992,0,machine learning algorithms x spiking neural
+0.425540,0.163616,0,machine learning methods x model training
+0.477895,0.172086,0,machine learning model x quantum algorithms
+0.401730,0.238753,0,machine learning models x spiking neural networks
+0.627480,0.451615,0,machine learning x time algorithm
+0.637666,0.323635,0,memory access x training data
+0.497235,0.205004,0,model training x research directions
+0.552832,0.398262,0,natural language processing x quantum computers
+0.722139,0.353185,0,network model x reinforcement learning
+0.604063,0.440482,0,neural networks x quantum system
+0.825889,0.527558,0,neural networks x reasoning about
+0.573539,0.201438,0,optimization problems x quantum machine learning
+0.428460,0.267505,0,processing units x training data
+0.664307,0.481522,0,programming languages x reinforcement learning
+0.448020,0.278155,0,programming languages x research directions
+0.442122,0.299455,0,quantum computing x recurrent neural
+0.487094,0.307877,0,reinforcement learning x vector machine
+0.438614,0.217648,0,representation learning x spiking neural
+0.464503,0.157188,0,transfer learning x transformer models
+0.555880,0.286986,1,high throughput x learning models
+0.724711,0.378547,1,computational complexity x machine learning models
+0.449813,0.104023,1,contrastive learning x protein sequence
+0.650229,0.286400,1,language model x static analysis
+0.563296,0.318738,1,cyber-physical systems x language models
+0.628854,0.229145,1,deep learning-based x training data
+0.762913,0.415303,1,deep neural networks x time series
+0.820692,0.465522,1,deep neural x time series
+0.645936,0.343146,1,gene expression x language processing
+0.630164,0.334630,1,gene expression x natural language processing
+0.458501,0.260367,1,learning models x random access
+0.568230,0.318616,0,anomaly detection x energy efficiency
+0.593077,0.331956,0,artificial intelligence x linear algebra
+0.519704,0.323722,0,artificial intelligence x probability distribution
+0.571650,0.402683,0,artificial intelligence x quantum state
+0.406624,0.280523,0,artificial intelligence x vector machine
+0.472020,0.208777,0,bayesian optimization x convolutional neural
+0.663563,0.254475,0,bayesian optimization x learning models
+0.401866,0.213901,0,big data x convolutional neural networks
+0.456045,0.241847,0,big data x deep reinforcement
+0.408875,0.275349,0,case studies x federated learning
+0.573626,0.250608,0,case studies x model training
+0.406454,0.137716,0,cloud computing x data center
+0.493488,0.275822,0,cloud computing x natural language processing
+0.420751,0.226439,0,code generation x graph neural
+0.576247,0.170421,0,communication system x research directions
+0.541776,0.254830,0,communication systems x learning based
+0.498535,0.257953,0,computational complexity x differential equations
+0.597067,0.327582,0,computational complexity x learning approach
+0.576667,0.329609,0,computational complexity x machine learning algorithms
+0.416276,0.267589,0,computational complexity x recurrent neural
+0.475552,0.287830,0,computational complexity x variational quantum
+0.485719,0.251140,0,computationally efficient x learning algorithms
+0.474806,0.318382,0,computer science x energy consumption
+0.498244,0.292975,0,computer science x learning methods
+0.577151,0.281246,0,computer vision x deep reinforcement
+0.423824,0.247136,0,computer vision x resource allocation
+0.429403,0.216452,0,control flow x learning algorithms
+0.655829,0.290084,0,convolutional neural networks x deep reinforcement learning
+0.446105,0.322049,0,convolutional neural x power system
+0.513070,0.259405,0,convolutional neural x protein structures
+0.401093,0.247222,0,convolutional neural x wireless network
+0.432271,0.237255,0,current state x deep learning models
+0.847601,0.458892,0,current state x neural network
+0.423901,0.279183,0,current state x optimization problems
+0.685121,0.352217,0,data analysis x deep neural network
+0.744185,0.314971,0,data center x deep neural
+0.594021,0.274901,0,data center x deep neural networks
+0.614432,0.288697,0,data collection x deep neural networks
+0.713079,0.288697,0,data privacy x deep neural networks
+0.692271,0.451714,0,data structures x reinforcement learning
+0.497472,0.101396,0,decision tree x learning applications
+0.544472,0.196457,0,decision tree x open source
+0.516844,0.192428,0,deep learning models x optimization techniques
+0.818700,0.516865,0,deep learning x quantum state
+0.612733,0.203819,0,deep learning-based x natural language processing
+0.806156,0.372072,0,deep neural network x language processing
+0.566126,0.233307,0,deep neural network x machine learning methods
+0.425894,0.211459,0,deep neural network x performance analysis
+0.684593,0.461411,0,deep neural networks x quantum computers
+0.469604,0.309740,0,deep neural x dynamic programming
+0.511606,0.410848,0,deep neural x extended version
+0.575332,0.338957,0,deep neural x upper bounds
+0.450022,0.222249,0,deep reinforcement learning x network model
+0.466261,0.203459,0,deep reinforcement x generative models
+0.505957,0.298387,0,deep reinforcement x quantum algorithms
+0.450571,0.276108,0,distributed systems x machine learning models
+0.472439,0.274500,0,edge computing x representation learning
+0.422562,0.346634,0,energy consumption x gene expression
+0.428333,0.299006,0,energy consumption x intrusion detection
+0.520305,0.342284,0,energy consumption x lower bounds
+0.429779,0.360923,0,energy consumption x quantum states
+0.405745,0.304806,0,energy consumption x software systems
+0.413028,0.194623,0,experimental evaluation x software systems
+0.757776,0.406186,0,fourier transform x neural network
+0.603318,0.266126,0,graph neural networks x memory access
+0.576499,0.267630,0,graph neural x linear algebra
+0.450723,0.131049,0,graph representation x protein structure
+0.447822,0.239243,0,high level x learning methods
+0.494074,0.377898,0,information processing x reinforcement learning
+0.564617,0.451615,0,intelligent surface x machine learning
+0.624633,0.266601,0,language processing x ml models
+0.453585,0.293921,0,learning approach x open source
+0.482106,0.339215,0,learning approach x quantum computers
+0.400761,0.277365,0,learning based x time series
+0.418090,0.190046,0,learning framework x structure prediction
+0.559472,0.314050,0,learning models x probability distribution
+0.611730,0.226811,0,loss function x quantum algorithms
+0.402171,0.217648,0,loss function x quantum state
+0.431333,0.234820,0,machine learning models x processing units
+0.416688,0.253485,0,machine learning models x signal processing
+0.409131,0.401765,0,machine learning x sufficient condition
+0.412431,0.431686,0,machine learning x wireless sensor
+0.611945,0.259132,0,ml models x natural language processing
+0.593018,0.440482,0,multiple access x neural networks
+0.686304,0.482310,0,natural language x quantum computers
+0.431694,0.395957,0,natural language x quantum state
+0.522029,0.386985,0,neural networks x operating systems
+0.803331,0.381560,0,open source x training data
+0.456375,0.174807,0,protein structures x transfer learning
+0.450963,0.275031,0,research directions x time series
+0.409494,0.263205,0,training data x wireless network
+0.681425,0.218642,1,energy efficiency x scientific computing
+0.473771,0.185838,1,gene expression x prior knowledge
+0.404668,0.208801,1,gradient descent x network model
+0.514508,0.394838,1,intelligent surface x neural network
+0.586470,0.405992,1,monte carlo x natural language
+0.466176,0.309191,1,natural language x state space
+0.439217,0.193556,1,network model x representation learning
+0.505879,0.376457,1,neural network x reconfigurable intelligent surface
+0.490535,0.294239,1,optimization problems x reconfigurable intelligent
+0.587761,0.281127,1,anomaly detection x learning approach
+0.465499,0.210541,1,anomaly detection x machine learning methods
+0.542860,0.319445,1,artificial intelligence x multiple access
+0.472825,0.269164,1,artificial intelligence x bit error
+0.720376,0.282642,1,language models x learning frameworks
+0.849579,0.450617,1,learning algorithms x quantum computing
+0.714267,0.365087,1,machine learning algorithms x quantum computing
+0.424494,0.267353,1,distributed systems x energy efficiency
+0.504412,0.286582,1,energy efficiency x federated learning
+0.676131,0.412158,1,language models x malware detection
+0.481825,0.225725,1,anomaly detection x model training
+0.486626,0.291150,1,artificial intelligence x channel estimation
+0.554810,0.357909,1,artificial intelligence x channel state
+0.543105,0.350902,1,artificial intelligence x channel state information
+0.561161,0.357909,1,artificial intelligence x state information
+0.550318,0.373577,1,intrusion detection x language models
+0.548000,0.283426,1,data processing x energy consumption
+0.446112,0.260028,1,building blocks x data analysis
+0.427200,0.108846,1,combinatorial optimization x quantum machine
+0.403897,0.096816,1,combinatorial optimization x quantum machine learning
+0.402895,0.225034,1,communication systems x loss function
+0.470158,0.214425,1,energy efficiency x optimization techniques
+0.411044,0.244001,1,computational complexity x edge devices
+0.465723,0.276617,1,computational complexity x learning framework
+0.476106,0.213266,1,deep learning-based x energy consumption
+0.464880,0.191216,1,deep learning-based x energy efficiency
+0.543021,0.222815,0,adversarial attacks x deep neural network
+0.476835,0.258424,0,adversarial attacks x energy consumption
+0.437666,0.234353,0,adversarial attacks x energy efficiency
+0.457993,0.180827,0,adversarial attacks x research directions
+0.591704,0.287830,0,algorithm based x computational complexity
+0.467318,0.304352,0,algorithm based x language processing
+0.578290,0.367779,0,algorithm based x natural language
+0.584026,0.274942,0,artificial intelligence x graph representation
+0.642841,0.477102,0,artificial intelligence x polynomial time
+0.524272,0.257825,0,bayesian optimization x natural language
+0.510207,0.223594,0,bayesian optimization x training data
+0.424308,0.266366,0,cloud computing x data analysis
+0.486240,0.246308,0,combinatorial optimization x machine learning models
+0.581993,0.317774,0,combinatorial optimization x natural language
+0.627553,0.374195,0,computational complexity x data analysis
+0.768642,0.410432,0,computational complexity x learning algorithms
+0.407295,0.201668,0,computational complexity x learning frameworks
+0.423884,0.244001,0,computational complexity x network model
+0.505306,0.224693,0,computer vision x memory access
+0.418969,0.158692,0,computer vision x protein sequence
+0.427804,0.266366,0,computing systems x data analysis
+0.470037,0.244857,0,computing systems x deep reinforcement learning
+0.412042,0.118112,0,computing systems x random access
+0.615396,0.287927,0,convolutional neural network x deep reinforcement learning
+0.519924,0.201836,0,convolutional neural networks x machine learning methods
+0.426848,0.242245,0,convolutional neural networks x static analysis
+0.571848,0.274232,0,convolutional neural x data centers
+0.458138,0.347777,0,convolutional neural x data structures
+0.417254,0.277718,0,convolutional neural x optimization algorithm
+0.513080,0.334300,0,convolutional neural x quantum state
+0.425326,0.214165,0,convolutional neural x random access
+0.617904,0.238506,0,convolutional neural x transformer models
+0.433794,0.191975,0,current state x memory access
+0.489949,0.304725,0,cyber-physical systems x natural language
+0.419498,0.210100,0,data analysis x machine learning model
+0.616618,0.290540,0,data center x natural language
+0.595782,0.282936,0,data centers x learning algorithms
+0.447917,0.200444,0,data movement x learning model
+0.585878,0.242642,0,data movement x power consumption
+0.547575,0.378674,0,data structure x deep neural
+0.467134,0.351624,0,data structure x natural language
+0.466124,0.338347,0,data structures x optimization problems
+0.557233,0.245782,0,deep learning models x matrix multiplication
+0.586043,0.253802,0,deep learning models x memory access
+0.787615,0.392578,0,deep learning x knowledge graph
+0.618152,0.210521,0,deep learning-based x language processing
+0.440265,0.266126,0,deep neural network x software systems
+0.678745,0.358751,0,deep neural networks x method based
+0.550218,0.364315,0,deep neural networks x power system
+0.645503,0.419218,0,deep neural networks x programming languages
+0.454844,0.280855,0,deep neural x genetic algorithm
+0.434120,0.401819,0,deep neural x power flow
+0.685369,0.410848,0,deep neural x renewable energy
+0.597161,0.334423,0,deep neural x state space
+0.454395,0.229098,0,deep reinforcement learning x ml models
+0.440290,0.190809,0,deep reinforcement x graph convolutional
+0.492892,0.203459,0,deep reinforcement x hardware accelerators
+0.700411,0.366725,0,deep reinforcement x language processing
+0.577133,0.274221,0,deep reinforcement x machine learning techniques
+0.462968,0.244857,0,deep reinforcement x recurrent neural
+0.422880,0.080000,0,detection techniques x power allocation
+0.575959,0.348399,0,differential equations x language models
+0.446071,0.198752,0,distributed training x machine learning models
+0.444613,0.157203,0,dynamic analysis x machine learning techniques
+0.431167,0.292355,0,edge computing x gradient descent
+0.531658,0.310387,0,energy consumption x homomorphic encryption
+0.462388,0.269660,0,energy consumption x network traffic
+0.446576,0.315765,0,energy consumption x static analysis
+0.559269,0.298873,0,energy efficiency x learning model
+0.478544,0.191257,0,future directions x learning approach
+0.642707,0.253746,0,generative models x quantum computing
+0.419776,0.263976,0,gradient descent x learning based
+0.418504,0.136393,0,graph neural network x hardware accelerators
+0.445277,0.199379,0,graph neural network x research directions
+0.416768,0.246161,0,graph neural networks x model based
+0.408916,0.148221,0,hardware accelerators x learning framework
+0.405946,0.227205,0,information theory x learning algorithms
+0.436311,0.372171,0,iot devices x optimization problems
+0.429736,0.401208,0,language models x quantum computer
+0.467013,0.270713,0,language models x storage systems
+0.452545,0.340999,0,language processing x quantum algorithms
+0.409919,0.199754,0,learning framework x memory access
+0.484699,0.249736,0,learning methods x performance evaluation
+0.422784,0.259505,0,learning methods x quantum computation
+0.581882,0.369745,0,learning models x software development
+0.494089,0.274512,0,learning techniques x variational quantum
+0.532838,0.261316,0,linear algebra x quantum computers
+0.436136,0.190443,0,linear algebra x research directions
+0.463453,0.300772,0,low latency x machine learning models
+0.487627,0.256944,0,machine learning models x performance evaluation
+0.443002,0.218581,0,machine learning-based x natural language processing
+0.535811,0.304352,0,method based x natural language processing
+0.412562,0.307886,0,method based x optimization problems
+0.426917,0.279183,0,model training x optimization problems
+0.440517,0.348645,0,natural language processing x quantum states
+0.411354,0.263754,0,natural language x optimization algorithms
+0.584208,0.426540,0,natural language x quantum states
+0.416764,0.398524,0,natural language x quantum systems
+0.519551,0.304725,0,natural language x random forest
+0.437178,0.386985,0,neural networks x polynomial-time algorithm
+0.618059,0.216811,0,optimization problems x quantum machine
+0.405461,0.279183,0,optimization problems x recurrent neural
+0.542246,0.249232,0,optimization techniques x quantum computing
+0.483188,0.301566,0,quantum computation x training data
+0.617827,0.424675,0,quantum computer x reinforcement learning
+0.435812,0.231255,0,quantum states x supervised learning
+0.426843,0.313540,0,reinforcement learning x symbolic execution
+0.414323,0.361822,0,reinforcement learning x trusted execution
+0.423916,0.171986,0,representation learning x transformer models
+0.408207,0.234501,0,system design x training data
+0.417989,0.267778,0,time series x transfer learning
+0.494613,0.256313,1,anomaly detection x data set
+0.550008,0.283426,1,big data x energy consumption
+0.437301,0.361558,1,deep neural networks x technical report
+0.546578,0.407891,1,deep neural x technical report
+0.510099,0.348001,1,training data x wireless communication
+0.575646,0.200888,1,code generation x programming language
+0.423110,0.217111,1,computer vision x matrix multiplication
+0.773235,0.351030,1,learning models x matrix multiplication
+0.691469,0.291822,1,learning models x scientific computing
+0.580398,0.279067,1,machine learning models x matrix multiplication
+0.501283,0.226617,1,machine learning models x scientific computing
+0.459954,0.228088,1,learning techniques x protein structures
+0.741160,0.314971,1,deep neural x high throughput
+0.703172,0.324336,1,reinforcement learning x transformer models
+0.422582,0.220328,1,future directions x language model
+0.492630,0.216252,1,language model x literature review
+0.546142,0.220518,1,memory access x research directions
+0.595774,0.229896,1,research directions x static analysis
+0.402875,0.287357,1,training data x trusted execution
+0.432841,0.231255,1,graph neural network x open source
+0.725967,0.358555,1,graph neural x open source
+0.786472,0.372842,1,control flow x neural networks
+0.524612,0.233307,1,graph neural networks x ml models
+0.523434,0.276359,1,graph neural networks x static analysis
+0.633294,0.267630,1,graph neural x ml models
+0.428622,0.254475,1,learning models x storage systems
+0.590322,0.339363,1,processing units x reinforcement learning
+0.415269,0.276617,1,computational complexity x matrix multiplication
+0.482426,0.289226,1,data analysis x homomorphic encryption
+0.745713,0.606712,1,neural network x polynomial time
+0.782271,0.630000,1,neural networks x polynomial time
+0.632634,0.386985,1,neural networks x scheme based
+0.654770,0.293776,1,language models x machine learning-based
+0.440419,0.249960,1,data analysis x network traffic
+0.514008,0.285523,1,data flow x natural language
+0.695425,0.419694,1,deep learning x formal verification
+0.445332,0.286400,1,language model x method based
+0.462426,0.261163,0,algorithm based x wireless networks
+0.467362,0.284844,0,anomaly detection x gradient descent
+0.407570,0.196996,0,anomaly detection x network models
+0.573273,0.305904,0,artificial intelligence x performance analysis
+0.681598,0.280523,0,artificial intelligence x quantum machine
+0.684948,0.433571,0,artificial intelligence x quantum states
+0.464926,0.206086,0,bayesian optimization x graph neural
+0.510875,0.281345,0,big data x graph neural
+0.518021,0.278034,0,building blocks x graph neural
+0.430157,0.216670,0,case studies x processing units
+0.508789,0.294151,0,case studies x representation learning
+0.428115,0.186733,0,case studies x system design
+0.426003,0.249196,0,channel state information x deep neural network
+0.475527,0.284231,0,communication system x deep neural networks
+0.567017,0.257953,0,computational complexity x data movement
+0.408033,0.290501,0,computational complexity x homomorphic encryption
+0.662485,0.337648,0,computer science x training data
+0.763619,0.381693,0,computing systems x reinforcement learning
+0.765782,0.371530,0,convolutional neural x deep reinforcement learning
+0.484458,0.244857,0,current state x deep reinforcement
+0.546349,0.209049,0,current state x quantum circuits
+0.647078,0.411619,0,cyber-physical systems x neural network
+0.512490,0.347033,0,data analysis x deep reinforcement
+0.489441,0.282001,0,data flow x learning models
+0.495502,0.195922,0,data processing x software development
+0.534761,0.281205,0,data set x deep neural network
+0.503794,0.268540,0,data set x quantum states
+0.426534,0.256313,0,data structures x research directions
+0.582863,0.237255,0,deep learning models x design space
+0.425878,0.165344,0,deep learning models x network topology
+0.414002,0.367742,0,deep learning x polynomial-time algorithm
+0.403541,0.329020,0,deep neural network x programming languages
+0.576746,0.365766,0,deep neural network x quantum computers
+0.420736,0.318528,0,deep neural network x quantum states
+0.531926,0.284231,0,deep neural networks x performance analysis
+0.520235,0.340783,0,deep neural networks x quantum circuit
+0.485139,0.254414,0,deep neural networks x support vector machine
+0.814600,0.274901,0,deep neural networks x transformer models
+0.615809,0.350021,0,deep neural networks x variational quantum
+0.433760,0.293004,0,deep neural x security analysis
+0.700411,0.366725,0,deep reinforcement learning x language processing
+0.556231,0.244857,0,deep reinforcement x model training
+0.450022,0.222249,0,deep reinforcement x network model
+0.469349,0.363152,0,distributed energy x neural network
+0.402828,0.175624,0,domain specific x graph neural networks
+0.432592,0.157649,0,edge devices x next generation
+0.407883,0.241977,0,energy consumption x literature review
+0.421953,0.207888,0,energy consumption x network topology
+0.487619,0.238022,0,energy efficiency x high level
+0.424394,0.230586,0,energy efficiency x message passing
+0.515249,0.136367,0,experimental evaluation x learning applications
+0.466507,0.378349,0,extended version x learning models
+0.415193,0.198544,0,feature selection x natural language processing
+0.756443,0.424205,0,fourier transform x neural networks
+0.416453,0.210774,0,framework based x learning algorithms
+0.448752,0.151737,0,future directions x learning framework
+0.426870,0.297723,0,gradient descent x open source
+0.543800,0.199085,0,graph neural networks x learning applications
+0.503960,0.365766,0,graph neural networks x quantum computers
+0.406943,0.180646,0,graph neural networks x random access
+0.534255,0.263205,0,hardware design x training data
+0.452948,0.229088,0,high level x power consumption
+0.433716,0.269475,0,information theory x natural language
+0.620732,0.396092,0,intrusion detection x reinforcement learning
+0.496613,0.215347,0,iot devices x massive mimo
+0.724682,0.404013,0,language models x quantum circuits
+0.462621,0.414787,0,language models x quantum systems
+0.430428,0.411959,0,learning algorithms x polynomial time
+0.548087,0.395936,0,learning algorithms x programming language
+0.505523,0.293318,0,learning algorithms x quantum computation
+0.523863,0.286555,0,learning based x power consumption
+0.576899,0.273115,0,learning model x open source
+0.433044,0.314050,0,learning models x linear programming
+0.582162,0.254475,0,learning models x network topology
+0.575504,0.322152,0,learning models x signal processing
+0.538201,0.253485,0,linear algebra x machine learning models
+0.598418,0.258781,0,literature review x training data
+0.528098,0.337648,0,low latency x training data
+0.404167,0.316812,0,machine learning algorithms x programming language
+0.526865,0.222333,0,machine learning models x optimization techniques
+0.411853,0.287273,0,matrix multiplication x quantum computers
+0.462599,0.319115,0,natural language processing x resource allocation
+0.494661,0.333691,0,natural language x optimization algorithm
+0.458901,0.270565,0,network architecture x quantum computing
+0.471257,0.162975,0,optimization techniques x research directions
+0.420865,0.203377,0,quantum circuits x supervised learning
+0.608432,0.481522,0,quantum information x reinforcement learning
+0.659515,0.301083,1,data collection x learning models
+0.487850,0.234820,1,data collection x machine learning models
+0.489399,0.176849,0,adversarial attacks x static analysis
+0.406883,0.236728,0,anomaly detection x decision making
+0.517180,0.291150,0,artificial intelligence x dynamic analysis
+0.452510,0.305904,0,artificial intelligence x fourier transform
+0.693499,0.347283,0,artificial intelligence x model based
+0.658974,0.367891,0,artificial intelligence x reconfigurable intelligent
+0.409703,0.193533,0,bayesian optimization x machine learning models
+0.511167,0.174723,0,big data x computing systems
+0.441600,0.216391,0,building blocks x monte carlo
+0.412660,0.309740,0,channel estimation x deep neural
+0.652467,0.327562,0,cloud computing x deep neural networks
+0.499852,0.283522,0,cloud computing x language processing
+0.412644,0.242007,0,complex systems x learning models
+0.510275,0.285108,0,computational complexity x memory access
+0.455422,0.339333,0,computational complexity x open source
+0.473144,0.219817,0,computationally efficient x learning methods
+0.562115,0.361558,0,computer science x deep neural networks
+0.411510,0.291628,0,computer science x energy efficiency
+0.768109,0.327562,0,computing systems x deep neural networks
+0.405978,0.225637,0,convolutional neural network x protein structure
+0.441107,0.281826,0,convolutional neural networks x quantum states
+0.453452,0.343419,0,convolutional neural x lower bounds
+0.412756,0.324582,0,convolutional neural x reasoning about
+0.437541,0.207044,0,current state x quantum computer
+0.901717,0.498280,0,data analysis x deep neural
+0.462475,0.355572,0,data analysis x power consumption
+0.474176,0.194701,0,data augmentation x deep neural network
+0.426618,0.217049,0,data centers x machine learning algorithms
+0.481355,0.266846,0,data processing x machine learning models
+0.489699,0.299006,0,decision making x energy consumption
+0.453699,0.266382,0,decision making x learning techniques
+0.518946,0.154752,0,decision tree x memory access
+0.485529,0.231979,0,decision tree x natural language processing
+0.541031,0.200369,0,deep learning models x hardware design
+0.436631,0.211469,0,deep learning models x protein structures
+0.442850,0.170253,0,deep learning-based x open source
+0.421612,0.190173,0,deep neural network x latent space
+0.597860,0.327562,0,deep neural networks x next generation
+0.540277,0.364315,0,deep neural networks x renewable energy
+0.527667,0.501750,0,deep neural x polynomial time
+0.400769,0.324975,0,deep neural x wireless communications
+0.477896,0.232398,0,deep reinforcement learning x performance evaluation
+0.445350,0.222249,0,deep reinforcement x linear programming
+0.461937,0.202929,0,design space x machine learning techniques
+0.523073,0.220285,0,edge computing x image classification
+0.491299,0.170762,0,edge computing x learning frameworks
+0.426215,0.223468,0,energy consumption x latent space
+0.507014,0.342284,0,energy consumption x monte carlo
+0.459208,0.344475,0,energy consumption x quantum algorithms
+0.612338,0.388904,0,energy resources x neural network
+0.467496,0.305257,0,federated learning x optimization problems
+0.442277,0.176009,0,future directions x wireless communication
+0.477308,0.360766,0,gene expression x quantum computing
+0.530849,0.125499,0,graph neural network x protein sequence
+0.512885,0.233307,0,graph neural networks x linear algebra
+0.547921,0.235650,0,graph neural x high throughput
+0.517615,0.267630,0,graph neural x search algorithm
+0.416910,0.302645,0,graph neural x software systems
+0.411600,0.253746,0,hardware accelerators x quantum computing
+0.447920,0.285320,0,homomorphic encryption x learning methods
+0.414416,0.240722,0,image classification x iot devices
+0.532349,0.302023,0,information theory x reinforcement learning
+0.408134,0.257825,0,iot applications x natural language
+0.422239,0.270447,0,iot devices x memory access
+0.470587,0.280761,0,iot devices x static analysis
+0.630998,0.363248,0,language models x spiking neural
+0.531173,0.279310,0,learning algorithms x signal processing
+0.558948,0.184884,0,learning framework x model training
+0.423776,0.232291,0,learning framework x quantum algorithms
+0.403096,0.142942,0,learning frameworks x static analysis
+0.404831,0.246324,0,learning methods x test case
+0.451534,0.302579,0,learning methods x wireless communication
+0.753905,0.360658,0,learning models x memory access
+0.471399,0.309842,0,learning models x upper bounds
+0.587445,0.329492,0,literature review x reinforcement learning
+0.554933,0.281205,0,loss function x quantum computers
+0.513763,0.362321,0,lower bounds x training data
+0.468176,0.262392,0,machine learning methods x optimization problems
+0.562856,0.287596,0,machine learning models x memory access
+0.562312,0.298232,0,machine learning models x method based
+0.414616,0.246308,0,machine learning models x probability distribution
+0.425943,0.317396,0,machine learning models x quantum systems
+0.444012,0.212999,0,matrix multiplication x research directions
+0.530448,0.251879,0,natural language processing x network model
+0.405735,0.316756,0,natural language processing x wireless communication
+0.438137,0.223594,0,network topology x training data
+0.412121,0.237255,0,open source x recurrent neural
+0.509303,0.334498,0,performance analysis x reinforcement learning
+0.750167,0.365983,0,performance evaluation x reinforcement learning
+0.489416,0.229486,0,performance evaluation x wireless networks
+0.468718,0.173986,0,power allocation x research directions
+0.436886,0.332196,0,power flow x training data
+0.570022,0.433777,0,quantum computers x training data
+0.667884,0.389043,0,reinforcement learning x structure prediction
+0.408252,0.334498,0,reinforcement learning x topological data
+0.402695,0.232306,1,biological systems x learning algorithms
+0.664025,0.255502,1,future directions x learning algorithms
+0.531961,0.254465,1,data set x quantum algorithms
+0.425872,0.215555,1,data set x quantum circuit
+0.463668,0.222929,1,data set x variational quantum
+0.757431,0.434299,1,deep learning x search algorithm
+0.474018,0.164536,1,federated learning x future directions
+0.441601,0.214066,1,future directions x power consumption
+0.567850,0.402615,1,language model x quantum computing
+0.446047,0.356066,1,learning methods x programming language
+0.627584,0.200013,1,convolutional neural network x ml models
+0.507364,0.414568,1,deep learning x model checking
+0.539214,0.301132,1,artificial intelligence x embedded systems
+0.654472,0.274901,1,deep neural networks x high throughput
+0.504903,0.283990,1,energy efficiency x homomorphic encryption
+0.517846,0.281768,1,low latency x power consumption
+0.874259,0.426540,1,natural language x open source
+0.494486,0.357609,1,approximation algorithm x neural networks
+0.550959,0.249266,1,data movement x language model
+0.729877,0.370047,1,data movement x reinforcement learning
+0.436608,0.299076,1,dynamic programming x language models
+0.685760,0.325927,1,machine learning methods x natural language
+0.609608,0.270713,1,domain specific x language models
+0.643663,0.386425,1,homomorphic encryption x language models
+0.451140,0.316869,0,access control x deep neural networks
+0.492313,0.329869,0,access control x learning models
+0.702816,0.445886,0,access control x neural network
+0.687691,0.319445,0,adversarial attacks x artificial intelligence
+0.428009,0.219860,0,anomaly detection x graph neural network
+0.405217,0.185838,0,anomaly detection x hardware accelerators
+0.404943,0.357909,0,artificial intelligence x data structure
+0.481470,0.296216,0,artificial intelligence x intelligent surface
+0.629291,0.383290,0,artificial intelligence x static analysis
+0.648715,0.378671,0,case studies x convolutional neural
+0.416291,0.282702,0,case studies x data set
+0.544303,0.261341,0,cloud computing x energy efficiency
+0.545640,0.270000,0,cloud computing x machine learning models
+0.478249,0.280924,0,communication systems x gradient descent
+0.445613,0.323970,0,communication systems x machine learning models
+0.493132,0.213435,0,computer science x quantum circuit
+0.450430,0.232136,0,computer science x research directions
+0.430910,0.260786,0,computer vision x gene expression
+0.593576,0.280855,0,control flow x deep neural
+0.486119,0.309740,0,convex optimization x deep neural
+0.615396,0.287927,0,convolutional neural network x deep reinforcement
+0.478869,0.295661,0,convolutional neural network x power consumption
+0.499096,0.195354,0,convolutional neural networks x edge devices
+0.485358,0.247222,0,convolutional neural x fourier transform
+0.408932,0.288697,0,cyber-physical systems x deep neural networks
+0.452050,0.304247,0,data analysis x quantum circuits
+0.457838,0.204171,0,data collection x deep learning models
+0.426118,0.190244,0,data movement x transfer learning
+0.402934,0.111515,0,data processing x storage systems
+0.490501,0.288009,0,deep learning models x monte carlo
+0.623196,0.346753,0,deep learning x mathematical model
+0.577797,0.398316,0,deep learning x persistent homology
+0.737739,0.603741,0,deep learning x polynomial time
+0.435539,0.255073,0,deep neural network x state information
+0.583963,0.243058,0,deep neural network x supervised learning
+0.483248,0.301388,0,deep neural networks x probability distribution
+0.591655,0.284231,0,deep neural networks x protein sequences
+0.778423,0.489824,0,deep neural networks x quantum computing
+0.494828,0.297270,0,deep neural networks x upper bounds
+0.410162,0.215039,0,deep reinforcement learning x message passing
+0.454395,0.229098,0,deep reinforcement x ml models
+0.477896,0.232398,0,deep reinforcement x performance evaluation
+0.427397,0.230803,0,design space x gradient descent
+0.504597,0.324336,0,detection system x reinforcement learning
+0.479898,0.147262,0,edge devices x image classification
+0.557349,0.305765,0,energy efficiency x representation learning
+0.472298,0.270713,0,feature selection x language models
+0.428421,0.205173,0,feature selection x language processing
+0.432476,0.334498,0,fourier transform x reinforcement learning
+0.532459,0.230777,0,future directions x machine learning models
+0.655283,0.451714,0,gene expression x reinforcement learning
+0.414462,0.269475,0,gene regulatory x natural language
+0.532826,0.259741,0,general framework x learning algorithms
+0.528542,0.184234,0,generative models x quantum algorithms
+0.497249,0.169315,0,gradient descent x learning frameworks
+0.656568,0.343318,0,gradient descent x quantum computers
+0.512729,0.239778,0,graph convolutional x quantum computing
+0.492574,0.223229,0,graph neural network x machine learning algorithms
+0.582732,0.231117,0,graph neural x learning applications
+0.536153,0.235650,0,graph neural x optimization techniques
+0.570666,0.376767,0,graph neural x power consumption
+0.422047,0.318734,0,graph neural x renewable energy
+0.414488,0.093619,0,graph representation x protein sequences
+0.419354,0.131281,0,hardware accelerators x image classification
+0.419678,0.162896,0,hardware accelerators x static analysis
+0.530405,0.279723,0,high level x training data
+0.502035,0.196478,0,homomorphic encryption x model training
+0.647315,0.383304,0,language models x variational quantum
+0.562563,0.407660,0,language processing x quantum computers
+0.522131,0.383610,0,learning algorithms x quantum information
+0.476524,0.334077,0,learning algorithms x reasoning about
+0.552785,0.323513,0,learning algorithms x software development
+0.413748,0.215397,0,learning approach x performance evaluation
+0.466700,0.270847,0,learning based x open source
+0.489899,0.271563,0,learning methods x matrix multiplication
+0.410595,0.297858,0,learning methods x quantum computer
+0.473812,0.257033,0,learning model x monte carlo
+0.606440,0.258923,0,learning model x quantum algorithms
+0.502462,0.322152,0,learning models x search algorithm
+0.489511,0.276857,0,learning models x symbolic execution
+0.419248,0.287357,0,linear algebra x training data
+0.533088,0.231992,0,loss function x machine learning algorithms
+0.625701,0.282321,0,loss function x optimization problems
+0.410243,0.213848,0,machine learning algorithms x signal processing
+0.464926,0.273087,0,machine learning models x spiking neural
+0.550238,0.431686,0,machine learning x reconfigurable intelligent surface
+0.437607,0.170421,0,massive mimo x research directions
+0.553875,0.264933,0,matrix multiplication x programming language
+0.462038,0.325927,0,natural language x search algorithm
+0.718792,0.422046,0,neural network x upper bounds
+0.497387,0.183990,0,open source x software testing
+0.450944,0.313838,0,polynomial time x theoretical analysis
+0.721973,0.415663,0,reinforcement learning x static analysis
+0.455576,0.284699,0,representation learning x wireless networks
+0.419214,0.186501,1,building blocks x memory access
+0.558340,0.283867,1,language model x software engineering
+0.463192,0.323669,1,edge computing x language model
+0.585135,0.361822,1,network traffic x reinforcement learning
+0.656943,0.267583,1,case studies x memory access
+0.441066,0.285922,1,access patterns x artificial intelligence
+0.589520,0.266601,1,language processing x machine learning methods
+0.582340,0.259132,1,machine learning methods x natural language processing
+0.420779,0.218692,0,adversarial attacks x deep reinforcement learning
+0.709737,0.374225,0,artificial intelligence x variational quantum
+0.544447,0.275002,0,biological systems x natural language
+0.451230,0.159679,0,biological systems x representation learning
+0.465091,0.243058,0,building blocks x graph neural networks
+0.440851,0.252498,0,building blocks x language model
+0.533581,0.296332,0,case studies x convolutional neural networks
+0.465901,0.262153,0,case studies x decision making
+0.542259,0.308739,0,case studies x learning approach
+0.436684,0.255073,0,channel state x deep neural network
+0.401121,0.267589,0,cloud computing x computational complexity
+0.684143,0.340795,0,cloud computing x learning models
+0.423052,0.229088,0,combinatorial optimization x power consumption
+0.454905,0.147453,0,communication systems x empirical evaluation
+0.440714,0.261238,0,computational complexity x supervised learning
+0.829491,0.371439,0,computing systems x deep neural
+0.525030,0.262617,0,computing systems x learning methods
+0.476673,0.157410,0,contrastive learning x protein structure
+0.547173,0.319022,0,convex optimization x reinforcement learning
+0.420755,0.265490,0,convolutional neural networks x monte carlo
+0.454794,0.324582,0,convolutional neural x quantum computer
+0.681521,0.371439,0,current state x deep neural
+0.512490,0.347033,0,data analysis x deep reinforcement learning
+0.560429,0.366729,0,data analysis x energy efficiency
+0.405848,0.235325,0,data analysis x message passing
+0.409422,0.278253,0,data analysis x protein structure
+0.405514,0.164088,0,data movement x graph neural network
+0.420015,0.204171,0,deep learning models x processing units
+0.457081,0.174989,0,deep learning models x space exploration
+0.440944,0.271337,0,deep neural network x homomorphic encryption
+0.440319,0.236635,0,deep neural network x performance evaluation
+0.813377,0.462886,0,deep neural networks x optimization problems
+0.515829,0.264989,0,deep neural networks x protein sequence
+0.486838,0.367026,0,deep neural networks x reasoning about
+0.658313,0.355894,0,deep neural networks x software engineering
+0.651199,0.324975,0,deep neural x protein sequences
+0.782271,0.422186,0,deep neural x resource allocation
+0.503866,0.324975,0,deep neural x topological data
+0.473732,0.314971,0,deep neural x topological data analysis
+0.492892,0.203459,0,deep reinforcement learning x hardware accelerators
+0.692536,0.357886,0,deep reinforcement x natural language processing
+0.485889,0.182424,0,design space x distributed systems
+0.508609,0.228317,0,energy consumption x graph convolutional
+0.489053,0.262265,0,energy consumption x network model
+0.481051,0.202307,0,energy consumption x recurrent neural networks
+0.446534,0.205593,0,energy efficiency x graph convolutional
+0.494709,0.218642,0,energy efficiency x prior knowledge
+0.519992,0.275595,0,error correction x learning algorithms
+0.559777,0.299861,0,experimental evaluation x learning algorithms
+0.485480,0.256313,0,gene expression x research directions
+0.453092,0.227910,0,general framework x learning methods
+0.480977,0.263976,0,gradient descent x quantum computer
+0.440295,0.201395,0,graph neural network x learning based
+0.620637,0.248545,0,graph neural network x learning techniques
+0.738243,0.348529,0,graph neural x machine learning algorithms
+0.507611,0.281345,0,graph neural x model based
+0.698574,0.284583,0,graph neural x model training
+0.639137,0.258781,0,hardware accelerators x training data
+0.401601,0.160916,0,hardware accelerators x transfer learning
+0.583466,0.271785,0,high level x learning algorithms
+0.591922,0.370826,0,homomorphic encryption x natural language
+0.513128,0.299078,0,homomorphic encryption x natural language processing
+0.496791,0.289682,0,iot applications x reinforcement learning
+0.773165,0.357355,0,language processing x open source
+0.418920,0.325025,0,language processing x wireless communication
+0.531678,0.251140,0,learning algorithms x literature review
+0.679206,0.311921,0,learning based x natural language processing
+0.425703,0.186066,0,learning based x network model
+0.439101,0.242908,0,learning based x wireless communication
+0.452671,0.292975,0,learning methods x low latency
+0.618399,0.317960,0,learning methods x quantum algorithms
+0.449754,0.197295,0,learning methods x support vector machine
+0.564754,0.340795,0,learning models x next generation
+0.493130,0.199679,0,learning techniques x mutual information
+0.414952,0.346839,0,learning techniques x programming language
+0.527035,0.325927,0,linear algebra x natural language
+0.535838,0.226617,0,literature review x machine learning models
+0.708380,0.446634,0,lower bounds x reinforcement learning
+0.466403,0.270913,0,machine learning algorithms x theoretical analysis
+0.471380,0.207137,0,machine learning methods x monte carlo
+0.497131,0.239778,0,machine learning model x quantum computing
+0.485417,0.323970,0,machine learning models x monte carlo
+0.456875,0.295646,0,machine learning models x software development
+0.500168,0.325927,0,natural language x signal processing
+0.470126,0.184114,0,network model x research directions
+0.435081,0.177453,0,network models x research directions
+0.466065,0.261372,0,open source x transfer learning
+0.663987,0.370484,0,optimization problems x power consumption
+0.536020,0.317648,0,quantum circuit x training data
+0.643029,0.361822,0,reinforcement learning x signal processing
+0.409709,0.287357,0,search algorithm x training data
+0.495290,0.129867,1,message passing x protein structures
+0.419437,0.219860,1,gene expression x supervised learning
+0.420779,0.218692,0,adversarial attacks x deep reinforcement
+0.482726,0.325526,0,anomaly detection x computational complexity
+0.660524,0.263176,0,artificial intelligence x quantum machine learning
+0.625234,0.274942,0,artificial intelligence x self-supervised learning
+0.510133,0.287709,0,cloud computing x convolutional neural
+0.554121,0.249196,0,cloud computing x deep neural network
+0.469129,0.239243,0,combinatorial optimization x learning methods
+0.459141,0.301123,0,communication systems x graph neural networks
+0.732302,0.396010,0,computational complexity x graph neural
+0.494625,0.361896,0,computational complexity x programming language
+0.425392,0.206512,0,computational complexity x quantum machine
+0.577151,0.281246,0,computer vision x deep reinforcement learning
+0.655829,0.290084,0,convolutional neural networks x deep reinforcement
+0.502975,0.173702,0,convolutional neural networks x transformer models
+0.498932,0.242928,0,convolutional neural x scientific computing
+0.404636,0.276603,0,data set x deep reinforcement learning
+0.473179,0.320954,0,data set x energy consumption
+0.433029,0.236500,0,data set x quantum computer
+0.437979,0.315747,0,data structures x language model
+0.494118,0.239072,0,decision tree x language processing
+0.464767,0.277541,0,deep learning models x resource allocation
+0.465491,0.310245,0,deep learning models x wireless networks
+0.736672,0.424687,0,deep learning x linear programming
+0.773550,0.567528,0,deep learning x quantum information
+0.580761,0.281205,0,deep neural network x power system
+0.496489,0.298767,0,deep neural x markov decision
+0.646316,0.324975,0,deep neural x performance analysis
+0.801493,0.514962,0,deep neural x quantum computers
+0.440290,0.190809,0,deep reinforcement learning x graph convolutional
+0.444843,0.241847,0,deep reinforcement learning x model based
+0.462968,0.244857,0,deep reinforcement learning x recurrent neural
+0.444843,0.241847,0,deep reinforcement x model based
+0.483704,0.294627,0,differential equations x training data
+0.472625,0.311417,0,distributed systems x training data
+0.454141,0.206086,0,domain specific x graph neural
+0.533779,0.242018,0,dynamic analysis x learning algorithms
+0.496914,0.195907,0,edge computing x hardware design
+0.418290,0.202307,0,energy consumption x framework based
+0.691059,0.246263,0,energy consumption x hardware design
+0.455862,0.314461,0,energy efficiency x lower bounds
+0.617561,0.318738,0,general framework x language models
+0.495929,0.235075,0,generative models x optimization problems
+0.617557,0.234053,0,generative models x quantum computers
+0.428826,0.239224,0,gradient descent x matrix multiplication
+0.460293,0.302883,0,gradient descent x wireless networks
+0.615520,0.207456,0,graph neural networks x high-performance computing
+0.625678,0.309131,0,graph neural networks x machine learning algorithms
+0.463311,0.278803,0,graph neural networks x machine learning techniques
+0.489315,0.276359,0,graph neural networks x method based
+0.461175,0.203334,0,graph neural networks x optimization techniques
+0.458443,0.233307,0,graph neural networks x search algorithm
+0.618709,0.244319,0,graph neural x hardware design
+0.654797,0.240048,0,graph neural x high-performance computing
+0.622835,0.313564,0,graph neural x method based
+0.543255,0.381818,0,graph neural x programming language
+0.401565,0.330916,0,graph neural x quantum state
+0.413463,0.310909,0,graph neural x software development
+0.440949,0.326163,0,graph neural x wireless communication
+0.402042,0.170478,0,hardware accelerators x learning model
+0.437379,0.153088,0,image classification x ml models
+0.403245,0.253383,0,iot devices x recurrent neural
+0.421316,0.297154,0,iot devices x representation learning
+0.415513,0.189174,0,iot devices x system design
+0.569812,0.323312,0,language models x spiking neural networks
+0.513822,0.339093,0,learning algorithms x wireless communication
+0.421939,0.229751,0,learning based x power flow
+0.418909,0.211865,0,learning frameworks x optimization problems
+0.410801,0.253068,0,learning methods x optimization algorithm
+0.409376,0.344467,0,learning methods x programming languages
+0.405982,0.166669,0,learning model x optimization techniques
+0.402252,0.199679,0,learning techniques x protein sequence
+0.487881,0.266382,0,learning techniques x quantum circuit
+0.403461,0.270000,0,machine learning models x next generation
+0.726674,0.303268,0,machine learning models x research directions
+0.471995,0.168448,0,memory access x network architecture
+0.427199,0.177453,0,message passing x research directions
+0.647634,0.376755,0,method based x natural language
+0.423947,0.206156,0,method based x structure prediction
+0.443115,0.299455,0,model training x quantum computing
+0.467716,0.330364,0,monte carlo x natural language processing
+0.464614,0.252590,0,monte carlo x research directions
+0.624958,0.399611,0,natural language processing x optimization problems
+0.435631,0.332512,0,natural language processing x quantum algorithms
+0.497208,0.469642,0,natural language x polynomial time
+0.477527,0.382476,0,natural language x power system
+0.593061,0.367779,0,natural language x variational quantum
+0.495544,0.369919,0,neural network x polynomial-time algorithm
+0.562182,0.412559,0,neural networks x sufficient conditions
+0.424843,0.180308,0,optimization techniques x quantum algorithms
+0.407441,0.187961,0,power consumption x security analysis
+0.463644,0.348699,0,reinforcement learning x upper bounds
+0.412238,0.289682,0,reinforcement learning x von neumann
+0.506443,0.234501,0,support vector machine x training data
+0.451910,0.171986,0,theoretical analysis x transformer models
+0.525766,0.274942,1,artificial intelligence x information theory
+0.496358,0.353905,1,case studies x data analysis
+0.407021,0.299076,1,convex optimization x language models
+0.641833,0.304247,1,data analysis x learning model
+0.710172,0.273605,1,data movement x language processing
+0.783844,0.333691,1,data movement x natural language
+0.702910,0.266040,1,data movement x natural language processing
+0.714378,0.332265,1,deep learning models x energy efficiency
+0.562651,0.367742,1,deep learning x security analysis
+0.559776,0.258424,1,energy consumption x network architecture
+0.618534,0.357557,1,error correction x reinforcement learning
+0.459669,0.212568,1,generative models x learning techniques
+0.408502,0.348334,1,iot devices x language model
+0.465039,0.348399,1,language models x optimization algorithm
+0.433236,0.255502,1,learning algorithms x wireless network
+0.743988,0.483827,1,natural language x optimization problems
+0.458803,0.360766,1,anomaly detection x quantum computing
+0.544256,0.329492,1,reinforcement learning x scientific computing
+0.438947,0.279228,1,anomaly detection x gene expression
+0.431030,0.173850,1,data centers x learning framework
+0.431630,0.158692,1,machine learning model x quantum circuits
+0.554462,0.393695,1,markov decision x neural networks
+0.617325,0.275976,1,optimization problems x quantum computation
+0.426779,0.381231,1,quantum computing x wireless networks
+0.401034,0.149949,1,data movement x edge devices
+0.432260,0.199371,1,deep reinforcement learning x transformer models
+0.432260,0.199371,1,deep reinforcement x transformer models
+0.467160,0.380588,1,energy efficiency x quantum computers
+0.403356,0.188116,1,framework based x machine learning models
+0.647323,0.238769,1,deep reinforcement learning x graph neural network
+0.443444,0.320644,1,deep reinforcement learning x time series
+0.647323,0.238769,1,deep reinforcement x graph neural network
+0.443444,0.320644,1,deep reinforcement x time series
+0.541294,0.378470,1,graph neural x iot devices
+0.443373,0.269475,1,natural language x system design
+0.749305,0.477258,1,reinforcement learning x time series
+0.516570,0.295697,1,computational complexity x method based
+0.453520,0.214066,1,hardware design x power consumption
+0.625925,0.432851,1,natural language x wireless networks
+0.550628,0.204659,1,future directions x wireless networks
+0.438670,0.214974,1,deep learning models x high level
+0.750989,0.489897,1,artificial intelligence x quantum computers
+0.827390,0.412373,1,energy efficiency x training data
+0.433320,0.223028,1,learning framework x malware detection
+0.663700,0.401719,1,communication systems x learning models
+0.555892,0.386519,1,learning models x wireless communication
+0.550535,0.270713,1,control flow x language models
+0.583575,0.269164,1,artificial intelligence x data distribution
+0.504260,0.275373,1,data analysis x learning framework
+0.714212,0.309196,1,language models x literature review
+0.576343,0.279723,1,combinatorial optimization x training data
+0.560078,0.278073,1,design space x quantum computers
+0.597859,0.340449,1,language models x linear algebra
+0.506227,0.266052,1,learning models x system design
+0.527113,0.229705,1,optimization techniques x quantum computers
+0.573983,0.236479,1,computational complexity x unified framework
+0.626675,0.324077,1,data processing x deep neural networks
+0.665363,0.334055,1,monte carlo x optimization problems
+0.553031,0.205593,1,code generation x energy efficiency
+0.569251,0.281345,1,data processing x graph neural
+0.494826,0.246161,1,data processing x graph neural networks
+0.491013,0.259505,1,data processing x learning methods
+0.429591,0.111244,1,massive mimo x radio access
+0.617700,0.393348,1,natural language x resource allocation
+0.507410,0.319022,1,channel estimation x reinforcement learning
+0.520231,0.324336,1,intelligent surface x reinforcement learning
+0.517008,0.307877,1,reconfigurable intelligent surface x reinforcement learning
+0.569420,0.238013,1,case studies x data centers
+0.662182,0.304342,1,deep neural x machine learning-based
+0.492680,0.287927,1,deep reinforcement learning x theoretical analysis
+0.492680,0.287927,1,deep reinforcement x theoretical analysis
+0.432438,0.203267,1,language model x machine learning-based
+0.432272,0.207137,1,ml models x monte carlo
+0.585589,0.263804,1,deep learning models x static analysis
+0.419092,0.210078,1,dynamic programming x energy efficiency
+0.673614,0.332196,1,software engineering x training data
+0.424337,0.188275,1,dynamic analysis x open source
+0.433646,0.289682,1,feature selection x reinforcement learning
+0.461237,0.249304,1,anomaly detection x federated learning
+0.589910,0.446082,1,artificial intelligence x quantum information
+0.520337,0.405276,1,artificial intelligence x quantum systems
+0.418552,0.134657,1,communication system x performance evaluation
+0.483611,0.264449,1,computational complexity x model based
+0.435406,0.291979,1,data structures x deep learning models
+0.469029,0.258747,1,design space x language model
+0.438772,0.270713,1,language models x network topology
+0.683802,0.424675,1,reasoning about x reinforcement learning
+0.442581,0.227557,1,convolutional neural networks x quantum circuit
+0.489311,0.235109,1,convolutional neural networks x variational quantum
+0.403324,0.373348,1,convolutional neural x quantum information
+0.432041,0.286561,1,data analysis x variational quantum
+0.491899,0.367702,1,deep neural x quantum computation
+0.429844,0.318734,1,graph neural x power system
+0.461948,0.220666,1,language processing x quantum machine
+0.449936,0.205173,1,language processing x quantum machine learning
+0.456798,0.213825,1,natural language processing x quantum machine
+0.444842,0.198544,1,natural language processing x quantum machine learning
+0.550277,0.275002,1,natural language x quantum machine
+0.535499,0.257825,1,natural language x quantum machine learning
+0.455907,0.186079,1,bayesian optimization x energy efficiency
+0.696186,0.412818,1,artificial intelligence x monte carlo
+0.572517,0.359658,1,cloud computing x language models
+0.403381,0.187295,1,intrusion detection x model training
+0.491186,0.253383,1,iot devices x model training
+0.545140,0.301083,1,general framework x learning models
+0.400809,0.234820,1,general framework x machine learning models
+0.618839,0.321323,1,computational complexity x lower bounds
+0.448296,0.314777,1,computational complexity x quantum systems
+0.523669,0.246648,1,data center x learning algorithms
+0.602280,0.348699,1,detection systems x reinforcement learning
+0.546909,0.325967,1,energy consumption x quantum circuits
+0.660135,0.322652,1,energy efficiency x machine learning algorithms
+0.430960,0.263992,1,error correction x graph neural
+0.505282,0.336542,1,language model x time series
+0.444715,0.262622,1,learning approach x quantum circuits
+0.699929,0.451615,1,machine learning x sufficient conditions
+0.645034,0.418468,1,neural networks x radio access
+0.627240,0.240157,1,experimental evaluation x open source
+0.525773,0.209777,1,experimental evaluation x reasoning about
+0.420110,0.234290,1,computer science x reasoning about
+0.477892,0.287709,1,convolutional neural x next generation
+0.527166,0.218455,1,energy consumption x system design
+0.613775,0.424598,1,machine learning x polynomial-time algorithm
+0.502938,0.229169,1,algorithm based x wireless communication
+0.473346,0.289682,1,control flow x reinforcement learning
+0.488915,0.244681,1,access patterns x training data
+0.696596,0.329765,1,data collection x deep neural
+0.438486,0.340449,1,language models x molecular dynamics
