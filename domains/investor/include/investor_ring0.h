@@ -1,6 +1,8 @@
 #ifndef INVESTOR_RING0_H
 #define INVESTOR_RING0_H
 
+#include "../../../../FLOW/sdk/flow_data_envelope.h"
+
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -35,11 +37,7 @@ typedef struct __attribute__((packed)) {
     int64_t  mcap_m;
 } inv_wire_record_t;
 
-#ifdef __cplusplus
-static_assert(sizeof(inv_wire_record_t) == 128U, "inv_wire_record_t must be 128 bytes");
-#else
-_Static_assert(sizeof(inv_wire_record_t) == 128U, "inv_wire_record_t must be 128 bytes");
-#endif
+FLOW_DATA_STATIC_ASSERT(sizeof(inv_wire_record_t) == 128U, "inv_wire_record_t must be 128 bytes");
 
 typedef struct {
     int64_t owner_earnings_m;
