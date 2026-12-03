@@ -280,7 +280,9 @@ verify: test domains-verify
 
 domains-verify: $(RING0_OBJ)
 	@echo "=== [Domains Gate 1/3] Verifying ECON/domains/mkt ==="
-	$(MAKE) -C domains/mkt clean test demo
+	$(MAKE) -C domains/mkt clean test
+	./domains/mkt/build/mkt_cli demo --csv domains/mkt/data/time_blind_events.csv --bin domains/mkt/build/time_blind_events.mktt --report domains/mkt/build/MKT_VERIFICATION_REPORT.md
+	python3 domains/mkt/oracles/mkt_oracle.py
 	@echo "=== [Domains Gate 2/3] Verifying ECON/domains/investor ==="
 	$(MAKE) -C domains/investor clean all selftest lean z3 oracle audit
 	@echo "=== [Domains Gate 3/3] Verifying ECON/domains/proof ==="
