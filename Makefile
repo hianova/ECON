@@ -307,3 +307,7 @@ clean:
 	$(MAKE) -C domains/mkt clean
 	$(MAKE) -C domains/investor clean
 	$(MAKE) -C domains/proof clean
+
+.PHONY: discover
+discover:
+	python3 ../Discover/tools/fleet_discover_pipeline.py --repo ECON
