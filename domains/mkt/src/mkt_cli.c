@@ -143,6 +143,10 @@ static int parse_micro_prob(const char *s, uint32_t *micro_out) {
     return 0;
 }
 
+static void free_terms_arr(char **terms, uint32_t n_terms) {
+    for (uint32_t t = 0U; t < n_terms; ++t) free(terms[t]);
+}
+
 static int export_csv_to_mktt(const char *csv_path, const char *bin_path,
                               size_t *csv_bytes_out, size_t *bin_bytes_out) {
     uint8_t *raw = NULL;
@@ -177,24 +181,24 @@ static int export_csv_to_mktt(const char *csv_path, const char *bin_path,
             continue;
         }
         char line[1024];
-        if (llen >= sizeof(line)) { free(words); free(raw); return -1; }
+        if (llen >= sizeof(line)) { free_terms_arr(terms, n_terms); free(words); free(raw); return -1; }
         memcpy(line, p, llen);
         line[llen] = '\0';
 
         char *c1 = strchr(line, ',');
         char *c2 = c1 ? strchr(c1 + 1, ',') : NULL;
         char *c3 = c2 ? strchr(c2 + 1, ',') : NULL;
-        if (!c1 || !c2 || !c3) { free(words); free(raw); return -1; }
+        if (!c1 || !c2 || !c3) { free_terms_arr(terms, n_terms); free(words); free(raw); return -1; }
         *c1 = '\0'; *c2 = '\0'; *c3 = '\0';
 
         uint32_t pt_u = 0U, pm_u = 0U;
         if (parse_micro_prob(line, &pt_u) != 0 || parse_micro_prob(c1 + 1, &pm_u) != 0) {
-            free(words); free(raw); return -1;
+            free_terms_arr(terms, n_terms); free(words); free(raw); return -1;
         }
         uint32_t outcome = (uint32_t)atoi(c2 + 1);
         char *lbl = c3 + 1;
         char *sep = strstr(lbl, " x ");
-        if (!sep) { free(words); free(raw); return -1; }
+        if (!sep) { free_terms_arr(terms, n_terms); free(words); free(raw); return -1; }
         *sep = '\0';
         const char *ta_str = lbl;
         const char *tb_str = sep + 3;
@@ -212,10 +216,14 @@ static int export_csv_to_mktt(const char *csv_path, const char *bin_path,
             if (*idxs[k] == UINT32_MAX) {
                 size_t sl = strlen(pair[k]);
                 if (n_terms >= MKT_TAPE_MAX_TERMS || sl > 255U) {
-                    for (uint32_t t = 0U; t < n_terms; ++t) free(terms[t]);
+                    free_terms_arr(terms, n_terms);
                     free(words); free(raw); return -1;
                 }
                 terms[n_terms] = (char *)malloc(sl + 1U);
+                if (!terms[n_terms]) {
+                    free_terms_arr(terms, n_terms);
+                    free(words); free(raw); return -1;
+                }
                 memcpy(terms[n_terms], pair[k], sl + 1U);
                 term_lens[n_terms] = (uint8_t)sl;
                 term_blob_bytes += 1U + sl;
@@ -227,7 +235,7 @@ static int export_csv_to_mktt(const char *csv_path, const char *bin_path,
             cap_ev *= 2U;
             uint64_t *nw = (uint64_t *)realloc(words, cap_ev * sizeof(uint64_t));
             if (!nw) {
-                for (uint32_t t = 0U; t < n_terms; ++t) free(terms[t]);
+                free_terms_arr(terms, n_terms);
                 free(words); free(raw); return -1;
             }
             words = nw;
@@ -240,7 +248,7 @@ static int export_csv_to_mktt(const char *csv_path, const char *bin_path,
     size_t total_len = body_len + 8U;
     uint8_t *out = (uint8_t *)malloc(total_len);
     if (!out) {
-        for (uint32_t t = 0U; t < n_terms; ++t) free(terms[t]);
+        free_terms_arr(terms, n_terms);
         free(words); free(raw); return -1;
     }
 
