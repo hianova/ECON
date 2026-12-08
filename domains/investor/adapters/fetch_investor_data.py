@@ -20,16 +20,19 @@ import socket
 import sqlite3
 import struct
 import subprocess
+import sys
 import time
 import urllib.error
 import urllib.request
-import zlib
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-FLWA_MAGIC = 0x41574C46  # "FLWA"
-FLWA_VERSION = 1
+FLOW_SDK = Path(__file__).resolve().parents[4] / "FLOW" / "sdk"
+if str(FLOW_SDK) not in sys.path:
+    sys.path.insert(0, str(FLOW_SDK))
+import flow_ingest  # noqa: E402
+
 SCHEMA_HASH = 0x494E565F56313030  # "INV_V100"
 RECORD_STRUCT = "<8sIIIi13q"  # 128 bytes
 assert struct.calcsize(RECORD_STRUCT) == 128
@@ -435,20 +438,14 @@ def pack_records_bin(records: list[dict[str, Any]], as_of_utc: int, out_bin: Pat
                 int(r["mcap_m"]),
             )
         )
-    crc = zlib.crc32(payload) & 0xFFFFFFFF
-    hdr = struct.pack(
-        "<IHHQQIIII",
-        FLWA_MAGIC,
-        FLWA_VERSION,
-        0,
-        SCHEMA_HASH,
-        as_of_utc,
-        128,
-        len(records),
-        len(payload),
-        crc,
+    envelope = flow_ingest.pack_flow_envelope(
+        schema_hash=SCHEMA_HASH,
+        as_of_utc=as_of_utc,
+        record_size=128,
+        record_count=len(records),
+        payload_bytes=payload,
     )
-    out_bin.write_bytes(hdr + bytes(payload))
+    out_bin.write_bytes(envelope)
 
 
 def main() -> None:
@@ -513,8 +510,8 @@ def main() -> None:
         "fetched_at": datetime.fromtimestamp(as_of_utc, tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "as_of_utc": as_of_utc,
         "wire_format": "FLWA",
-        "wire_magic": "0x41574C46",
-        "wire_version": 1,
+        "wire_magic": f"0x{flow_ingest.FLOW_DATA_ENV_MAGIC:08X}",
+        "wire_version": flow_ingest.FLOW_DATA_ENV_VERSION,
         "schema_hash": "0x494E565F56313030",
         "counts": {
             "records": len(records),

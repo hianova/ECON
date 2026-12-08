@@ -22,11 +22,15 @@ from pathlib import Path
 import random
 import struct
 import subprocess
+import sys
 import tempfile
-import zlib
 from typing import Any
 
-FLWA_MAGIC = 0x41574C46
+FLOW_SDK = Path(__file__).resolve().parents[4] / "FLOW" / "sdk"
+if str(FLOW_SDK) not in sys.path:
+    sys.path.insert(0, str(FLOW_SDK))
+import flow_ingest  # noqa: E402
+
 SCHEMA_HASH = 0x494E565F56313030
 RECORD_STRUCT = "<8sIIIi13q"
 INV_SCALE = 10000
@@ -177,12 +181,12 @@ def ref_tax_compound(principal: int, ret_bps: int, tax_bps: int, years: int) -> 
 
 
 def ref_analyze_bin(bin_path: Path, as_of: int) -> dict[str, int]:
-    raw = bin_path.read_bytes()
-    magic, ver, _flags, sh, _ts, rec_sz, rec_cnt, pay_bytes, crc = struct.unpack("<IHHQQIIII", raw[:40])
-    assert magic == FLWA_MAGIC and ver == 1 and sh == SCHEMA_HASH and rec_sz == 128
-    payload = raw[40:]
-    assert len(payload) == pay_bytes == rec_cnt * 128
-    assert (zlib.crc32(payload) & 0xFFFFFFFF) == crc
+    hdr, payload = flow_ingest.unpack_flow_envelope(
+        bin_path.read_bytes(), expected_schema_hash=SCHEMA_HASH
+    )
+    rec_cnt = hdr["record_count"]
+    assert hdr["record_size"] == 128
+    assert len(payload) == hdr["payload_bytes"] == rec_cnt * 128
 
     causal = 0
     b_cnt = b_oe_pos = b_r1 = c_cnt = c_veto = c_oe_pos = 0
@@ -261,7 +265,10 @@ def main() -> None:
 
     # 2. Counterfactual future-filing mutation invariance
     orig_bytes = args.bin.read_bytes()
-    orig_rec_cnt = struct.unpack("<I", orig_bytes[28:32])[0]
+    orig_hdr, orig_payload = flow_ingest.unpack_flow_envelope(
+        orig_bytes, expected_schema_hash=SCHEMA_HASH
+    )
+    orig_rec_cnt = orig_hdr["record_count"]
     with tempfile.TemporaryDirectory() as td:
         fut_bin = Path(td) / "future_mutated.bin"
         extra_rec = struct.pack(
@@ -269,13 +276,15 @@ def main() -> None:
             b"FUTURE  ", 0, 20291231, 20291231, 900,
             -999999, -999999, -999999, 0, 999999, -999999, 999999, 0, -999999, 100, 999999, 0, 999999
         )
-        new_payload = orig_bytes[40:] + extra_rec
-        new_hdr = struct.pack(
-            "<IHHQQIIII",
-            FLWA_MAGIC, 1, 0, SCHEMA_HASH, 1893456000,
-            128, orig_rec_cnt + 1, len(new_payload), zlib.crc32(new_payload) & 0xFFFFFFFF,
+        new_payload = orig_payload + extra_rec
+        fut_bytes = flow_ingest.pack_flow_envelope(
+            schema_hash=SCHEMA_HASH,
+            as_of_utc=1893456000,
+            record_size=128,
+            record_count=orig_rec_cnt + 1,
+            payload_bytes=new_payload,
         )
-        fut_bin.write_bytes(new_hdr + new_payload)
+        fut_bin.write_bytes(fut_bytes)
         base_2025 = run_cli_json(cli, ["analyze", str(args.bin), "--as-of", "20250601"])
         mut_2025 = run_cli_json(cli, ["analyze", str(fut_bin), "--as-of", "20250601"])
         for k in ("causal_records", "buffett_records", "buffett_rule1_pass", "control_records", "control_rule1_vetoed", "sum_buffett_oe_m", "sum_control_oe_m"):
