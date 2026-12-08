@@ -3,7 +3,7 @@
 `Desktop/Proof` v2 Empirical Evaluation on Real Household Income & Corporate Credit Data.
 
 Data Sources (all verified local files / read-only SQLite):
-  1. FRED CSVs (`/path/to/user/Desktop/Proof/data/fred/`):
+  1. FRED CSVs (`~/Desktop/Proof/data/fred/`):
      - `BAA10Y.csv`       (Moody's Baa Corporate Bond Spread over 10Y Treasury, daily 2000-2026)
      - `BAMLC0A0CM.csv`   (ICE BofA US Corporate IG OAS, daily 2023-2026)
      - `BAMLH0A0HYM2.csv` (ICE BofA US High Yield OAS, daily 2023-2026)
@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import csv
 import json
+import os
 import sqlite3
 import statistics
 import subprocess
@@ -37,7 +38,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-NATURE_ROOT = Path("/path/to/user/Documents/nature")
+NATURE_ROOT = Path(os.environ.get("NATURE_ROOT", Path(__file__).resolve().parents[4]))
 TIME_PY = str(NATURE_ROOT / "Time/py")
 if TIME_PY not in sys.path:
     sys.path.insert(0, TIME_PY)

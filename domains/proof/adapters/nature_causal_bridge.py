@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Read-only, strictly causal bridge to `/path/to/user/Documents/nature/`.
+Read-only, strictly causal bridge to the `nature/` workspace.
 
 Enforces:
   - SQLite URI read-only mode (`mode=ro`, `uri=True`) for `EVAL` & `Time` DBs.
@@ -13,12 +13,13 @@ from __future__ import annotations
 import csv
 import datetime as dt
 import json
+import os
 import sqlite3
 import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-NATURE_ROOT = Path("/path/to/user/Documents/nature")
+NATURE_ROOT = Path(os.environ.get("NATURE_ROOT", Path(__file__).resolve().parents[4]))
 EVAL_DB_PATH = NATURE_ROOT / "EVAL/data/actuarial_stats/world_actuarial_stats.db"
 TIME_DB_PATH = NATURE_ROOT / "Time/data/time_capital.db"
 EVAL_HIST_DIR = NATURE_ROOT / "EVAL/data/historical"

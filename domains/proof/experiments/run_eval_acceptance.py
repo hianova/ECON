@@ -9,7 +9,7 @@ Gates:
      Compare out-of-sample 6-country (`AUS, BRA, CAN, CHN, DEU, GBR`, 2007-2024) real-basket
      price trajectory MDL bits across `U_t_fixed`, `U_t_mdl`, `USD`, `LCU`, `CPI`, `Equity`,
      plus 2014-2024 benchmark window including `BTC` (year-end spot reference).
-  3. Real-Economy Valuation Stability via `/path/to/user/Documents/nature/EVAL/build/eval_cli`:
+  3. Real-Economy Valuation Stability via `EVAL/build/eval_cli`:
      Hardware replacement (`evaluate`), Life Annuity across 2020->2022 rate/inflation shock
      (`life-annuity`), and Carbon/BESS (`carbon`, `bess`), checking physical action invariance
      and comparing nominal USD vs U_t-deflated valuation drift.
@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import shutil
 import sqlite3
 import statistics
@@ -36,7 +37,7 @@ from typing import Any, Dict, List, Tuple
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-NATURE_ROOT = Path("/path/to/user/Documents/nature")
+NATURE_ROOT = Path(os.environ.get("NATURE_ROOT", Path(__file__).resolve().parents[4]))
 EVAL_ROOT = NATURE_ROOT / "EVAL"
 sys.path.insert(0, str(EVAL_ROOT))
 
