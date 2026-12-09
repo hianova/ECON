@@ -1,0 +1,653 @@
+{
+  "schema_version": "econ.live_scanner.v1",
+  "generated_utc": "2026-12-09T13:52:45Z",
+  "seed": 20261209,
+  "n_perm": 2000,
+  "sources": {
+    "polymarket": [
+      {
+        "name": "polymarket_gamma_events",
+        "url": "https://gamma-api.polymarket.com/events?closed=false&order=volume24hr&ascending=false&limit=50",
+        "fetched_utc": "2026-12-09T13:52:31Z",
+        "http_status": 200,
+        "bytes": 6334562,
+        "sha256": "de86ad4c1d3c4e0cabc9894089e29cf4939f78be05da5f9bcbe9ae238f0bf802"
+      },
+      {
+        "name": "polymarket_gamma_markets",
+        "url": "https://gamma-api.polymarket.com/markets?closed=false&order=volume24hr&ascending=false&limit=50",
+        "fetched_utc": "2026-12-09T13:52:36Z",
+        "http_status": 200,
+        "bytes": 376048,
+        "sha256": "9e2bb75403ab26b88cc4f8dfc321611640c5f522a86eb8d1696d62dee854e4ce"
+      },
+      {
+        "name": "polymarket_gamma_markets_100",
+        "url": "https://gamma-api.polymarket.com/markets?closed=false&order=volume24hr&ascending=false&limit=100",
+        "fetched_utc": "2026-12-09T13:52:38Z",
+        "http_status": 200
+      }
+    ],
+    "kalshi": [
+      {
+        "name": "kalshi_trade_api_v2_events",
+        "url": "https://api.elections.kalshi.com/trade-api/v2/events?limit=100&status=open&with_nested_markets=true",
+        "fetched_utc": "2026-12-09T13:52:41Z",
+        "http_status": 200,
+        "bytes": 1835561,
+        "sha256": "402be3578fd812a1a0d719d6dedbfe8c8870ddd92b0cf489fff6e2069bdc8ea6"
+      }
+    ],
+    "returns_base": "data/live_market_audit_snapshot.json"
+  },
+  "cross_venue_scan": {
+    "pm_contracts_scanned": 93,
+    "kalshi_contracts_scanned": 52,
+    "matched_pairs_count": 1,
+    "risk_free_arb_count": 0,
+    "best_gross_edge": 0.002,
+    "best_net_edge": -0.013,
+    "top_matches": [
+      {
+        "pm_id": "682710",
+        "pm_question": "Will Avigdor Lieberman be the next Prime Minister of Israel?",
+        "kalshi_ticker": "KXNEXTISRAELPM-45JAN01-ALIE",
+        "kalshi_title": "Will Avigdor Lieberman be the next Prime Minister of Israel?",
+        "token_jaccard": 1.0,
+        "pm_yes_ask": 0.003,
+        "pm_no_ask": 0.999,
+        "kalshi_yes_ask": 0.038,
+        "kalshi_no_ask": 0.995,
+        "best_direction": "BUY_PM_YES+KALSHI_NO",
+        "best_bundle_cost": 0.998,
+        "gross_cross_arb": 0.002,
+        "net_cross_arb_after_fee": -0.013,
+        "risk_free_arb": false
+      }
+    ]
+  },
+  "within_venue_dutch_books": {
+    "pm_exhaustive_count": 19,
+    "pm_dutch_buy_all_count": 0,
+    "pm_dutch_sell_all_count": 2,
+    "pm_min_sum_ask": 1.004,
+    "pm_max_sum_bid": 1.028,
+    "pm_ask_overround_audit": {
+      "n": 19,
+      "mean": 0.065211,
+      "median": 0.031,
+      "min": 0.004,
+      "max": 0.678,
+      "boot_ci95_mean": [
+        0.023629,
+        0.137388
+      ],
+      "p_two_sided_signflip": 0.0005,
+      "p_one_sided_gt_zero": 0.0005
+    },
+    "kalshi_exhaustive_count": 30,
+    "kalshi_dutch_buy_all_count": 3,
+    "kalshi_dutch_sell_all_count": 0,
+    "kalshi_min_sum_ask": 0.97,
+    "kalshi_max_sum_bid": 0.98,
+    "kalshi_ask_overround_audit": {
+      "n": 30,
+      "mean": 0.2546,
+      "median": 0.16,
+      "min": -0.03,
+      "max": 1.185,
+      "boot_ci95_mean": [
+        0.16049,
+        0.369981
+      ],
+      "p_two_sided_signflip": 0.0005,
+      "p_one_sided_gt_zero": 0.0005
+    }
+  },
+  "ring0_adverse_audit": {
+    "pm_binary_median_spread": {
+      "n_types": 20,
+      "k_eq": 20,
+      "unravel_rounds": 0,
+      "take_rate": 0.001,
+      "critical_r_star": 0.2,
+      "safety_margin_r": 0.199,
+      "surviving_mass_frac": 1.0,
+      "eq_pool_price": 95.52203942,
+      "platform_revenue": 24.0751981,
+      "total_welfare": 2003.66464996,
+      "full_collapse": 0,
+      "screening_valid": 0,
+      "screened_r_star": 0.2,
+      "_stdout": "[ADVERSE-AUDIT] /var/folders/wr/hww1fnd50qjflhv6482kcs8h0000gn/T/tmp1a9me26b/input.json -> r=0.001 r*=0.200 margin=0.199 keq=20/20 rev=24.08 scr=0 (r*_scr=0.200)"
+    },
+    "pm_negrisk_median_overround": {
+      "n_types": 20,
+      "k_eq": 20,
+      "unravel_rounds": 0,
+      "take_rate": 0.031,
+      "critical_r_star": 0.2,
+      "safety_margin_r": 0.169,
+      "surviving_mass_frac": 1.0,
+      "eq_pool_price": 95.52203942,
+      "platform_revenue": 746.3311411,
+      "total_welfare": 2003.66464996,
+      "full_collapse": 0,
+      "screening_valid": 0,
+      "screened_r_star": 0.2,
+      "_stdout": "[ADVERSE-AUDIT] /var/folders/wr/hww1fnd50qjflhv6482kcs8h0000gn/T/tmpfoxd7y5e/input.json -> r=0.031 r*=0.200 margin=0.169 keq=20/20 rev=746.33 scr=0 (r*_scr=0.200)"
+    },
+    "kalshi_mut_excl_median_overround": {
+      "n_types": 20,
+      "k_eq": 1,
+      "unravel_rounds": 2,
+      "take_rate": 0.16,
+      "critical_r_star": 0.2,
+      "safety_margin_r": 0.04,
+      "surviving_mass_frac": 0.03572335,
+      "eq_pool_price": 75.0,
+      "platform_revenue": 108.043764,
+      "total_welfare": 135.054705,
+      "full_collapse": 0,
+      "screening_valid": 0,
+      "screened_r_star": 0.2,
+      "_stdout": "[ADVERSE-AUDIT] /var/folders/wr/hww1fnd50qjflhv6482kcs8h0000gn/T/tmp87__7snp/input.json -> r=0.160 r*=0.200 margin=0.040 keq=1/20 rev=108.04 scr=0 (r*_scr=0.200)"
+    }
+  },
+  "margin_safe_corridors": {
+    "SPY_worst_day": {
+      "P0": 724.36,
+      "shock_pct": 0.058543,
+      "safe_corridor_thetas": [
+        0.02,
+        0.04
+      ],
+      "paradox_thetas": [
+        0.06,
+        0.08,
+        0.1,
+        0.12,
+        0.15,
+        0.2,
+        0.25,
+        0.3
+      ],
+      "paradox_cliff_theta": 0.06,
+      "min_bad_debt_theta": 0.02,
+      "min_bad_debt": 1788.3121,
+      "max_bad_debt": 3504.1494,
+      "bad_debt_amplification": 1.9595,
+      "sweep_rows": [
+        {
+          "theta": 0.02,
+          "liquidated_count": 5,
+          "paradox_detected": 0,
+          "bad_debt": 1788.3121,
+          "P_eq": 627.6268,
+          "macro_safety_margin": -0.369649,
+          "theta_opt": 0.035
+        },
+        {
+          "theta": 0.04,
+          "liquidated_count": 6,
+          "paradox_detected": 0,
+          "bad_debt": 2331.5821,
+          "P_eq": 616.7614,
+          "macro_safety_margin": -0.39746,
+          "theta_opt": 0.035
+        },
+        {
+          "theta": 0.06,
+          "liquidated_count": 6,
+          "paradox_detected": 1,
+          "bad_debt": 2331.5821,
+          "P_eq": 616.7614,
+          "macro_safety_margin": -0.36746,
+          "theta_opt": 0.035
+        },
+        {
+          "theta": 0.08,
+          "liquidated_count": 7,
+          "paradox_detected": 1,
+          "bad_debt": 2874.8521,
+          "P_eq": 605.896,
+          "macro_safety_margin": -0.395272,
+          "theta_opt": 0.035
+        },
+        {
+          "theta": 0.1,
+          "liquidated_count": 7,
+          "paradox_detected": 1,
+          "bad_debt": 2874.8521,
+          "P_eq": 605.896,
+          "macro_safety_margin": -0.395272,
+          "theta_opt": 0.035
+        },
+        {
+          "theta": 0.12,
+          "liquidated_count": 8,
+          "paradox_detected": 1,
+          "bad_debt": 3504.1494,
+          "P_eq": 595.0306,
+          "macro_safety_margin": -0.454789,
+          "theta_opt": 0.035
+        },
+        {
+          "theta": 0.15,
+          "liquidated_count": 8,
+          "paradox_detected": 1,
+          "bad_debt": 3504.1494,
+          "P_eq": 595.0306,
+          "macro_safety_margin": -0.454789,
+          "theta_opt": 0.035
+        },
+        {
+          "theta": 0.2,
+          "liquidated_count": 8,
+          "paradox_detected": 1,
+          "bad_debt": 3504.1494,
+          "P_eq": 595.0306,
+          "macro_safety_margin": -0.454789,
+          "theta_opt": 0.035
+        },
+        {
+          "theta": 0.25,
+          "liquidated_count": 8,
+          "paradox_detected": 1,
+          "bad_debt": 3504.1494,
+          "P_eq": 595.0306,
+          "macro_safety_margin": -0.454789,
+          "theta_opt": 0.035
+        },
+        {
+          "theta": 0.3,
+          "liquidated_count": 8,
+          "paradox_detected": 1,
+          "bad_debt": 3504.1494,
+          "P_eq": 595.0306,
+          "macro_safety_margin": -0.454789,
+          "theta_opt": 0.035
+        }
+      ]
+    },
+    "QQQ_worst_day": {
+      "P0": 625.0,
+      "shock_pct": 0.064889,
+      "safe_corridor_thetas": [
+        0.02,
+        0.04
+      ],
+      "paradox_thetas": [
+        0.06,
+        0.08,
+        0.1,
+        0.12,
+        0.15,
+        0.2,
+        0.25,
+        0.3
+      ],
+      "paradox_cliff_theta": 0.06,
+      "min_bad_debt_theta": 0.02,
+      "min_bad_debt": 1741.3229,
+      "max_bad_debt": 3261.4625,
+      "bad_debt_amplification": 1.873,
+      "sweep_rows": [
+        {
+          "theta": 0.02,
+          "liquidated_count": 5,
+          "paradox_detected": 0,
+          "bad_debt": 1741.3229,
+          "P_eq": 537.5694,
+          "macro_safety_margin": -0.380886,
+          "theta_opt": 0.03
+        },
+        {
+          "theta": 0.04,
+          "liquidated_count": 6,
+          "paradox_detected": 0,
+          "bad_debt": 2210.073,
+          "P_eq": 528.1944,
+          "macro_safety_margin": -0.408698,
+          "theta_opt": 0.03
+        },
+        {
+          "theta": 0.06,
+          "liquidated_count": 7,
+          "paradox_detected": 1,
+          "bad_debt": 2698.9625,
+          "P_eq": 518.8194,
+          "macro_safety_margin": -0.436972,
+          "theta_opt": 0.03
+        },
+        {
+          "theta": 0.08,
+          "liquidated_count": 7,
+          "paradox_detected": 1,
+          "bad_debt": 2698.9625,
+          "P_eq": 518.8194,
+          "macro_safety_margin": -0.406972,
+          "theta_opt": 0.03
+        },
+        {
+          "theta": 0.1,
+          "liquidated_count": 8,
+          "paradox_detected": 1,
+          "bad_debt": 3261.4625,
+          "P_eq": 509.4444,
+          "macro_safety_margin": -0.466938,
+          "theta_opt": 0.03
+        },
+        {
+          "theta": 0.12,
+          "liquidated_count": 8,
+          "paradox_detected": 1,
+          "bad_debt": 3261.4625,
+          "P_eq": 509.4444,
+          "macro_safety_margin": -0.466938,
+          "theta_opt": 0.03
+        },
+        {
+          "theta": 0.15,
+          "liquidated_count": 8,
+          "paradox_detected": 1,
+          "bad_debt": 3261.4625,
+          "P_eq": 509.4444,
+          "macro_safety_margin": -0.466938,
+          "theta_opt": 0.03
+        },
+        {
+          "theta": 0.2,
+          "liquidated_count": 8,
+          "paradox_detected": 1,
+          "bad_debt": 3261.4625,
+          "P_eq": 509.4444,
+          "macro_safety_margin": -0.466938,
+          "theta_opt": 0.03
+        },
+        {
+          "theta": 0.25,
+          "liquidated_count": 8,
+          "paradox_detected": 1,
+          "bad_debt": 3261.4625,
+          "P_eq": 509.4444,
+          "macro_safety_margin": -0.466938,
+          "theta_opt": 0.03
+        },
+        {
+          "theta": 0.3,
+          "liquidated_count": 8,
+          "paradox_detected": 1,
+          "bad_debt": 3261.4625,
+          "P_eq": 509.4444,
+          "macro_safety_margin": -0.466938,
+          "theta_opt": 0.03
+        }
+      ]
+    },
+    "tradfi_eqwt_worst_day": {
+      "P0": 100.0,
+      "shock_pct": 0.037973,
+      "safe_corridor_thetas": [
+        0.02,
+        0.04
+      ],
+      "paradox_thetas": [
+        0.06,
+        0.08,
+        0.1,
+        0.12,
+        0.15,
+        0.2,
+        0.25,
+        0.3
+      ],
+      "paradox_cliff_theta": 0.06,
+      "min_bad_debt_theta": 0.02,
+      "min_bad_debt": 98.0857,
+      "max_bad_debt": 369.0317,
+      "bad_debt_amplification": 3.7623,
+      "sweep_rows": [
+        {
+          "theta": 0.02,
+          "liquidated_count": 4,
+          "paradox_detected": 0,
+          "bad_debt": 98.0857,
+          "P_eq": 90.2027,
+          "macro_safety_margin": -0.279586,
+          "theta_opt": 0.025
+        },
+        {
+          "theta": 0.04,
+          "liquidated_count": 5,
+          "paradox_detected": 0,
+          "bad_debt": 156.0587,
+          "P_eq": 88.7027,
+          "macro_safety_margin": -0.304952,
+          "theta_opt": 0.025
+        },
+        {
+          "theta": 0.06,
+          "liquidated_count": 5,
+          "paradox_detected": 1,
+          "bad_debt": 156.0587,
+          "P_eq": 88.7027,
+          "macro_safety_margin": -0.274952,
+          "theta_opt": 0.025
+        },
+        {
+          "theta": 0.08,
+          "liquidated_count": 6,
+          "paradox_detected": 1,
+          "bad_debt": 219.0317,
+          "P_eq": 87.2027,
+          "macro_safety_margin": -0.301036,
+          "theta_opt": 0.025
+        },
+        {
+          "theta": 0.1,
+          "liquidated_count": 7,
+          "paradox_detected": 1,
+          "bad_debt": 294.0317,
+          "P_eq": 85.7027,
+          "macro_safety_margin": -0.358847,
+          "theta_opt": 0.025
+        },
+        {
+          "theta": 0.12,
+          "liquidated_count": 7,
+          "paradox_detected": 1,
+          "bad_debt": 294.0317,
+          "P_eq": 85.7027,
+          "macro_safety_margin": -0.358847,
+          "theta_opt": 0.025
+        },
+        {
+          "theta": 0.15,
+          "liquidated_count": 8,
+          "paradox_detected": 1,
+          "bad_debt": 369.0317,
+          "P_eq": 84.2027,
+          "macro_safety_margin": -0.416659,
+          "theta_opt": 0.025
+        },
+        {
+          "theta": 0.2,
+          "liquidated_count": 8,
+          "paradox_detected": 1,
+          "bad_debt": 369.0317,
+          "P_eq": 84.2027,
+          "macro_safety_margin": -0.416659,
+          "theta_opt": 0.025
+        },
+        {
+          "theta": 0.25,
+          "liquidated_count": 8,
+          "paradox_detected": 1,
+          "bad_debt": 369.0317,
+          "P_eq": 84.2027,
+          "macro_safety_margin": -0.416659,
+          "theta_opt": 0.025
+        },
+        {
+          "theta": 0.3,
+          "liquidated_count": 8,
+          "paradox_detected": 1,
+          "bad_debt": 369.0317,
+          "P_eq": 84.2027,
+          "macro_safety_margin": -0.416659,
+          "theta_opt": 0.025
+        }
+      ]
+    },
+    "BTC_USD_worst_day": {
+      "P0": 49801.5,
+      "shock_pct": 0.139091,
+      "safe_corridor_thetas": [
+        0.02,
+        0.04,
+        0.06,
+        0.08,
+        0.1,
+        0.12,
+        0.15,
+        0.2,
+        0.25,
+        0.3
+      ],
+      "paradox_thetas": [],
+      "paradox_cliff_theta": null,
+      "min_bad_debt_theta": 0.02,
+      "min_bad_debt": 515559.0724,
+      "max_bad_debt": 515559.0724,
+      "bad_debt_amplification": 1.0,
+      "sweep_rows": [
+        {
+          "theta": 0.02,
+          "liquidated_count": 8,
+          "paradox_detected": 0,
+          "bad_debt": 515559.0724,
+          "P_eq": 36898.3796,
+          "macro_safety_margin": -0.708782,
+          "theta_opt": 0.08
+        },
+        {
+          "theta": 0.04,
+          "liquidated_count": 8,
+          "paradox_detected": 0,
+          "bad_debt": 515559.0724,
+          "P_eq": 36898.3796,
+          "macro_safety_margin": -0.678782,
+          "theta_opt": 0.08
+        },
+        {
+          "theta": 0.06,
+          "liquidated_count": 8,
+          "paradox_detected": 0,
+          "bad_debt": 515559.0724,
+          "P_eq": 36898.3796,
+          "macro_safety_margin": -0.648782,
+          "theta_opt": 0.08
+        },
+        {
+          "theta": 0.08,
+          "liquidated_count": 8,
+          "paradox_detected": 0,
+          "bad_debt": 515559.0724,
+          "P_eq": 36898.3796,
+          "macro_safety_margin": -0.618782,
+          "theta_opt": 0.08
+        },
+        {
+          "theta": 0.1,
+          "liquidated_count": 8,
+          "paradox_detected": 0,
+          "bad_debt": 515559.0724,
+          "P_eq": 36898.3796,
+          "macro_safety_margin": -0.618782,
+          "theta_opt": 0.08
+        },
+        {
+          "theta": 0.12,
+          "liquidated_count": 8,
+          "paradox_detected": 0,
+          "bad_debt": 515559.0724,
+          "P_eq": 36898.3796,
+          "macro_safety_margin": -0.618782,
+          "theta_opt": 0.08
+        },
+        {
+          "theta": 0.15,
+          "liquidated_count": 8,
+          "paradox_detected": 0,
+          "bad_debt": 515559.0724,
+          "P_eq": 36898.3796,
+          "macro_safety_margin": -0.618782,
+          "theta_opt": 0.08
+        },
+        {
+          "theta": 0.2,
+          "liquidated_count": 8,
+          "paradox_detected": 0,
+          "bad_debt": 515559.0724,
+          "P_eq": 36898.3796,
+          "macro_safety_margin": -0.618782,
+          "theta_opt": 0.08
+        },
+        {
+          "theta": 0.25,
+          "liquidated_count": 8,
+          "paradox_detected": 0,
+          "bad_debt": 515559.0724,
+          "P_eq": 36898.3796,
+          "macro_safety_margin": -0.618782,
+          "theta_opt": 0.08
+        },
+        {
+          "theta": 0.3,
+          "liquidated_count": 8,
+          "paradox_detected": 0,
+          "bad_debt": 515559.0724,
+          "P_eq": 36898.3796,
+          "macro_safety_margin": -0.618782,
+          "theta_opt": 0.08
+        }
+      ]
+    }
+  },
+  "tvar_alert_feed": [
+    {
+      "series": "tradfi_eqwt_250d",
+      "n_losses": 250,
+      "gauss_var99_bps": 198,
+      "gauss_cvar99_bps": 227,
+      "tvar_ceil_bps": 295,
+      "surplus_under_var99_bps": -97,
+      "surplus_under_cvar99_bps": -68,
+      "tvar_ceil_pass": true,
+      "alert_status": "VETO_BREACH"
+    },
+    {
+      "series": "SPY_250d",
+      "n_losses": 250,
+      "gauss_var99_bps": 219,
+      "gauss_cvar99_bps": 252,
+      "tvar_ceil_bps": 355,
+      "surplus_under_var99_bps": -136,
+      "surplus_under_cvar99_bps": -103,
+      "tvar_ceil_pass": true,
+      "alert_status": "VETO_BREACH"
+    },
+    {
+      "series": "BTC_USD_250d",
+      "n_losses": 250,
+      "gauss_var99_bps": 562,
+      "gauss_cvar99_bps": 642,
+      "tvar_ceil_bps": 1026,
+      "surplus_under_var99_bps": -464,
+      "surplus_under_cvar99_bps": -384,
+      "tvar_ceil_pass": true,
+      "alert_status": "VETO_BREACH"
+    }
+  ]
+}
