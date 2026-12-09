@@ -5,6 +5,8 @@ CC := clang
 endif
 CXX  ?= clang++
 LEAN ?= lean
+LEANCHECKER ?= $(or $(shell command -v leanchecker 2>/dev/null),$(HOME)/.elan/bin/leanchecker)
+JOBS ?= 4
 
 UNAME_S := $(shell uname -s)
 ifeq ($(UNAME_S),Darwin)
@@ -57,7 +59,7 @@ CERT_DIR      := $(BUILD_DIR)/certs
 CERT_MODS     := CertEconArbBidAsk CertEconSniperUpgrade CertEconMotSos CertEconRiskDro CertEconCopulaObs CertEconClearing CertEconMechVcg CertEconMsDeficit CertEconFisherEq CertEconAgency CertEconAdverse CertEconMargin CertEconInstRaw CertEconInstRepaired
 
 .DEFAULT_GOAL := all
-.PHONY: all hygiene-gate flow-dep ring0-gate econ-build econ-benchmarks econ-gate domains-verify test verify clean
+.PHONY: all hygiene-gate flow-dep ring0-gate econ-build econ-benchmarks econ-gate domains-verify fast-lean fast-verify test verify clean
 
 $(BUILD_DIR):
 	@mkdir -p $(BUILD_DIR)
@@ -228,10 +230,28 @@ econ-build: hygiene-gate $(ECONCERT_OLN) $(IBNR_ASL_OLN) $(ECON_LIB) $(ECON_CLI)
 econ-benchmarks:
 	python3 oracles/gen_benchmarks.py
 
+$(BUILD_DIR)/Econ.checked: $(ECON_OLEAN)
+	LEAN_PATH="$(FLOW_OLEAN_DIR):$(BUILD_DIR)" $(LEANCHECKER) Econ && touch $@
+
+$(BUILD_DIR)/EconCert.checked: $(ECONCERT_OLN)
+	LEAN_PATH="$(FLOW_OLEAN_DIR):$(BUILD_DIR)" $(LEANCHECKER) EconCert && touch $@
+
+$(BUILD_DIR)/EconIbnrAsl.checked: $(IBNR_ASL_OLN)
+	LEAN_PATH="$(BUILD_DIR)" $(LEANCHECKER) EconIbnrAsl && touch $@
+
+$(BUILD_DIR)/AxiomAuditIbnr.checked: $(BUILD_DIR)/EconIbnrAsl.checked
+	@python3 -c 'import re; txt=open("lean/EconIbnrAsl.lean").read(); thms=re.findall(r"^\s*theorem\s+(\S+)", txt, re.M); assert len(thms)>=10; open("$(BUILD_DIR)/AxiomAuditIbnr.lean","w").write("import EconIbnrAsl\n" + "".join(f"#print axioms EconIbnrAsl.{t}\n" for t in thms))'
+	@ax_ibnr="$$(LEAN_PATH="$(BUILD_DIR)" $(LEAN) -DwarningAsError=true $(BUILD_DIR)/AxiomAuditIbnr.lean)"; \
+		! printf '%s\n' "$$ax_ibnr" | grep -Eq 'sorryAx|Lean\.ofReduceBool|Lean\.trustCompiler'
+	@touch $@
+
+fast-lean: hygiene-gate $(BUILD_DIR)/Econ.checked $(BUILD_DIR)/EconCert.checked $(BUILD_DIR)/AxiomAuditIbnr.checked
+	@echo "=== [ECON Incremental fast-lean] PASS (Econ + EconCert + EconIbnrAsl leanchecker + axiom audit) ==="
+
 econ-gate: econ-build econ-benchmarks
 	@echo "=== [Gate 3] ECON v2.0.0 8-Pillar Engine, Zero-FP-Trust __int128 Certs & Lean 4 Audits ==="
-	LEAN_PATH="$(FLOW_OLEAN_DIR):$(BUILD_DIR)" leanchecker EconCert
-	LEAN_PATH="$(BUILD_DIR)" leanchecker EconIbnrAsl
+	LEAN_PATH="$(FLOW_OLEAN_DIR):$(BUILD_DIR)" $(LEANCHECKER) EconCert
+	LEAN_PATH="$(BUILD_DIR)" $(LEANCHECKER) EconIbnrAsl
 	@python3 -c 'import re; txt=open("lean/EconIbnrAsl.lean").read(); thms=re.findall(r"^\s*theorem\s+(\S+)", txt, re.M); assert len(thms)>=10; open("$(BUILD_DIR)/AxiomAuditIbnr.lean","w").write("import EconIbnrAsl\n" + "".join(f"#print axioms EconIbnrAsl.{t}\n" for t in thms))'
 	@ax_ibnr="$$(LEAN_PATH="$(BUILD_DIR)" $(LEAN) -DwarningAsError=true $(BUILD_DIR)/AxiomAuditIbnr.lean)"; \
 		! printf '%s\n' "$$ax_ibnr" | grep -Eq 'sorryAx|Lean\.ofReduceBool|Lean\.trustCompiler'
@@ -261,10 +281,7 @@ econ-gate: econ-build econ-benchmarks
 	./$(ECON_CLI) audit-inst benchmarks/inst/inst_fund_kpi_raw.json --emit-lean $(CERT_DIR)/CertEconInstRaw.lean --name CertEconInstRaw
 	./$(ECON_CLI) audit-inst benchmarks/inst/inst_fund_kpi_repaired.json --emit-lean $(CERT_DIR)/CertEconInstRepaired.lean --name CertEconInstRepaired
 	@for c in $(CERT_DIR)/*.econcert.json; do ./$(ECON_CLI) cert-verify "$$c" || exit 1; done
-	@for m in $(CERT_MODS); do \
-		LEAN_PATH="$(FLOW_OLEAN_DIR):$(BUILD_DIR)" $(LEAN) -DwarningAsError=true -o $(BUILD_DIR)/$$m.olean $(CERT_DIR)/$$m.lean > $(CERT_DIR)/$$m.axioms.txt || exit 1; \
-		LEAN_PATH="$(FLOW_OLEAN_DIR):$(BUILD_DIR)" leanchecker $$m || exit 1; \
-	done
+	@printf '%s\n' $(CERT_MODS) | xargs -P $(JOBS) -I {} sh -c 'LEAN_PATH="$(FLOW_OLEAN_DIR):$(BUILD_DIR)" "$(LEAN)" -DwarningAsError=true -o "$(BUILD_DIR)/$$1.olean" "$(CERT_DIR)/$$1.lean" > "$(CERT_DIR)/$$1.axioms.txt" && LEAN_PATH="$(FLOW_OLEAN_DIR):$(BUILD_DIR)" "$(LEANCHECKER)" "$$1" || exit 255' _ {}
 	python3 oracles/verify_econ_oracle.py --bench $(BUILD_DIR)/econ_bench.json --bench-dir benchmarks --cert-dir $(CERT_DIR) --report ECON_VERIFICATION_REPORT.md
 	python3 oracles/verify_ibnr_asl_oracle.py --cli ./$(ECON_CLI)
 	python3 oracles/test_tools.py
@@ -278,15 +295,21 @@ test: ring0-gate econ-gate
 
 verify: test domains-verify
 
+fast-verify: fast-lean ring0-gate $(ECON_CLI)
+	@test -z "$$(./$(ECON_CLI) --help 2>&1 >/dev/null)" || (echo "ERROR: --help emitted stderr" >&2 && exit 1)
+	@test -z "$$(./$(ECON_CLI) -h 2>&1 >/dev/null)" || (echo "ERROR: -h emitted stderr" >&2 && exit 1)
+	./$(ECON_CLI) selftest
+	@echo "=== ECON v2.0.0 — INCREMENTAL FAST-VERIFY PASSED ==="
+
 domains-verify: $(RING0_OBJ)
 	@echo "=== [Domains Gate 1/3] Verifying ECON/domains/mkt ==="
-	$(MAKE) -C domains/mkt clean test
+	$(MAKE) -j$(JOBS) -C domains/mkt test
 	./domains/mkt/build/mkt_cli demo --csv domains/mkt/data/time_blind_events.csv --bin domains/mkt/build/time_blind_events.mktt --report domains/mkt/build/MKT_VERIFICATION_REPORT.md
 	python3 domains/mkt/oracles/mkt_oracle.py
 	@echo "=== [Domains Gate 2/3] Verifying ECON/domains/investor ==="
-	$(MAKE) -C domains/investor clean all selftest lean z3 oracle audit
+	$(MAKE) -j$(JOBS) -C domains/investor all selftest lean z3 oracle audit
 	@echo "=== [Domains Gate 3/3] Verifying ECON/domains/proof ==="
-	$(MAKE) -C domains/proof clean pure-gpr cli z3 lean audit oracle
+	$(MAKE) -j$(JOBS) -C domains/proof pure-gpr cli z3 lean audit oracle
 	@echo "================================================================================"
 	@echo "   ALL 3 ABSORBED ECON DOMAINS (mkt, investor, proof) VERIFIED CLEANLY"
 	@echo "================================================================================"
