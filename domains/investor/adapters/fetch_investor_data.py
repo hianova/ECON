@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Live SEC EDGAR XBRL + FRED DGS10 + Time time_capital.db (mode=ro) adapter for Investor.
+"""Live SEC EDGAR XBRL + FRED DGS10 + PrivateEntity/data/time_capital.db (mode=ro) adapter for Investor.
 
 Produces compact deterministic artifacts in data/:
   - data/investor_snapshot.json
@@ -42,7 +42,7 @@ SEC_HEADERS = {
     "Accept-Encoding": "identity",
 }
 FRED_DGS10_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS10&cosd=2015-01-01"
-DEFAULT_TIME_DB = Path(__file__).resolve().parents[4] / "Time/data/time_capital.db"
+DEFAULT_TIME_DB = Path.home() / "Desktop" / "PrivateEntity" / "data" / "time_capital.db"
 
 BUFFETT_COHORT: list[tuple[str, str]] = [
     ("BRK-B", "0001067983"),
@@ -525,7 +525,7 @@ def main() -> None:
         "sources": {
             "sec_edgar": "https://data.sec.gov/api/xbrl/companyfacts/CIK{cik10}.json",
             "fred_dgs10": FRED_DGS10_URL,
-            "time_capital_db_ro": str(args.time_db),
+            "time_capital_db_ro": str(args.time_db).replace(str(Path.home()), "$HOME"),
         },
         "snapshot_file": snap_path.name,
         "snapshot_bytes": len(snap_bytes),
