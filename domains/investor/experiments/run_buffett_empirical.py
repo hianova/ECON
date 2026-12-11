@@ -149,7 +149,7 @@ def main() -> None:
         "",
         f"- **Full Dataset (`{analyze_all['total_records']}` SEC 10-K/20-F filings + FRED `DGS10`)**:",
         f"  - Buffett Compounders (`12` iconic firms): `{analyze_all['buffett_records']}` annual filings, `{analyze_all['buffett_oe_positive']}/{analyze_all['buffett_records']}` positive Owner Earnings, `{analyze_all['buffett_rule1_pass']}/{analyze_all['buffett_records']}` pass Rule #1, cumulative Owner Earnings = **`${analyze_all['sum_buffett_oe_m']:,}M`**.",
-        f"  - Speculative / SPAC / Bankruptcy Controls (`PrivateEntity/data/time_capital.db`, `mode=ro`): `{analyze_all['control_records']}` filings, `{analyze_all['control_rule1_vetoed']}/{analyze_all['control_records']}` **Rule #1 VETOed**, cumulative Owner Earnings = **`${analyze_all['sum_control_oe_m']:,}M`**.",
+        f"  - Speculative / SPAC / Bankruptcy Controls (`time_capital.db`, `mode=ro`): `{analyze_all['control_records']}` filings, `{analyze_all['control_rule1_vetoed']}/{analyze_all['control_records']}` **Rule #1 VETOed**, cumulative Owner Earnings = **`${analyze_all['sum_control_oe_m']:,}M`**.",
         f"  - Latest-filing control snapshot (`{len(ctrl_rows)}` firms): **`{ctrl_veto_cnt}/{len(ctrl_rows)}` VETOed** (`{delisted_veto_cnt}/{delisted_cnt}` delisted/bankrupt controls blocked strictly ahead of collapse).",
         f"- **As-Of Cutoff `2022-06-01` (`analyze_2022`)**: `{analyze_2022['causal_records']}` strictly causal filings (`filed <= 20220601`), zero future leakage.",
         "",

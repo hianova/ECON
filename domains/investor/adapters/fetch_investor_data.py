@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Live SEC EDGAR XBRL + FRED DGS10 + PrivateEntity/data/time_capital.db (mode=ro) adapter for Investor.
+"""Live SEC EDGAR XBRL + FRED DGS10 + Desktop archive time_capital.db (mode=ro) adapter for Investor.
 
 Produces compact deterministic artifacts in data/:
   - data/investor_snapshot.json
@@ -16,6 +16,7 @@ import csv
 import hashlib
 import io
 import json
+import os
 import socket
 import sqlite3
 import struct
@@ -42,7 +43,15 @@ SEC_HEADERS = {
     "Accept-Encoding": "identity",
 }
 FRED_DGS10_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS10&cosd=2015-01-01"
-DEFAULT_TIME_DB = Path.home() / "Desktop" / "PrivateEntity" / "data" / "time_capital.db"
+_TIME_DATA_DIR = os.environ.get("TIME_DATA_DIR")
+DEFAULT_TIME_DB = (
+    Path(_TIME_DATA_DIR) / "time_capital.db"
+    if _TIME_DATA_DIR
+    else next(
+        (Path.home() / "Desktop").glob("* Inc/data/time_capital.db"),
+        Path.home() / "Desktop" / "data" / "time_capital.db",
+    )
+)
 
 BUFFETT_COHORT: list[tuple[str, str]] = [
     ("BRK-B", "0001067983"),
@@ -525,7 +534,7 @@ def main() -> None:
         "sources": {
             "sec_edgar": "https://data.sec.gov/api/xbrl/companyfacts/CIK{cik10}.json",
             "fred_dgs10": FRED_DGS10_URL,
-            "time_capital_db_ro": str(args.time_db).replace(str(Path.home()), "$HOME"),
+            "time_capital_db_ro": f"$TIME_DATA_DIR/{Path(args.time_db).name}",
         },
         "snapshot_file": snap_path.name,
         "snapshot_bytes": len(snap_bytes),
