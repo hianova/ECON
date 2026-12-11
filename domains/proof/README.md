@@ -1,12 +1,12 @@
 # Proof — Composite Unit of Measure (`U_t`) & Zero-Externality Clearing Engine
 
-`/path/to/user/Desktop/Proof` is a formal verification and empirical research engine for a **Composite Unit of Measure (`U_t`)** that decouples:
+`Desktop/Proof` is a formal verification and empirical research engine for a **Composite Unit of Measure (`U_t`)** that decouples:
 
 1. **Ruler (`U_t`)**: A balance-sheet-free, strictly causal (`event_ts <= as_of`) composite physical/real-economy coordinate anchored on 4 orthogonal pillars (`Energy`, `Clean-Grid Efficiency`, `Real Output`, `Biological Sustenance`) from `EVAL/data/actuarial_stats/world_actuarial_stats.db`.
 2. **Store of Productive Value**: Real productive equity (`Time` SEC EDGAR `LAYER1_VERIFIED`) denominated in `U_t`.
 [redacted historical line]
 
-Zero files inside `/path/to/user/Documents/nature/` are modified; all `nature/` dependencies are referenced strictly read-only.
+Zero files inside `nature/` are modified; all `nature/` dependencies are referenced strictly read-only.
 
 ---
 
@@ -14,10 +14,10 @@ Zero files inside `/path/to/user/Documents/nature/` are modified; all `nature/` 
 
 | Layer | Files | Reused `nature/` Foundations |
 | :--- | :--- | :--- |
-| **Layer 0: Formal Proofs** | [UomTheory.lean](file:///path/to/user/Desktop/Proof/theory/lean/Proof/UomTheory.lean), [proof_uom_invariants.smt2](file:///path/to/user/Desktop/Proof/proofs/proof_uom_invariants.smt2) | Pure-Init Lean 4 (`0 sorry`, `0 axiom`, `leanchecker` verified) + Z3 `QF_NIA` (`6/6 unsat`) |
-| **Layer 1: Pure-GPR Ring-0** | [proof_uom_ring0.h](file:///path/to/user/Desktop/Proof/include/proof_uom_ring0.h), [proof_uom_ring0.c](file:///path/to/user/Desktop/Proof/csrc/proof_uom_ring0.c) | `MATH/include/math_solver_ring0.h`, `FLOW/sdk/flow_wire_pack.h` (`0` undef, `0` FPU/SIMD/`udiv`/`sdiv`/`blr`, `Auditor` NSW-0 `findings=0`) |
+| **Layer 0: Formal Proofs** | [UomTheory.lean](theory/lean/Proof/UomTheory.lean), [proof_uom_invariants.smt2](proofs/proof_uom_invariants.smt2) | Pure-Init Lean 4 (`0 sorry`, `0 axiom`, `leanchecker` verified) + Z3 `QF_NIA` (`6/6 unsat`) |
+| **Layer 1: Pure-GPR Ring-0** | [proof_uom_ring0.h](include/proof_uom_ring0.h), [proof_uom_ring0.c](csrc/proof_uom_ring0.c) | `MATH/include/math_solver_ring0.h`, `FLOW/sdk/flow_wire_pack.h` (`0` undef, `0` FPU/SIMD/`udiv`/`sdiv`/`blr`, `Auditor` NSW-0 `findings=0`) |
 [redacted historical line]
-| **Layer 3: Exact Oracle & EVAL Acceptance** | [verify_proof_oracle.py](file:///path/to/user/Desktop/Proof/oracles/verify_proof_oracle.py), [run_eval_acceptance.py](file:///path/to/user/Desktop/Proof/experiments/run_eval_acceptance.py) | `fractions.Fraction` 0-tolerance oracle + **5-Gate `EVAL` Acceptance** invoking `EVAL/build/eval_cli` |
+| **Layer 3: Exact Oracle & EVAL Acceptance** | [verify_proof_oracle.py](oracles/verify_proof_oracle.py), [run_eval_acceptance.py](experiments/run_eval_acceptance.py) | `fractions.Fraction` 0-tolerance oracle + **5-Gate `EVAL` Acceptance** invoking `EVAL/build/eval_cli` |
 
 ---
 
@@ -39,7 +39,7 @@ CLI subcommands (`./build/proof_cli`):
 
 ## 3. Verified Acceptance Snapshot
 
-See [docs/EVAL_ACCEPTANCE_REPORT.md](file:///path/to/user/Desktop/Proof/docs/EVAL_ACCEPTANCE_REPORT.md) and [docs/CREDIT_HOUSEHOLD_REPORT.md](file:///path/to/user/Desktop/Proof/docs/CREDIT_HOUSEHOLD_REPORT.md) for the complete empirical tables:
+See [docs/EVAL_ACCEPTANCE_REPORT.md](docs/EVAL_ACCEPTANCE_REPORT.md) and [docs/CREDIT_HOUSEHOLD_REPORT.md](docs/CREDIT_HOUSEHOLD_REPORT.md) for the complete empirical tables:
 [redacted historical line]
 - **Gate 2 (`INFO` Joint MDL)**: Multi-domain real-economy MDL beats `USD`, `Equity`, and `BTC` (`2015–2024`: `U_t_mdl = 1,513.32` bits vs `USD = 1,516.16`, `Equity = 1,721.64`, `BTC = 2,106.84`; `2007–2024`: `U_t_fixed = 2,468.73` vs `USD = 2,480.18`, `Equity = 3,093.82`). Pure CPI naturally compresses nominal CPI better (`676.78` vs `768.31` bits) because `U_t` captures secular real-productivity growth (`+33.5%` since 2006).
 - **Gate 3 (`EVAL` `eval_cli` Stability)**: `2020 -> 2022` `life-annuity` shock damped by `+16.33 pp` (`USA`), `+24.04 pp` (`JPN`), `+22.91 pp` (`DEU`); `bess` & `evaluate` optimal decisions strictly invariant.

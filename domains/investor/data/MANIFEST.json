@@ -19,7 +19,7 @@
   "sources": {
     "sec_edgar": "https://data.sec.gov/api/xbrl/companyfacts/CIK{cik10}.json",
     "fred_dgs10": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS10&cosd=2015-01-01",
-    "time_capital_db_ro": "/path/to/user/Documents/nature/Time/data/time_capital.db"
+    "time_capital_db_ro": "$TIME_DATA_DIR/time_capital.db"
   },
   "snapshot_file": "investor_snapshot.json",
   "snapshot_bytes": 80708,
