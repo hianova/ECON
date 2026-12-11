@@ -48,8 +48,12 @@ DEFAULT_TIME_DB = (
     Path(_TIME_DATA_DIR) / "time_capital.db"
     if _TIME_DATA_DIR
     else next(
-        (Path.home() / "Desktop").glob("* Inc/data/time_capital.db"),
-        Path.home() / "Desktop" / "data" / "time_capital.db",
+        (
+            p
+            for base in (Path.home() / "Documents" / "civil", Path.home() / "Desktop")
+            for p in base.glob("* Inc/data/time_capital.db")
+        ),
+        Path.home() / "Documents" / "civil" / "data" / "time_capital.db",
     )
 )
 
