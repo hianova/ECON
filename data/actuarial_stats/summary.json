@@ -1,0 +1,80 @@
+{
+  "schema": "eval_world_actuarial_stats_v1",
+  "generated_at_utc": "2026-12-01T22:55:33Z",
+  "db_path": "data/actuarial_stats/world_actuarial_stats.db",
+  "catalog_csv": "data/actuarial_stats/indicators_catalog.csv",
+  "total_indicators": 1560,
+  "total_observations": 114483,
+  "distinct_sources": 6,
+  "distinct_domains": 10,
+  "min_event_ts": "1938-12-31",
+  "max_event_ts": "2030-12-31",
+  "by_source": {
+    "world_bank": {
+      "indicators": 862,
+      "observations": 74180
+    },
+    "who_gho": {
+      "indicators": 339,
+      "observations": 17140
+    },
+    "un_sdg": {
+      "indicators": 240,
+      "observations": 13102
+    },
+    "ecb_sdmx": {
+      "indicators": 73,
+      "observations": 3486
+    },
+    "usgs_quake": {
+      "indicators": 25,
+      "observations": 400
+    },
+    "owid_grapher": {
+      "indicators": 21,
+      "observations": 6175
+    }
+  },
+  "by_domain": {
+    "health_morbidity": {
+      "indicators": 377,
+      "observations": 22699
+    },
+    "agriculture_commodities_trade": {
+      "indicators": 182,
+      "observations": 14703
+    },
+    "macro_inflation_rates": {
+      "indicators": 164,
+      "observations": 9525
+    },
+    "mortality_demographics": {
+      "indicators": 160,
+      "observations": 12110
+    },
+    "finance_credit_fx": {
+      "indicators": 134,
+      "observations": 10257
+    },
+    "energy_power_carbon": {
+      "indicators": 131,
+      "observations": 16771
+    },
+    "housing_infrastructure_urban": {
+      "indicators": 129,
+      "observations": 8377
+    },
+    "transport_aviation_maritime": {
+      "indicators": 109,
+      "observations": 9250
+    },
+    "labor_wages_pensions": {
+      "indicators": 103,
+      "observations": 8089
+    },
+    "climate_catastrophe": {
+      "indicators": 71,
+      "observations": 2702
+    }
+  }
+}

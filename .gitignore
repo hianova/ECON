@@ -5,3 +5,5 @@ __pycache__/
 *.ilean
 .DS_Store
 .agents/
+data/actuarial_stats/*.db
+data/actuarial_stats/*.db-*

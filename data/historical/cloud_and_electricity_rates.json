@@ -1,0 +1,147 @@
+{
+  "schema": "eval_cloud_electricity_rates_v1",
+  "electricity_rates": [
+    {
+      "region_id": "US_PNW_HYDRO",
+      "quote_ts": 20240115,
+      "cents_per_kwh": 8,
+      "millicents_per_kwh": 7800,
+      "source": "EIA Electric Power Monthly Industrial WA/OR (2024-01)"
+    },
+    {
+      "region_id": "US_COMMERCIAL_AVG",
+      "quote_ts": 20240115,
+      "cents_per_kwh": 13,
+      "millicents_per_kwh": 12600,
+      "source": "EIA Electric Power Monthly Commercial US Avg (2024-01)"
+    },
+    {
+      "region_id": "US_COMMERCIAL_AVG",
+      "quote_ts": 20250115,
+      "cents_per_kwh": 13,
+      "millicents_per_kwh": 13100,
+      "source": "EIA Electric Power Monthly Commercial US Avg (2025-01)"
+    },
+    {
+      "region_id": "US_RESIDENTIAL_AVG",
+      "quote_ts": 20240115,
+      "cents_per_kwh": 16,
+      "millicents_per_kwh": 16200,
+      "source": "EIA Electric Power Monthly Residential US Avg (2024-01)"
+    },
+    {
+      "region_id": "US_CA_PGNE",
+      "quote_ts": 20250115,
+      "cents_per_kwh": 38,
+      "millicents_per_kwh": 38000,
+      "source": "CPUC / PG&E E-TOU Tiered Benchmark (2025-01)"
+    },
+    {
+      "region_id": "EU_DE_INDUSTRIAL",
+      "quote_ts": 20240701,
+      "cents_per_kwh": 26,
+      "millicents_per_kwh": 26000,
+      "source": "Eurostat Non-Household Electricity Prices DE (2024-H2)"
+    },
+    {
+      "region_id": "EU_DE_HOUSEHOLD",
+      "quote_ts": 20240701,
+      "cents_per_kwh": 40,
+      "millicents_per_kwh": 39500,
+      "source": "Eurostat Household Electricity Prices DE (2024-H2)"
+    }
+  ],
+  "cloud_gpu_hourly_benchmarks": [
+    {
+      "hw_id": "RTX_3090",
+      "provider": "Community_Marketplace_Median",
+      "quote_ts": 20230601,
+      "hourly_cents": 42,
+      "source": "Vast.ai / RunPod Community Median Snapshot (2023-06)"
+    },
+    {
+      "hw_id": "RTX_3090",
+      "provider": "Community_Marketplace_Median",
+      "quote_ts": 20240601,
+      "hourly_cents": 28,
+      "source": "Vast.ai / RunPod Community Median Snapshot (2024-06)"
+    },
+    {
+      "hw_id": "RTX_3090",
+      "provider": "Community_Marketplace_Median",
+      "quote_ts": 20250301,
+      "hourly_cents": 22,
+      "source": "Vast.ai / RunPod Community Median Snapshot (2025-03)"
+    },
+    {
+      "hw_id": "RTX_4090",
+      "provider": "RunPod_Secure_Cloud",
+      "quote_ts": 20230601,
+      "hourly_cents": 74,
+      "source": "RunPod Secure Cloud Pricing Snapshot (2023-06)"
+    },
+    {
+      "hw_id": "RTX_4090",
+      "provider": "RunPod_Secure_Cloud",
+      "quote_ts": 20240601,
+      "hourly_cents": 44,
+      "source": "RunPod Secure Cloud Pricing Snapshot (2024-06)"
+    },
+    {
+      "hw_id": "RTX_4090",
+      "provider": "RunPod_Secure_Cloud",
+      "quote_ts": 20250301,
+      "hourly_cents": 39,
+      "source": "RunPod Secure Cloud Pricing Snapshot (2025-03)"
+    },
+    {
+      "hw_id": "RTX_5090",
+      "provider": "Cloud_GPU_Spot",
+      "quote_ts": 20250301,
+      "hourly_cents": 89,
+      "source": "RunPod / Vast Early RTX 5090 Snapshot (2025-03)"
+    },
+    {
+      "hw_id": "A100_80GB",
+      "provider": "Lambda_RunPod_OnDemand",
+      "quote_ts": 20230601,
+      "hourly_cents": 189,
+      "source": "Lambda Labs / RunPod A100 80GB SXM Snapshot (2023-06)"
+    },
+    {
+      "hw_id": "A100_80GB",
+      "provider": "Lambda_RunPod_OnDemand",
+      "quote_ts": 20240601,
+      "hourly_cents": 129,
+      "source": "Lambda Labs / RunPod A100 80GB SXM Snapshot (2024-06)"
+    },
+    {
+      "hw_id": "A100_80GB",
+      "provider": "Lambda_RunPod_OnDemand",
+      "quote_ts": 20250301,
+      "hourly_cents": 109,
+      "source": "Lambda Labs / RunPod A100 80GB SXM Snapshot (2025-03)"
+    },
+    {
+      "hw_id": "H100_SXM",
+      "provider": "Specialized_Neocloud",
+      "quote_ts": 20230901,
+      "hourly_cents": 399,
+      "source": "Lambda / CoreWeave H100 SXM On-Demand Snapshot (2023-09)"
+    },
+    {
+      "hw_id": "H100_SXM",
+      "provider": "Specialized_Neocloud",
+      "quote_ts": 20240901,
+      "hourly_cents": 249,
+      "source": "Lambda / RunPod H100 SXM On-Demand Snapshot (2024-09)"
+    },
+    {
+      "hw_id": "H100_SXM",
+      "provider": "Specialized_Neocloud",
+      "quote_ts": 20250301,
+      "hourly_cents": 199,
+      "source": "Specialized Neocloud H100 SXM Median Snapshot (2025-03)"
+    }
+  ]
+}

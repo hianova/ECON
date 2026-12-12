@@ -2,7 +2,7 @@
 
 `Desktop/Proof` is a formal verification and empirical research engine for a **Composite Unit of Measure (`U_t`)** that decouples:
 
-1. **Ruler (`U_t`)**: A balance-sheet-free, strictly causal (`event_ts <= as_of`) composite physical/real-economy coordinate anchored on 4 orthogonal pillars (`Energy`, `Clean-Grid Efficiency`, `Real Output`, `Biological Sustenance`) from `EVAL/data/actuarial_stats/world_actuarial_stats.db`.
+1. **Ruler (`U_t`)**: A balance-sheet-free, strictly causal (`event_ts <= as_of`) composite physical/real-economy coordinate anchored on 4 orthogonal pillars (`Energy`, `Clean-Grid Efficiency`, `Real Output`, `Biological Sustenance`) from `ECON/data/actuarial_stats/world_actuarial_stats.db`.
 2. **Store of Productive Value**: Real productive equity (`Time` SEC EDGAR `LAYER1_VERIFIED`) denominated in `U_t`.
 [redacted historical line]
 
@@ -17,7 +17,7 @@ Zero files inside `nature/` are modified; all `nature/` dependencies are referen
 | **Layer 0: Formal Proofs** | [UomTheory.lean](theory/lean/Proof/UomTheory.lean), [proof_uom_invariants.smt2](proofs/proof_uom_invariants.smt2) | Pure-Init Lean 4 (`0 sorry`, `0 axiom`, `leanchecker` verified) + Z3 `QF_NIA` (`6/6 unsat`) |
 | **Layer 1: Pure-GPR Ring-0** | [proof_uom_ring0.h](include/proof_uom_ring0.h), [proof_uom_ring0.c](csrc/proof_uom_ring0.c) | `MATH/include/math_solver_ring0.h`, `FLOW/sdk/flow_wire_pack.h` (`0` undef, `0` FPU/SIMD/`udiv`/`sdiv`/`blr`, `Auditor` NSW-0 `findings=0`) |
 [redacted historical line]
-| **Layer 3: Exact Oracle & EVAL Acceptance** | [verify_proof_oracle.py](oracles/verify_proof_oracle.py), [run_eval_acceptance.py](experiments/run_eval_acceptance.py) | `fractions.Fraction` 0-tolerance oracle + **5-Gate `EVAL` Acceptance** invoking `EVAL/build/eval_cli` |
+| **Layer 3: Exact Oracle & EVAL Acceptance** | [verify_proof_oracle.py](oracles/verify_proof_oracle.py), [run_eval_acceptance.py](experiments/run_eval_acceptance.py) | `fractions.Fraction` 0-tolerance oracle + **5-Gate Historical Acceptance** (Gate 3 `EVAL/build/eval_cli` retired) |
 
 ---
 

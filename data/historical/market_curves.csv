@@ -1,0 +1,82 @@
+quote_ts,hw_id,market_type,price_cents,haircut_bps,friction_cents,source_tag,source_date,notes
+20201001,RTX_3090,new_retail,149900,0,5000,NVIDIA_MSRP_Launch,2020-09-24,Launch MSRP baseline
+20210101,RTX_3090,used_secondary,185000,700,8000,eBay_Completed_Median_2021Q1,2021-01-01,GPU shortage secondary premium
+20210701,RTX_3090,used_secondary,195000,700,8000,eBay_Completed_Median_2021Q3,2021-07-01,Peak secondary crypto demand
+20220101,RTX_3090,used_secondary,168000,700,8000,eBay_Completed_Median_2022Q1,2022-01-01,Early 2022 easing
+20220401,RTX_3090,used_secondary,132000,750,8000,eBay_Completed_Median_2022Q2,2022-04-01,Supply normalization
+20220701,RTX_3090,used_secondary,105000,800,8000,eBay_Completed_Median_2022Q3,2022-07-01,Pre-Merge ETH GPU selloff starts
+20221001,RTX_3090,used_secondary,82000,850,8000,eBay_Completed_Median_2022Q4,2022-10-01,Post-Merge + RTX 4090 launch salvage drop
+20230101,RTX_3090,used_secondary,76000,850,8000,eBay_Completed_Median_2023Q1,2023-01-01,24GB VRAM local-LLM floor
+20230601,RTX_3090,used_secondary,73000,800,7500,eBay_Completed_Median_2023Q2,2023-06-01,Stable local-LLM 24GB demand
+20231001,RTX_3090,used_secondary,74000,800,7500,eBay_Completed_Median_2023Q4,2023-10-01,Export-control spillover floor
+20240101,RTX_3090,used_secondary,72000,800,7500,eBay_Completed_Median_2024Q1,2024-01-01,Steady 24GB secondary price
+20240601,RTX_3090,used_secondary,69000,850,7500,eBay_Completed_Median_2024Q2,2024-06-01,Mid-2024 gradual decay
+20241001,RTX_3090,used_secondary,67000,850,7500,eBay_Completed_Median_2024Q4,2024-10-01,Pre-Blackwell announcement
+20250101,RTX_3090,used_secondary,64000,900,7500,eBay_Completed_Median_2025Q1,2025-01-01,RTX 5090 announcement pressure
+20250401,RTX_3090,used_secondary,58000,950,7500,eBay_Completed_Median_2025Q2,2025-04-01,Post-5090 secondary repricing
+20250801,RTX_3090,used_secondary,55000,950,7500,eBay_Completed_Median_2025Q3,2025-08-01,Late-2025 secondary floor
+20221012,RTX_4090,new_retail,159900,0,6000,NVIDIA_MSRP_Launch,2022-10-12,Launch MSRP baseline
+20230101,RTX_4090,used_secondary,162000,700,8000,eBay_Completed_Median_2023Q1,2023-01-01,High launch demand
+20230601,RTX_4090,used_secondary,154000,700,8000,eBay_Completed_Median_2023Q2,2023-06-01,Retail availability
+20231101,RTX_4090,new_retail,189900,0,6000,US_Retail_Median_2023Q4,2023-11-01,Export-control supply squeeze
+20231101,RTX_4090,used_secondary,176000,700,8000,eBay_Completed_Median_2023Q4,2023-11-01,Secondary export-control spike
+20240301,RTX_4090,new_retail,174900,0,6000,US_Retail_Median_2024Q1,2024-03-01,Early 2024 normalization
+20240301,RTX_4090,used_secondary,164000,700,8000,eBay_Completed_Median_2024Q1,2024-03-01,Used market plateau
+20240901,RTX_4090,used_secondary,156000,750,8000,eBay_Completed_Median_2024Q3,2024-09-01,Pre-5090 rumor softness
+20241201,RTX_4090,used_secondary,152000,800,8000,eBay_Completed_Median_2024Q4,2024-12-01,Pre-CES 2025 announcement
+20250201,RTX_4090,used_secondary,165000,750,8000,eBay_Completed_Median_2025Q1,2025-02-01,5090 scarcity keeps 4090 bid high
+20250601,RTX_4090,used_secondary,148000,800,8000,eBay_Completed_Median_2025Q2,2025-06-01,5090 stock improves
+20251001,RTX_4090,used_secondary,138000,800,8000,eBay_Completed_Median_2025Q4,2025-10-01,Steady secondary decay
+20250130,RTX_5090,new_retail,199900,0,7500,NVIDIA_MSRP_Launch,2025-01-30,Blackwell launch MSRP
+20250301,RTX_5090,new_retail,249900,0,7500,Retail_Street_Median_2025Q1,2025-03-01,Early scarcity street premium
+20250601,RTX_5090,new_retail,219900,0,7500,Retail_Street_Median_2025Q2,2025-06-01,Supply ramp normalization
+20251001,RTX_5090,new_retail,199900,0,7500,Retail_Street_Median_2025Q4,2025-10-01,At MSRP availability
+20251001,RTX_5090,used_secondary,182000,750,9000,eBay_Completed_Median_2025Q4,2025-10-01,Early secondary market
+20210101,A100_80GB,new_retail,1500000,0,50000,Enterprise_OEM_2021Q1,2021-01-01,Enterprise SXM4 list benchmark
+20220601,A100_80GB,used_secondary,1180000,1000,65000,Server_Secondary_2022Q2,2022-06-01,Pre-Hopper secondary market
+20230301,A100_80GB,used_secondary,1050000,1000,65000,Server_Secondary_2023Q1,2023-03-01,LLM training scramble
+20231001,A100_80GB,used_secondary,920000,1000,65000,Server_Secondary_2023Q4,2023-10-01,H100 deliveries ramp
+20240401,A100_80GB,used_secondary,760000,1100,65000,Server_Secondary_2024Q2,2024-04-01,Post-H100 fleet refresh drop
+20241001,A100_80GB,used_secondary,640000,1100,65000,Server_Secondary_2024Q4,2024-10-01,B200/H200 shadow repricing
+20250401,A100_80GB,used_secondary,540000,1200,65000,Server_Secondary_2025Q2,2025-04-01,2025 secondary compression
+20251001,A100_80GB,used_secondary,470000,1200,65000,Server_Secondary_2025Q4,2025-10-01,Late-2025 secondary level
+20230321,H100_SXM,new_retail,3000000,0,100000,Enterprise_OEM_2023Q1,2023-03-21,Hopper SXM5 launch benchmark
+20240101,H100_SXM,new_retail,2850000,0,100000,Enterprise_OEM_2024Q1,2024-01-01,Volume allocation pricing
+20240701,H100_SXM,used_secondary,2350000,1000,120000,Server_Secondary_2024Q3,2024-07-01,Secondary brokered HGX pull
+20250101,H100_SXM,used_secondary,2050000,1000,120000,Server_Secondary_2025Q1,2025-01-01,Pre-Blackwell HGX repricing
+20250701,H100_SXM,used_secondary,1780000,1100,120000,Server_Secondary_2025Q3,2025-07-01,B200 ramp secondary drop
+20211026,M1_MAX_64,new_retail,349900,0,5000,Apple_MSRP_Launch,2021-10-26,MacBook/Studio 64GB config
+20221001,M1_MAX_64,used_secondary,245000,800,6000,Swappa_eBay_Median_2022Q4,2022-10-01,1-year resale
+20230401,M1_MAX_64,used_secondary,195000,850,6000,Swappa_eBay_Median_2023Q2,2023-04-01,Post-M2 Max resale drop
+20240101,M1_MAX_64,used_secondary,165000,850,6000,Swappa_eBay_Median_2024Q1,2024-01-01,Post-M3 Max resale plateau
+20241201,M1_MAX_64,used_secondary,138000,900,6000,Swappa_eBay_Median_2024Q4,2024-12-01,Post-M4 Max resale drop
+20250801,M1_MAX_64,used_secondary,118000,900,6000,Swappa_eBay_Median_2025Q3,2025-08-01,4-year local-LLM 64GB floor
+20230124,M2_MAX_96,new_retail,369900,0,5000,Apple_MSRP_Launch,2023-01-24,96GB Unified launch config
+20231201,M2_MAX_96,used_secondary,275000,800,6000,Swappa_eBay_Median_2023Q4,2023-12-01,Post-M3 Max secondary
+20240901,M2_MAX_96,used_secondary,238000,850,6000,Swappa_eBay_Median_2024Q3,2024-09-01,Pre-M4 Max secondary
+20250601,M2_MAX_96,used_secondary,205000,850,6000,Swappa_eBay_Median_2025Q2,2025-06-01,96GB unified LLM demand
+20231107,M3_MAX_128,new_retail,399900,0,5000,Apple_MSRP_Launch,2023-11-07,128GB Unified launch config
+20240601,M3_MAX_128,used_secondary,325000,800,6000,Swappa_eBay_Median_2024Q2,2024-06-01,Early 128GB resale
+20241201,M3_MAX_128,used_secondary,285000,800,6000,Swappa_eBay_Median_2024Q4,2024-12-01,Post-M4 Max resale adjustment
+20250801,M3_MAX_128,used_secondary,255000,850,6000,Swappa_eBay_Median_2025Q3,2025-08-01,2025 secondary 128GB level
+20241108,M4_MAX_128,new_retail,399900,0,5000,Apple_MSRP_Launch,2024-11-08,128GB 546GB/s launch config
+20250801,M4_MAX_128,used_secondary,345000,750,6000,Swappa_eBay_Median_2025Q3,2025-08-01,1-year 128GB resale
+20230601,RTX_3090,cloud_hourly,42,0,2000,Vast_RunPod_2023Q2,2023-06-01,Community GPU cloud $/hr in cents
+20240601,RTX_3090,cloud_hourly,28,0,2000,Vast_RunPod_2024Q2,2024-06-01,Community GPU cloud $/hr in cents
+20250301,RTX_3090,cloud_hourly,22,0,2000,Vast_RunPod_2025Q1,2025-03-01,Community GPU cloud $/hr in cents
+20230601,RTX_4090,cloud_hourly,74,0,2000,RunPod_Secure_2023Q2,2023-06-01,Secure Cloud 4090 hourly cents
+20240601,RTX_4090,cloud_hourly,44,0,2000,RunPod_Secure_2024Q2,2024-06-01,Secure Cloud 4090 hourly cents
+20250301,RTX_4090,cloud_hourly,39,0,2000,RunPod_Secure_2025Q1,2025-03-01,Secure Cloud 4090 hourly cents
+20250301,RTX_5090,cloud_hourly,89,0,2500,Cloud_Spot_2025Q1,2025-03-01,Early 5090 cloud hourly cents
+20230601,A100_80GB,cloud_hourly,189,0,5000,Lambda_RunPod_2023Q2,2023-06-01,A100 80GB SXM hourly cents
+20240601,A100_80GB,cloud_hourly,129,0,5000,Lambda_RunPod_2024Q2,2024-06-01,A100 80GB SXM hourly cents
+20250301,A100_80GB,cloud_hourly,109,0,5000,Lambda_RunPod_2025Q1,2025-03-01,A100 80GB SXM hourly cents
+20230901,H100_SXM,cloud_hourly,399,0,8000,Lambda_CoreWeave_2023Q3,2023-09-01,H100 SXM hourly cents
+20240901,H100_SXM,cloud_hourly,249,0,8000,Lambda_RunPod_2024Q3,2024-09-01,H100 SXM hourly cents
+20250301,H100_SXM,cloud_hourly,199,0,8000,Neocloud_Median_2025Q1,2025-03-01,H100 SXM hourly cents
+20240115,US_PNW_HYDRO,electricity_kwh,8,0,0,EIA_EP_2024Q1,2024-01-15,US Pacific NW industrial cents/kWh
+20240115,US_COMMERCIAL_AVG,electricity_kwh,13,0,0,EIA_EP_2024Q1,2024-01-15,US commercial average cents/kWh
+20250115,US_COMMERCIAL_AVG,electricity_kwh,13,0,0,EIA_EP_2025Q1,2025-01-15,US commercial average cents/kWh
+20240115,US_RESIDENTIAL_AVG,electricity_kwh,16,0,0,EIA_EP_2024Q1,2024-01-15,US residential average cents/kWh
+20250115,US_CA_PGNE,electricity_kwh,38,0,0,CPUC_PGE_2025Q1,2025-01-15,California PG&E peak-blended cents/kWh
+20240701,EU_DE_HOUSEHOLD,electricity_kwh,40,0,0,Eurostat_DE_2024H2,2024-07-01,Germany household cents/kWh

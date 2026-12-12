@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Independent stdlib fractions.Fraction 0-tolerance oracle & strict-causal EVAL DB cross-check
-for `econ_ibnr_asl_ring0` (`ibnr-gate`, `asl-gate`, `ibnr-asl`).
+"""Independent stdlib fractions.Fraction 0-tolerance oracle & strict-causal ECON actuarial_stats DB
+cross-check for `econ_ibnr_asl_ring0` (`ibnr-gate`, `asl-gate`, `ibnr-asl`).
 """
 
 from __future__ import annotations
@@ -17,7 +17,7 @@ import tempfile
 from typing import Any
 
 
-DEFAULT_EVAL_DB = Path(__file__).resolve().parent.parent.parent / "EVAL/data/actuarial_stats/world_actuarial_stats.db"
+DEFAULT_EVAL_DB = Path(__file__).resolve().parent.parent / "data/actuarial_stats/world_actuarial_stats.db"
 
 
 def _run_cli_json(cli_path: str, subcmd: str, spec_path: str, extra_args: list[str] | None = None) -> dict[str, Any]:
@@ -435,7 +435,7 @@ def verify_ibnr_asl_suite(cli_path: str = "./build/econ_cli", eval_db_path: Path
             "PASS",
         ))
 
-        # 5. Strict-causal empirical cross-check against EVAL world_actuarial_stats.db (mode=ro)
+        # 5. Strict-causal empirical cross-check against ECON data/actuarial_stats/world_actuarial_stats.db (mode=ro)
         if eval_db_path.exists():
             con_ro = sqlite3.connect(f"file:{eval_db_path}?mode=ro", uri=True)
             try:
@@ -473,7 +473,7 @@ def verify_ibnr_asl_suite(cli_path: str = "./build/econ_cli", eval_db_path: Path
                     assert _assert_zero_diff(got_emp, ref_emp, f"eval_{as_of}") == 0
                     assert got_emp["asl"]["conservation_ok"] == 1
                     rows_out.append((
-                        f"EVAL_DB(as_of={as_of})",
+                        f"ECON_ACTUARIAL_DB(as_of={as_of})",
                         f"gross={got_emp['asl']['gross_agg_loss']}, ceded={got_emp['asl']['ceded_agg_loss']}, ok={got_emp['guardrail_ok']}",
                         f"mode=ro strict-causal, env=[{ref_emp['ibnr']['envelope_ult_lo']},{ref_emp['ibnr']['envelope_ult_hi']}]",
                         "max_diff=0",
@@ -488,7 +488,14 @@ def verify_ibnr_asl_suite(cli_path: str = "./build/econ_cli", eval_db_path: Path
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--cli", default="./build/econ_cli")
-    ap.add_argument("--eval-db", type=Path, default=DEFAULT_EVAL_DB)
+    ap.add_argument(
+        "--actuarial-db",
+        "--eval-db",
+        dest="eval_db",
+        type=Path,
+        default=DEFAULT_EVAL_DB,
+        help="Path to ECON actuarial_stats SQLite DB (default: data/actuarial_stats/world_actuarial_stats.db)",
+    )
     args = ap.parse_args()
     rows = verify_ibnr_asl_suite(args.cli, args.eval_db)
     for r in rows:

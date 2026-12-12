@@ -157,7 +157,7 @@ Independent Pure-Stdlib Golden-Oracle Verification & Lean 4 `leanchecker` Audit 
 | ibnr_asl(underfund_veto) | carried=11416<env_lo=11417, vetoed=1 | Fraction exact: shortfall=1 | max_diff=0 | PASS |
 | ibnr_gate(non_monotone_ldf) | ldf_floor=[1200000, 1500000, 1050000], mono=0, vetoed=1 | Fraction exact: ldf[0]<ldf[1] rejected | max_diff=0 | PASS |
 | asl_gate(exhausted_solvency_veto) | ceded=1000, spill=1500, eff_surp=0<req=1500 | Fraction exact: cons=1, vetoed=1 | max_diff=0 | PASS |
-| EVAL_DB(as_of=2018-12-31) | gross=96230, ceded=0, ok=1 | mode=ro strict-causal, env=[476639,488509] | max_diff=0 | PASS |
-| EVAL_DB(as_of=2021-12-31) | gross=126371, ceded=0, ok=1 | mode=ro strict-causal, env=[365785,381263] | max_diff=0 | PASS |
-| EVAL_DB(as_of=2024-12-31) | gross=3656664, ceded=1000000, ok=0 | mode=ro strict-causal, env=[4626382,5045258] | max_diff=0 | PASS |
+| ECON_ACTUARIAL_DB(as_of=2018-12-31) | gross=96230, ceded=0, ok=1 | mode=ro strict-causal, env=[476639,488509] | max_diff=0 | PASS |
+| ECON_ACTUARIAL_DB(as_of=2021-12-31) | gross=126371, ceded=0, ok=1 | mode=ro strict-causal, env=[365785,381263] | max_diff=0 | PASS |
+| ECON_ACTUARIAL_DB(as_of=2024-12-31) | gross=3656664, ceded=1000000, ok=0 | mode=ro strict-causal, env=[4626382,5045258] | max_diff=0 | PASS |
 

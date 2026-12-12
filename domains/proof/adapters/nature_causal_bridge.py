@@ -3,7 +3,7 @@
 Read-only, strictly causal bridge to the `nature/` workspace.
 
 Enforces:
-  - SQLite URI read-only mode (`mode=ro`, `uri=True`) for `EVAL` & `Time` DBs.
+  - SQLite URI read-only mode (`mode=ro`, `uri=True`) for `ECON` actuarial_stats & `Time` DBs.
   - Strict causal cutoff (`event_ts <= as_of` / `filed <= as_of` / `quote_ts <= as_of_int`).
   - Zero modification to any repository under `nature/`.
 """
@@ -20,9 +20,10 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 NATURE_ROOT = Path(os.environ.get("NATURE_ROOT", Path(__file__).resolve().parents[4]))
-EVAL_DB_PATH = NATURE_ROOT / "EVAL/data/actuarial_stats/world_actuarial_stats.db"
+ECON_DATA_DIR = Path(__file__).resolve().parents[3] / "data"
+EVAL_DB_PATH = ECON_DATA_DIR / "actuarial_stats/world_actuarial_stats.db"
 TIME_DB_PATH = NATURE_ROOT / "Time/data/time_capital.db"
-EVAL_HIST_DIR = NATURE_ROOT / "EVAL/data/historical"
+EVAL_HIST_DIR = ECON_DATA_DIR / "historical"
 
 PANEL_COUNTRIES = ("AUS", "BRA", "CAN", "CHN", "DEU", "GBR")
 BASE_YEAR = "2008"  # Causal common anchor for normalizing Q16 index across countries
@@ -223,7 +224,7 @@ def build_global_uom_calibration_payload(
 
 
 def load_causal_hardware_market(as_of_iso: str) -> Dict[str, Any]:
-    """Read EVAL hardware specs & strictly causal (`quote_ts <= as_of_int`) GPU curves."""
+    """Read hardware specs & strictly causal (`quote_ts <= as_of_int`) GPU curves from ECON/data/historical."""
     as_of_int = iso_to_int(as_of_iso)
     specs = json.loads((EVAL_HIST_DIR / "hardware_specs.json").read_text())
     elec = json.loads((EVAL_HIST_DIR / "cloud_and_electricity_rates.json").read_text())

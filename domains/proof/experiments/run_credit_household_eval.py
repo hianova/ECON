@@ -11,7 +11,7 @@ Data Sources (all verified local files / read-only SQLite):
      - `MEHOINUSA672N.csv`(US Real Median Household Income, annual 2000-2025)
      - `DSPIC96.csv`      (US Real Disposable Personal Income, monthly 2000-2026)
      - `TDSP.csv`         (US Household Debt Service Payments % of Disposable Income, quarterly 2005-2026)
-  2. `EVAL/data/actuarial_stats/world_actuarial_stats.db` (`mode=ro`):
+  2. `ECON/data/actuarial_stats/world_actuarial_stats.db` (`mode=ro`):
      - `wb:FB.AST.NPER.ZS`   (6-country Bank NPLs %)
      - `wb:FR.INR.LNDP`      (Lending-deposit rate spread %)
      - `wb:NE.CON.PRVT.PC.KD`(6-country Real Household Consumption per Capita)
@@ -171,7 +171,7 @@ def run_study_a() -> Dict[str, Any]:
     ig_mean = statistics.mean(v * 100.0 for _, v in ig_oas)
     hy_mean = statistics.mean(v * 100.0 for _, v in hy_oas)
 
-    # 6-country World Bank NPLs & bank spreads from EVAL DB
+    # 6-country World Bank NPLs & bank spreads from ECON actuarial_stats DB
     conn = sqlite3.connect(f"file:{EVAL_DB_PATH}?mode=ro", uri=True)
     wb_npl: Dict[str, Any] = {}
     try:
@@ -419,7 +419,7 @@ def write_report(res: Dict[str, Any]) -> None:
     lines = [
         "# `Desktop/Proof` v2 — Empirical Evaluation on Household Income & Corporate Credit Data",
         "",
-        "## Study A — Corporate Credit Spreads vs Realized Delinquency (`FRED BAA10Y` + `DRBLACBS` + `EVAL WB NPL`)",
+        "## Study A — Corporate Credit Spreads vs Realized Delinquency (`FRED BAA10Y` + `DRBLACBS` + `ECON WB NPL`)",
         "",
         f"- Observations: `BAA10Y={sa['fred_series_counts']['BAA10Y']:,}`, `BAMLC0A0CM={sa['fred_series_counts']['BAMLC0A0CM']}`, `BAMLH0A0HYM2={sa['fred_series_counts']['BAMLH0A0HYM2']}`, `DRBLACBS={sa['fred_series_counts']['DRBLACBS']}`",
         f"- 2023–2026 Mean OAS: IG = `{sa['recent_2023_2026_oas_bps']['IG_mean_bps']} bps`, HY = `{sa['recent_2023_2026_oas_bps']['HY_mean_bps']} bps`",

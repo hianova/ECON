@@ -9,7 +9,7 @@ Gates:
      Compare out-of-sample 6-country (`AUS, BRA, CAN, CHN, DEU, GBR`, 2007-2024) real-basket
      price trajectory MDL bits across `U_t_fixed`, `U_t_mdl`, `USD`, `LCU`, `CPI`, `Equity`,
      plus 2014-2024 benchmark window including `BTC` (year-end spot reference).
-  3. Real-Economy Valuation Stability via `EVAL/build/eval_cli`:
+  3. Real-Economy Valuation Stability (retired `EVAL/build/eval_cli` gate; guarded):
      Hardware replacement (`evaluate`), Life Annuity across 2020->2022 rate/inflation shock
      (`life-annuity`), and Carbon/BESS (`carbon`, `bess`), checking physical action invariance
      and comparing nominal USD vs U_t-deflated valuation drift.
@@ -39,7 +39,8 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 NATURE_ROOT = Path(os.environ.get("NATURE_ROOT", Path(__file__).resolve().parents[4]))
 EVAL_ROOT = NATURE_ROOT / "EVAL"
-sys.path.insert(0, str(EVAL_ROOT))
+if EVAL_ROOT.is_dir():
+    sys.path.insert(0, str(EVAL_ROOT))
 
 from adapters.nature_causal_bridge import (  # noqa: E402
     EVAL_DB_PATH,
@@ -49,10 +50,14 @@ from adapters.nature_causal_bridge import (  # noqa: E402
     extract_time_capital_outcomes,
     load_causal_hardware_market,
 )
-from adapters.world_stats_bridge import (  # noqa: E402
-    calibrate_country_mortality,
-    load_causal_discount_curve,
-)
+try:
+    from adapters.world_stats_bridge import (  # noqa: E402
+        calibrate_country_mortality,
+        load_causal_discount_curve,
+    )
+except ImportError:
+    calibrate_country_mortality = None
+    load_causal_discount_curve = None
 
 PROOF_CLI = ROOT / "build/proof_cli"
 EVAL_CLI = EVAL_ROOT / "build/eval_cli"
@@ -93,6 +98,8 @@ def run_proof_calibrate(payload: Dict[str, Any], as_of_int: int, mode: str, cert
 
 
 def run_eval_json(args: List[str]) -> Dict[str, Any]:
+    if not EVAL_CLI.exists():
+        raise FileNotFoundError(f"Retired EVAL CLI not present: {EVAL_CLI}")
     proc = subprocess.run([str(EVAL_CLI), *args], cwd=str(EVAL_ROOT), capture_output=True, text=True, check=True)
     return json.loads(proc.stdout)
 
@@ -299,7 +306,7 @@ def run_gate2() -> Dict[str, Any]:
         "multidomain_2007_2024": mdl_multi_full,
         "multidomain_2015_2024_with_btc": mdl_multi_btc,
         "diagnostic_cpi_only_2007_2024": mdl_diag_full,
-        "btc_provenance": "External annual year-end BTC/USD closing benchmark (2014-2024); all other series strictly from EVAL world_actuarial_stats.db",
+        "btc_provenance": "External annual year-end BTC/USD closing benchmark (2014-2024); all other series strictly from ECON/data/actuarial_stats/world_actuarial_stats.db",
     }
 
 
@@ -308,6 +315,12 @@ def run_gate2() -> Dict[str, Any]:
 # =============================================================================
 
 def run_gate3() -> Dict[str, Any]:
+    if not EVAL_CLI.exists() or calibrate_country_mortality is None or load_causal_discount_curve is None:
+        return {
+            "passed": False,
+            "retired": True,
+            "note": "Retired EVAL/build/eval_cli and EVAL/adapters/world_stats_bridge; historical datasets migrated to ECON/data/.",
+        }
     # Compare nominal USD vs U_t_mdl-deflated valuations across:
     # (1) Life Annuity 2020 -> 2022 rate & inflation regime shock (`USA`, `JPN`, `DEU`)
     # (2) Hardware Replacement (`RTX_3090` causal 2022-10-01 vs 2024-10-01)
@@ -417,7 +430,7 @@ def run_gate3() -> Dict[str, Any]:
         p_bt.write_text(json.dumps(bess_ut))
         out_b_ut = run_eval_json(["bess", "--input", str(p_bt), "--book-value", "0", "--json"])
 
-        # Hardware market curve physical compute/$ progression check from EVAL historical files
+        # Hardware market curve physical compute/$ progression check from ECON/data/historical files
         hw24 = load_causal_hardware_market("2024-12-31")
         rtx3090_quotes = hw24["quotes_by_hw"].get("RTX_3090", [])
         hw_action_match = out_b_usd["opt_action_t0_name"] == out_b_ut["opt_action_t0_name"]
@@ -643,16 +656,21 @@ def write_markdown_report(res: Dict[str, Any]) -> None:
         "",
         "## Gate 3 — `EVAL` Real-Economy Valuation Stability (`eval_cli` Direct Checks)",
         "",
-        f"- Passed: `{g3['passed']}` | `U_t` trajectory: `2020={g3['u_trajectory']['2020']:.6f}`, `2022={g3['u_trajectory']['2022']:.6f}`, `2024={g3['u_trajectory']['2024']:.6f}`",
-        f"- Hardware sunk-cost invariance (`eval_cli evaluate`): `{g3['eval_hardware_sunk_cost_invariant']}` | BESS optimal action invariance (`USD` vs `U_t`): `{g3['bess_numeraire_invariance']['action_invariant']}` (`opt_action={g3['bess_numeraire_invariance']['usd_opt_action']}`)",
-        "",
-        "| Country | USD PV 2020 (¢) | USD PV 2022 (¢) | USD Shock (%) | `U_t` PV 2020 | `U_t` PV 2022 | `U_t` Shock (%) | Damping (pp) |",
-        "| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
-    for a in g3["life_annuity_2020_to_2022"]:
-        lines.append(
-            f"| {a['country']} | {a['usd_pv_2020_cents']:,} | {a['usd_pv_2022_cents']:,} | {a['usd_shock_pct']:+.2f}% | {a['ut_pv_2020_u']:,} | {a['ut_pv_2022_u']:,} | {a['ut_shock_pct']:+.2f}% | {a['shock_damping_pct_pts']:+.2f} |"
-        )
+    if g3.get("retired"):
+        lines.append(f"- **Retired**: {g3['note']}")
+    else:
+        lines += [
+            f"- Passed: `{g3['passed']}` | `U_t` trajectory: `2020={g3['u_trajectory']['2020']:.6f}`, `2022={g3['u_trajectory']['2022']:.6f}`, `2024={g3['u_trajectory']['2024']:.6f}`",
+            f"- Hardware sunk-cost invariance (`eval_cli evaluate`): `{g3['eval_hardware_sunk_cost_invariant']}` | BESS optimal action invariance (`USD` vs `U_t`): `{g3['bess_numeraire_invariance']['action_invariant']}` (`opt_action={g3['bess_numeraire_invariance']['usd_opt_action']}`)",
+            "",
+            "| Country | USD PV 2020 (¢) | USD PV 2022 (¢) | USD Shock (%) | `U_t` PV 2020 | `U_t` PV 2022 | `U_t` Shock (%) | Damping (pp) |",
+            "| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+        ]
+        for a in g3["life_annuity_2020_to_2022"]:
+            lines.append(
+                f"| {a['country']} | {a['usd_pv_2020_cents']:,} | {a['usd_pv_2022_cents']:,} | {a['usd_shock_pct']:+.2f}% | {a['ut_pv_2020_u']:,} | {a['ut_pv_2022_u']:,} | {a['ut_shock_pct']:+.2f}% | {a['shock_damping_pct_pts']:+.2f} |"
+            )
 
     lines += [
         "",
