@@ -228,8 +228,8 @@ ring0-gate: hygiene-gate flow-dep $(ECON_FLOW) $(ECON_ABI_H) $(ECON_FIR) $(RING0
 $(ECONCERT_OLN): lean/EconCert.lean $(FLOW_OLEAN) | $(BUILD_DIR) flow-dep
 	LEAN_PATH="$(FLOW_OLEAN_DIR):$(BUILD_DIR)" $(LEAN) -DwarningAsError=true -o $@ $<
 
-$(IBNR_ASL_OLN): lean/EconIbnrAsl.lean | $(BUILD_DIR)
-	$(LEAN) -DwarningAsError=true -o $@ $<
+$(IBNR_ASL_OLN): lean/EconIbnrAsl.lean $(FLOW_OLEAN) | $(BUILD_DIR) flow-dep
+	LEAN_PATH="$(FLOW_OLEAN_DIR)" $(LEAN) -DwarningAsError=true -o $@ $<
 
 $(BRIDGE_OLN): lean/EconEmergenceBridge.lean $(ECONCERT_OLN) | $(BUILD_DIR) bridge-dep
 	LEAN_PATH="$(BRIDGE_LEAN_PATH)" $(LEAN) -DwarningAsError=true -o $@ $<
@@ -252,11 +252,11 @@ $(BUILD_DIR)/EconCert.checked: $(ECONCERT_OLN)
 	LEAN_PATH="$(FLOW_OLEAN_DIR):$(BUILD_DIR)" $(LEANCHECKER) EconCert && touch $@
 
 $(BUILD_DIR)/EconIbnrAsl.checked: $(IBNR_ASL_OLN)
-	LEAN_PATH="$(BUILD_DIR)" $(LEANCHECKER) EconIbnrAsl && touch $@
+	LEAN_PATH="$(FLOW_OLEAN_DIR):$(BUILD_DIR)" $(LEANCHECKER) EconIbnrAsl && touch $@
 
 $(BUILD_DIR)/AxiomAuditIbnr.checked: $(BUILD_DIR)/EconIbnrAsl.checked
 	@python3 -c 'import re; txt=open("lean/EconIbnrAsl.lean").read(); thms=re.findall(r"^\s*theorem\s+(\S+)", txt, re.M); assert len(thms)>=10; open("$(BUILD_DIR)/AxiomAuditIbnr.lean","w").write("import EconIbnrAsl\n" + "".join(f"#print axioms EconIbnrAsl.{t}\n" for t in thms))'
-	@ax_ibnr="$$(LEAN_PATH="$(BUILD_DIR)" $(LEAN) -DwarningAsError=true $(BUILD_DIR)/AxiomAuditIbnr.lean)"; \
+	@ax_ibnr="$$(LEAN_PATH="$(FLOW_OLEAN_DIR):$(BUILD_DIR)" $(LEAN) -DwarningAsError=true $(BUILD_DIR)/AxiomAuditIbnr.lean)"; \
 		! printf '%s\n' "$$ax_ibnr" | grep -Eq 'sorryAx|Lean\.ofReduceBool|Lean\.trustCompiler'
 	@touch $@
 
@@ -275,10 +275,10 @@ fast-lean: hygiene-gate $(BUILD_DIR)/Econ.checked $(BUILD_DIR)/EconCert.checked 
 econ-gate: econ-build econ-benchmarks $(BUILD_DIR)/AxiomAuditBridge.checked
 	@echo "=== [Gate 3] ECON v2.0.0 8-Pillar Engine, Zero-FP-Trust __int128 Certs & Lean 4 Audits ==="
 	LEAN_PATH="$(FLOW_OLEAN_DIR):$(BUILD_DIR)" $(LEANCHECKER) EconCert
-	LEAN_PATH="$(BUILD_DIR)" $(LEANCHECKER) EconIbnrAsl
+	LEAN_PATH="$(FLOW_OLEAN_DIR):$(BUILD_DIR)" $(LEANCHECKER) EconIbnrAsl
 	LEAN_PATH="$(BRIDGE_LEAN_PATH)" $(LEANCHECKER) EconEmergenceBridge
 	@python3 -c 'import re; txt=open("lean/EconIbnrAsl.lean").read(); thms=re.findall(r"^\s*theorem\s+(\S+)", txt, re.M); assert len(thms)>=10; open("$(BUILD_DIR)/AxiomAuditIbnr.lean","w").write("import EconIbnrAsl\n" + "".join(f"#print axioms EconIbnrAsl.{t}\n" for t in thms))'
-	@ax_ibnr="$$(LEAN_PATH="$(BUILD_DIR)" $(LEAN) -DwarningAsError=true $(BUILD_DIR)/AxiomAuditIbnr.lean)"; \
+	@ax_ibnr="$$(LEAN_PATH="$(FLOW_OLEAN_DIR):$(BUILD_DIR)" $(LEAN) -DwarningAsError=true $(BUILD_DIR)/AxiomAuditIbnr.lean)"; \
 		! printf '%s\n' "$$ax_ibnr" | grep -Eq 'sorryAx|Lean\.ofReduceBool|Lean\.trustCompiler'
 	@if command -v z3 >/dev/null 2>&1; then \
 		z3_out="$$(z3 proofs/econ_ibnr_asl_ring0.smt2)"; \

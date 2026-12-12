@@ -61,6 +61,7 @@ namespace EconCert
 
 open Flow.Interval
 
+export Flow.Interval (posPart posPart_nonneg posPart_add_le)
 export Flow.FiniteSum (absInt absInt_nonneg int_sq_nonneg sumFin sumFin_congr sumFin_zero
   sumFin_zero_eq sumFin_succ sumFin_nonneg sumFin_add sumFin_sub sumFin_neg sumFin_const
   sumFin_swap sumFin_single_hit sumFin_add_split sumFin_le_sumFin sumFin_split_at)
@@ -78,21 +79,11 @@ theorem sumFin_mul_right (n : Nat) (f : Fin n → Int) (c : Int) :
 
 /-! ## 0. Domain Integer Helpers (`Flow.CholeskySDD` + Econ Domain) -/
 
-def posPart (x : Int) : Int :=
-  if 0 < x then x else 0
-
 def minInt (a b : Int) : Int :=
   if a ≤ b then a else b
 
 def maxInt (a b : Int) : Int :=
   if a ≤ b then b else a
-
-theorem posPart_nonneg (x : Int) : 0 ≤ posPart x := by
-  unfold posPart; split <;> omega
-
-theorem posPart_add_le (a b : Int) : posPart (a + b) ≤ posPart a + posPart b := by
-  unfold posPart
-  split <;> split <;> split <;> omega
 
 private theorem sumFin_cons_shift (n : Nat) (f : Nat → Int) :
     sumFin (n + 1) (fun j : Fin (n + 1) => f j.val) =
@@ -140,23 +131,10 @@ theorem lp_weak_duality_exact (m n : Nat) (A : Fin m → Fin n → Int)
     (hPrimal : ∀ i, b i ≤ sumFin n (fun j => A i j * x j))
     (hDual : ∀ j, sumFin m (fun i => A i j * y i) ≤ c j) :
     sumFin m (fun i => b i * y i) ≤ sumFin n (fun j => c j * x j) := by
-  have h1 : sumFin m (fun i => b i * y i) ≤
-      sumFin m (fun i => sumFin n (fun j => A i j * x j) * y i) :=
-    sumFin_le_sumFin m _ _ (fun i => Int.mul_le_mul_of_nonneg_right (hPrimal i) (hy i))
-  have h2 : sumFin m (fun i => sumFin n (fun j => A i j * x j) * y i) =
-      sumFin n (fun j => sumFin m (fun i => A i j * y i) * x j) := by
-    calc sumFin m (fun i => sumFin n (fun j => A i j * x j) * y i)
-        = sumFin m (fun i => sumFin n (fun j => (A i j * x j) * y i)) := by
-          apply sumFin_congr; intro i; exact sumFin_mul_right n _ (y i)
-      _ = sumFin n (fun j => sumFin m (fun i => (A i j * x j) * y i)) := sumFin_swap _
-      _ = sumFin n (fun j => sumFin m (fun i => (A i j * y i) * x j)) := by
-          apply sumFin_congr; intro j; apply sumFin_congr; intro i; grind
-      _ = sumFin n (fun j => sumFin m (fun i => A i j * y i) * x j) := by
-          apply sumFin_congr; intro j; exact (sumFin_mul_right m _ (x j)).symm
-  have h3 : sumFin n (fun j => sumFin m (fun i => A i j * y i) * x j) ≤
-      sumFin n (fun j => c j * x j) :=
-    sumFin_le_sumFin n _ _ (fun j => Int.mul_le_mul_of_nonneg_right (hDual j) (hx j))
-  omega
+  have h := Flow.FiniteSum.lp_weak_duality_int n m (fun j i => A i j) c b y x hy hx hDual
+    (fun i => by rw [sumFin_congr (fun j => Int.mul_comm (x j) (A i j))]; exact hPrimal i)
+  rw [sumFin_congr (fun j => Int.mul_comm (x j) (c j))] at h
+  exact h
 
 /-! ## 2. Pillar 1 — Microeconomics & Mechanism Design (M5–M8) -/
 

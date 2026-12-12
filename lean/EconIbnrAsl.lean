@@ -1,14 +1,15 @@
 /-
   EconIbnrAsl — Pure-Init Formal Verification Kernel for `econ_ibnr_asl_ring0`
   ==============================================================================
-  Zero imports (Pure Lean 4 `Init`), zero IO, zero `sorryAx`, zero custom `axiom`s,
+  Imports `Flow.Interval` (Pure Lean 4 `Init`), zero IO, zero `sorryAx`, zero custom `axiom`s,
   zero `Lean.ofReduceBool`. Audited with `-DwarningAsError=true` and `leanchecker`.
 -/
+import Flow.Interval
 
 namespace EconIbnrAsl
 
-def posPart (x : Int) : Int :=
-  if 0 < x then x else 0
+open Flow.Interval
+export Flow.Interval (posPart)
 
 def minInt (a b : Int) : Int :=
   if a ≤ b then a else b
