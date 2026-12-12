@@ -5,10 +5,60 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
+import sys
 import tempfile
 
 from econ_sdk import EconEngine, EconFastSession
+
+
+def verify_emergence_bridge() -> None:
+    """Verify EconEmergenceBridge Lean artifacts and cross-repo witness invariants."""
+    bridge_src = os.path.join("lean", "EconEmergenceBridge.lean")
+    assert os.path.isfile(bridge_src), f"Missing {bridge_src}"
+    for art in (
+        os.path.join("build", "EconEmergenceBridge.olean"),
+        os.path.join("build", "EconEmergenceBridge.checked"),
+        os.path.join("build", "AxiomAuditBridge.checked"),
+        os.path.join("build", "AxiomAuditBridge.lean"),
+    ):
+        assert os.path.isfile(art), f"Missing bridge verification artifact: {art}"
+
+    with open(bridge_src, "r", encoding="utf-8") as f:
+        txt = f.read()
+    code = re.sub(r"/-[\s\S]*?-/", "", txt)
+    code = re.sub(r"--.*", "", code)
+    for imp in ("import Info.Bounds", "import OpenSystemDecoherence", "import EconCert"):
+        assert imp in code, f"Missing required cross-repo import: {imp}"
+    assert "namespace EconEmergenceBridge" in code, "Missing namespace EconEmergenceBridge"
+    bad = re.findall(r"\b(sorry|axiom|native_decide|set_option)\b", code)
+    assert not bad, f"Forbidden Lean tokens found in {bridge_src}: {bad}"
+    thms = re.findall(r"^\s*theorem\s+(\S+)", code, re.M)
+    assert len(thms) >= 8, f"Expected >= 8 public theorems in {bridge_src}, got {len(thms)}"
+
+    with open(os.path.join("build", "AxiomAuditBridge.lean"), "r", encoding="utf-8") as f:
+        audit_txt = f.read()
+    for t in thms:
+        assert f"#print axioms EconEmergenceBridge.{t}" in audit_txt, f"Theorem {t} missing from AxiomAuditBridge.lean"
+
+    # Cross-check concrete bridge witnesses: 2-step DPI contraction, (tau/d)^L horizon, and joint TVaR
+    p0, p1, q0, q1 = 4, 0, 2, 2
+    u0, u1 = 3 * p0 + 1 * p1, 1 * p0 + 3 * p1
+    v0, v1 = 3 * q0 + 1 * q1, 1 * q0 + 3 * q1
+    d2 = abs((3 * u0 + 1 * u1) - (3 * v0 + 1 * v1)) + abs((1 * u0 + 3 * u1) - (1 * v0 + 3 * v1))
+    d0 = abs(p0 - q0) + abs(p1 - q1)
+    assert d2 <= 4 * 4 * d0
+    assert 2 * (1 ** 1) <= 2 ** 1 and 2 * (2 ** 2) <= 3 ** 2
+
+    eng = EconEngine("build/econ_cli")
+    with tempfile.TemporaryDirectory() as tmp:
+        jt = os.path.join(tmp, "bridge_tvar.json")
+        with open(jt, "w", encoding="utf-8") as f:
+            json.dump({"alpha_num": 5000, "alpha_den": 10000, "capital": 901, "losses": [150, 300, 800, 1000]}, f)
+        tv = eng.tvar_gate(jt)
+        assert tv["tvar_ceil"] == 900 and tv["solvency_ok"] == 1
+    print(f"  [BRIDGE PASS] EconEmergenceBridge ({len(thms)} public theorems, 0 forbidden tokens, cross-repo witnesses OK)")
 
 
 def expect_verify_fail(cli_path: str, cert_path: str, tag: str) -> None:
@@ -300,8 +350,12 @@ def main() -> None:
         # Invalid negative attachment must be rejected with non-zero exit code
         assert subprocess.run(["build/econ_cli", "asl-gate", ibnr_asl_p, "--attach", "-1"], capture_output=True, text=True).returncode != 0
 
-    print("  [TEST_TOOLS PASS] CLI + EconEngine + EconFastSession + Ring-0 + 22/22 Tamper-Rejection + ECN2 Wire checks PASS")
+    verify_emergence_bridge()
+    print("  [TEST_TOOLS PASS] CLI + EconEngine + EconFastSession + Ring-0 + 22/22 Tamper-Rejection + ECN2 Wire + Bridge checks PASS")
 
 
 if __name__ == "__main__":
-    main()
+    if "--bridge-only" in sys.argv[1:]:
+        verify_emergence_bridge()
+    else:
+        main()

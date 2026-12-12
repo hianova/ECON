@@ -17,10 +17,15 @@ SHLIB_EXT   := so
 SHLIB_FLAGS := -shared
 endif
 
-FLOW_DIR       := $(abspath ../FLOW)
-ELE_DIR        := $(abspath ../ELE)
-FLOW_OLEAN_DIR := $(FLOW_DIR)/build/lean
-FLOW_OLEAN     := $(FLOW_OLEAN_DIR)/Flow.olean
+FLOW_DIR         := $(abspath ../FLOW)
+INFO_DIR         := $(abspath ../INFO)
+QUA_DIR          := $(abspath ../QUA)
+ELE_DIR          := $(abspath ../ELE)
+FLOW_OLEAN_DIR   := $(FLOW_DIR)/build/lean
+INFO_OLEAN_DIR   := $(INFO_DIR)/build/lean
+QUA_OLEAN_DIR    := $(QUA_DIR)/build/lean
+ELE_BUILD_DIR    := $(ELE_DIR)/build
+FLOW_OLEAN       := $(FLOW_OLEAN_DIR)/Flow.olean
 FLOW_BIN       := $(FLOW_DIR)/build/flow
 FLOW_H         := $(FLOW_DIR)/core/flow.h
 SEARU_H        := $(FLOW_DIR)/core/searu.h
@@ -52,14 +57,16 @@ RING0_GATE_O  := $(BUILD_DIR)/econ_ring0_gate.o
 RING0_GATE    := $(BUILD_DIR)/econ_ring0_gate
 
 ECONCERT_OLN  := $(BUILD_DIR)/EconCert.olean
-IBNR_ASL_OLN  := $(BUILD_DIR)/EconIbnrAsl.olean
+IBNR_ASL_OLN     := $(BUILD_DIR)/EconIbnrAsl.olean
+BRIDGE_OLN       := $(BUILD_DIR)/EconEmergenceBridge.olean
+BRIDGE_LEAN_PATH := $(FLOW_OLEAN_DIR):$(INFO_OLEAN_DIR):$(ELE_BUILD_DIR):$(QUA_OLEAN_DIR):$(BUILD_DIR)
 ECON_LIB      := $(BUILD_DIR)/libecon.$(SHLIB_EXT)
 ECON_CLI      := $(BUILD_DIR)/econ_cli
 CERT_DIR      := $(BUILD_DIR)/certs
 CERT_MODS     := CertEconArbBidAsk CertEconSniperUpgrade CertEconMotSos CertEconRiskDro CertEconCopulaObs CertEconClearing CertEconMechVcg CertEconMsDeficit CertEconFisherEq CertEconAgency CertEconAdverse CertEconMargin CertEconInstRaw CertEconInstRepaired
 
 .DEFAULT_GOAL := all
-.PHONY: all hygiene-gate flow-dep ring0-gate econ-build econ-benchmarks econ-gate domains-verify fast-lean fast-verify test verify clean
+.PHONY: all hygiene-gate flow-dep bridge-dep ring0-gate econ-build econ-benchmarks econ-gate domains-verify fast-lean fast-verify test verify clean
 
 $(BUILD_DIR):
 	@mkdir -p $(BUILD_DIR)
@@ -71,7 +78,7 @@ hygiene-gate: | $(BUILD_DIR)
 		(echo "ERROR: Econ.lean violates SSOT pure-config rule!" >&2 && exit 1)
 	@econ_lines="$$(wc -l < Econ.lean | tr -d '[:space:]')"; \
 	if [ "$$econ_lines" -gt 150 ]; then echo "ERROR: Econ.lean exceeds 150 lines ($$econ_lines)" >&2; exit 1; fi
-	@! grep -Eq '^[[:space:]]*axiom[[:space:]]|\bsorry\b|native_decide' lean/EconCert.lean lean/EconIbnrAsl.lean || \
+	@! grep -Eq '^[[:space:]]*axiom[[:space:]]|\bsorry\b|native_decide' lean/EconCert.lean lean/EconIbnrAsl.lean lean/EconEmergenceBridge.lean || \
 		(echo "ERROR: lean/ contains sorry, axiom, or native_decide!" >&2 && exit 1)
 	@printf '#include "econ_cert.h"\n#include "econ_wire.h"\n#include "econ_fin.h"\n#include "econ_actuary.h"\n#include "econ_clearing.h"\n#include "econ_mech.h"\n#include "econ_agency.h"\n#include "econ_adverse.h"\n#include "econ_margin.h"\n#include "econ_inst.h"\n#include "econ_ring0.h"\n#include "econ_ibnr_asl_ring0.h"\nint econ_cpp20_probe(void){ return (int)(sizeof(econ_cert_record_t) + sizeof(econ_wire_cert_t) + sizeof(econ_r0_xol_req_t) + sizeof(econ_r0_ibnr_asl_req_t)); }\n' | \
 		$(CXX) -x c++ -std=c++20 -Wall -Wextra -Wpedantic -Werror -Iinclude $(FLOW_INC_FLAGS) -c - -o $(BUILD_DIR)/.cpp_probe.o
@@ -81,6 +88,11 @@ hygiene-gate: | $(BUILD_DIR)
 flow-dep:
 	@test -f "$(FLOW_OLEAN)" && test -f "$(FLOW_OLEAN_DIR)/Flow/Schema.olean" && test -f "$(FLOW_OLEAN_DIR)/Flow/Interval.olean" && test -f "$(FLOW_OLEAN_DIR)/Flow/CholeskySDD.olean" && test -x "$(FLOW_BIN)" || \
 		$(MAKE) -C "$(FLOW_DIR)" all lean
+
+bridge-dep: flow-dep
+	@test -f "$(INFO_OLEAN_DIR)/Info/Bounds.olean" || $(MAKE) -C "$(INFO_DIR)" fast-lean
+	@test -f "$(QUA_OLEAN_DIR)/Qua/HolographicMagicTheory.olean" || $(MAKE) -C "$(QUA_DIR)" lean
+	@test -f "$(ELE_BUILD_DIR)/OpenSystemDecoherence.olean" || $(MAKE) -C "$(ELE_DIR)" lean
 
 $(FLOW_OLEAN):
 	$(MAKE) -C "$(FLOW_DIR)" all lean
@@ -219,13 +231,16 @@ $(ECONCERT_OLN): lean/EconCert.lean $(FLOW_OLEAN) | $(BUILD_DIR) flow-dep
 $(IBNR_ASL_OLN): lean/EconIbnrAsl.lean | $(BUILD_DIR)
 	$(LEAN) -DwarningAsError=true -o $@ $<
 
+$(BRIDGE_OLN): lean/EconEmergenceBridge.lean $(ECONCERT_OLN) | $(BUILD_DIR) bridge-dep
+	LEAN_PATH="$(BRIDGE_LEAN_PATH)" $(LEAN) -DwarningAsError=true -o $@ $<
+
 $(ECON_LIB): $(ECON_SRCS) $(ECON_HDRS) $(FLOW_H) $(SEARU_H) | $(BUILD_DIR)
 	$(CC) $(ECON_CFLAGS) -fPIC $(SHLIB_FLAGS) $(ECON_SRCS) $(ECON_LDFLAGS) -o $@
 
 $(ECON_CLI): src/econ_cli.c $(ECON_SRCS) $(ECON_HDRS) $(FLOW_H) $(SEARU_H) | $(BUILD_DIR)
 	$(CC) $(ECON_CFLAGS) src/econ_cli.c $(ECON_SRCS) $(ECON_LDFLAGS) -o $@
 
-econ-build: hygiene-gate $(ECONCERT_OLN) $(IBNR_ASL_OLN) $(ECON_LIB) $(ECON_CLI)
+econ-build: hygiene-gate $(ECONCERT_OLN) $(IBNR_ASL_OLN) $(BRIDGE_OLN) $(ECON_LIB) $(ECON_CLI)
 
 econ-benchmarks:
 	python3 oracles/gen_benchmarks.py
@@ -245,13 +260,23 @@ $(BUILD_DIR)/AxiomAuditIbnr.checked: $(BUILD_DIR)/EconIbnrAsl.checked
 		! printf '%s\n' "$$ax_ibnr" | grep -Eq 'sorryAx|Lean\.ofReduceBool|Lean\.trustCompiler'
 	@touch $@
 
-fast-lean: hygiene-gate $(BUILD_DIR)/Econ.checked $(BUILD_DIR)/EconCert.checked $(BUILD_DIR)/AxiomAuditIbnr.checked
-	@echo "=== [ECON Incremental fast-lean] PASS (Econ + EconCert + EconIbnrAsl leanchecker + axiom audit) ==="
+$(BUILD_DIR)/EconEmergenceBridge.checked: $(BRIDGE_OLN)
+	LEAN_PATH="$(BRIDGE_LEAN_PATH)" $(LEANCHECKER) EconEmergenceBridge && touch $@
 
-econ-gate: econ-build econ-benchmarks
+$(BUILD_DIR)/AxiomAuditBridge.checked: $(BUILD_DIR)/EconEmergenceBridge.checked
+	@python3 -c 'import re; txt=open("lean/EconEmergenceBridge.lean").read(); code=re.sub(r"/-[\s\S]*?-/", "", txt); code=re.sub(r"--.*", "", code); bad=re.findall(r"\b(sorry|axiom|native_decide|set_option)\b", code); assert not bad, f"Forbidden tokens: {bad}"; thms=re.findall(r"^\s*theorem\s+(\S+)", code, re.M); assert len(thms)>=8, f"Expected >=8 theorems, got {len(thms)}"; open("$(BUILD_DIR)/AxiomAuditBridge.lean","w").write("import EconEmergenceBridge\n" + "".join(f"#print axioms EconEmergenceBridge.{t}\n" for t in thms)); print(f"  [ECON] Auditing {len(thms)} EconEmergenceBridge theorems...")'
+	@ax_bridge="$$(LEAN_PATH="$(BRIDGE_LEAN_PATH)" $(LEAN) -DwarningAsError=true $(BUILD_DIR)/AxiomAuditBridge.lean)"; \
+		! printf '%s\n' "$$ax_bridge" | grep -Eq 'sorryAx|Lean\.ofReduceBool|Lean\.trustCompiler'
+	@touch $@
+
+fast-lean: hygiene-gate $(BUILD_DIR)/Econ.checked $(BUILD_DIR)/EconCert.checked $(BUILD_DIR)/AxiomAuditIbnr.checked $(BUILD_DIR)/AxiomAuditBridge.checked
+	@echo "=== [ECON Incremental fast-lean] PASS (Econ + EconCert + EconIbnrAsl + EconEmergenceBridge leanchecker + axiom audit) ==="
+
+econ-gate: econ-build econ-benchmarks $(BUILD_DIR)/AxiomAuditBridge.checked
 	@echo "=== [Gate 3] ECON v2.0.0 8-Pillar Engine, Zero-FP-Trust __int128 Certs & Lean 4 Audits ==="
 	LEAN_PATH="$(FLOW_OLEAN_DIR):$(BUILD_DIR)" $(LEANCHECKER) EconCert
 	LEAN_PATH="$(BUILD_DIR)" $(LEANCHECKER) EconIbnrAsl
+	LEAN_PATH="$(BRIDGE_LEAN_PATH)" $(LEANCHECKER) EconEmergenceBridge
 	@python3 -c 'import re; txt=open("lean/EconIbnrAsl.lean").read(); thms=re.findall(r"^\s*theorem\s+(\S+)", txt, re.M); assert len(thms)>=10; open("$(BUILD_DIR)/AxiomAuditIbnr.lean","w").write("import EconIbnrAsl\n" + "".join(f"#print axioms EconIbnrAsl.{t}\n" for t in thms))'
 	@ax_ibnr="$$(LEAN_PATH="$(BUILD_DIR)" $(LEAN) -DwarningAsError=true $(BUILD_DIR)/AxiomAuditIbnr.lean)"; \
 		! printf '%s\n' "$$ax_ibnr" | grep -Eq 'sorryAx|Lean\.ofReduceBool|Lean\.trustCompiler'
@@ -290,7 +315,7 @@ all: hygiene-gate ring0-gate econ-build
 
 test: ring0-gate econ-gate
 	@echo "================================================================================"
-	@echo "   ALL ECON v2.0.0 RING-0, LEAN 4 (49 THMS), Z3 QF_NIA & INSTITUTIONAL GATES PASS"
+	@echo "   ALL ECON v2.0.0 RING-0, LEAN 4 (58 THMS), Z3 QF_NIA & INSTITUTIONAL GATES PASS"
 	@echo "================================================================================"
 
 verify: test domains-verify
@@ -299,6 +324,7 @@ fast-verify: fast-lean ring0-gate $(ECON_CLI)
 	@test -z "$$(./$(ECON_CLI) --help 2>&1 >/dev/null)" || (echo "ERROR: --help emitted stderr" >&2 && exit 1)
 	@test -z "$$(./$(ECON_CLI) -h 2>&1 >/dev/null)" || (echo "ERROR: -h emitted stderr" >&2 && exit 1)
 	./$(ECON_CLI) selftest
+	python3 oracles/test_tools.py --bridge-only
 	@echo "=== ECON v2.0.0 — INCREMENTAL FAST-VERIFY PASSED ==="
 
 domains-verify: $(RING0_OBJ)
