@@ -398,6 +398,12 @@ static int cmd_selftest(void) {
 [redacted historical line]
 [redacted historical line]
 [redacted historical line]
+    if (!pk || !sig) {
+        free(pk);
+        free(sig);
+        fprintf(stderr, "FAIL: OOM allocating hybrid sig buffers\n");
+        return 1;
+    }
     char sha_hex[65];
     uint32_t vok = 0U;
     sign_wire_receipt(wire, wlen, pk, sig, sha_hex, &vok);
