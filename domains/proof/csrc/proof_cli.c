@@ -5,7 +5,6 @@
 #include "flow_sha256_io.h"
 #include "info.h"
 #include "econ_ring0.h"
-[redacted historical line]
 #include "mkt_micro_ring0.h"
 
 #include <ctype.h>
@@ -258,25 +257,47 @@ static bool json_get_u64_matrix4(const char *json, const char *key,
 }
 
 /* ============================================================================
-[redacted historical line]
+ * Deterministic FLOW HMAC-SHA256 Receipt Derivation & Verification
  * ============================================================================ */
 
-static void derive_seed_material(uint64_t tag, uint8_t seed64[64], uint8_t rnd[32]) {
+static void derive_receipt_key(uint64_t tag, uint8_t key_out[32], uint8_t key_id_out[32]) {
     uint8_t material[16];
     flow_ir_wire_write_le64(material, UINT64_C(0x50524F4F46554F4D)); /* "PROOFUOM" */
     flow_ir_wire_write_le64(material + 8U, tag);
-[redacted historical line]
-    uint8_t h64[64];
-[redacted historical line]
+
+    flow_sha256_ctx_t kctx;
+    flow_sha256_init(&kctx);
+    flow_sha256_update(&kctx, material, sizeof(material));
+    flow_sha256_final(&kctx, key_out);
+
+    flow_sha256_init(&kctx);
+    flow_sha256_update(&kctx, key_out, 32U);
+    flow_sha256_final(&kctx, key_id_out);
+}
+
+static uint32_t ct_eq_32(const uint8_t a[32], const uint8_t b[32]) {
+    uint8_t diff = 0U;
     for (size_t i = 0U; i < 32U; ++i) {
-        rnd[i] = h64[i];
+        diff |= (uint8_t)(a[i] ^ b[i]);
     }
+    return (diff == 0U) ? 1U : 0U;
+}
+
+static uint32_t verify_wire_receipt(
+    uint64_t tag, const uint8_t *msg, size_t mlen, const uint8_t key_id[32], const uint8_t mac[32]) {
+    uint8_t key[32], expected_id[32], expected_mac[32];
+    derive_receipt_key(tag, key, expected_id);
+    flow_hmac_sha256_bytes(key, 32U, msg, mlen, expected_mac);
+    uint32_t id_ok = ct_eq_32(key_id, expected_id);
+    uint32_t mac_ok = ct_eq_32(mac, expected_mac);
+    memset(key, 0, sizeof(key));
+    return id_ok & mac_ok;
 }
 
 static void sign_wire_receipt(
     const uint8_t *wire, size_t wire_len,
-[redacted historical line]
-[redacted historical line]
+    uint8_t key_id_out[32],
+    uint8_t mac_out[32],
     char sha256_hex_out[65],
     uint32_t *verify_ok_out) {
     uint8_t msg[32 + PROOF_WIRE_MAX_BYTES * 2U];
@@ -291,18 +312,11 @@ static void sign_wire_receipt(
     flow_sha256_final(&sctx, digest);
     flow_sha256_digest_to_hex(digest, sha256_hex_out);
 
-    uint8_t seed64[64], rnd[32];
-[redacted historical line]
-    if (!sk) {
-        *verify_ok_out = 0U;
-        return;
-    }
-    derive_seed_material(UINT64_C(1), seed64, rnd);
-[redacted historical line]
-[redacted historical line]
-[redacted historical line]
-    free(sk);
-    *verify_ok_out = vok;
+    uint8_t key[32];
+    derive_receipt_key(UINT64_C(1), key, key_id_out);
+    flow_hmac_sha256_bytes(key, 32U, msg, (size_t)mlen, mac_out);
+    memset(key, 0, sizeof(key));
+    *verify_ok_out = verify_wire_receipt(UINT64_C(1), msg, (size_t)mlen, key_id_out, mac_out);
 }
 
 /* ============================================================================
@@ -395,35 +409,24 @@ static int cmd_selftest(void) {
         return 1;
     }
 
-[redacted historical line]
-[redacted historical line]
-[redacted historical line]
-    if (!pk || !sig) {
-        free(pk);
-        free(sig);
-        fprintf(stderr, "FAIL: OOM allocating hybrid sig buffers\n");
-        return 1;
-    }
+    /* FLOW HMAC-SHA256 Receipt check + 1-bit tamper check */
+    uint8_t key_id[32], mac[32];
     char sha_hex[65];
     uint32_t vok = 0U;
-    sign_wire_receipt(wire, wlen, pk, sig, sha_hex, &vok);
+    sign_wire_receipt(wire, wlen, key_id, mac, sha_hex, &vok);
     if (vok != 1U) {
-        free(pk);
-        free(sig);
-[redacted historical line]
+        fprintf(stderr, "FAIL: FLOW HMAC-SHA256 receipt sign/verify\n");
         return 1;
     }
-    /* Flip 1 byte in signature & verify rejection */
-    sig[0] ^= UINT8_C(0x01);
+    /* Flip 1 byte in MAC & verify rejection */
+    mac[0] ^= UINT8_C(0x01);
     char wire_hex[PROOF_WIRE_MAX_BYTES * 2U + 1U];
     uint8_t msg[32 + PROOF_WIRE_MAX_BYTES * 2U];
     bytes_to_hex(wire, wlen, wire_hex);
     int mlen = snprintf((char *)msg, sizeof(msg), "PRF1:%s", wire_hex);
-[redacted historical line]
-    free(pk);
-    free(sig);
+    uint32_t tamper_ok = verify_wire_receipt(UINT64_C(1), msg, (size_t)mlen, key_id, mac);
     if (tamper_ok != 0U) {
-[redacted historical line]
+        fprintf(stderr, "FAIL: tampered receipt MAC accepted\n");
         return 1;
     }
 
@@ -455,7 +458,7 @@ static int cmd_selftest(void) {
     }
 
     printf("SELFTEST PASS: ring0=OK wire_bytes=%zu info_joint_bits_q12=%" PRIu64
-[redacted historical line]
+           " econ_shortfall=%" PRId64 " flow_hmac_sha256_ok=1 dcf_corridor=[%" PRIu64 ",%" PRIu64
            "] mkt_spread_q16=%" PRId64 " sha256=%s\n",
            wlen, jmdl.seq_joint_bits_q12, cres.systemic_shortfall_lo,
            dres.v_min_u, dres.v_max_u, (int64_t)(mq.ask_q16 - mq.bid_q16), sha_hex);
@@ -552,21 +555,14 @@ static int cmd_calibrate(int argc, char **argv) {
     char wire_hex[PROOF_WIRE_MAX_BYTES * 2U + 1U];
     bytes_to_hex(wire, wlen, wire_hex);
 
-[redacted historical line]
-[redacted historical line]
-[redacted historical line]
-[redacted historical line]
-    char sha_hex[65];
+    uint8_t key_id[32], mac[32];
+    char key_id_hex[65], mac_hex[65], sha_hex[65];
     uint32_t vok = 0U;
-    if (!pk || !sig || !pk_hex || !sig_hex) {
-        free(pk); free(sig); free(pk_hex); free(sig_hex);
-        return 4;
-    }
-    sign_wire_receipt(wire, wlen, pk, sig, sha_hex, &vok);
-[redacted historical line]
-[redacted historical line]
+    sign_wire_receipt(wire, wlen, key_id, mac, sha_hex, &vok);
+    bytes_to_hex(key_id, sizeof(key_id), key_id_hex);
+    bytes_to_hex(mac, sizeof(mac), mac_hex);
 
-    char out_json[32768];
+    char out_json[8192];
     snprintf(out_json, sizeof(out_json),
              "{\n"
              "  \"wire_magic\": \"PRF1\",\n"
@@ -582,10 +578,10 @@ static int cmd_calibrate(int argc, char **argv) {
              "  \"wire_bytes\": %zu,\n"
              "  \"wire_hex\": \"%s\",\n"
              "  \"payload_sha256\": \"%s\",\n"
-[redacted historical line]
-             "  \"pq_verify_ok\": %s,\n"
-             "  \"pq_hybrid_pk_hex\": \"%s\",\n"
-             "  \"pq_hybrid_sig_hex\": \"%s\"\n"
+             "  \"receipt_scheme\": \"FLOW_HMAC_SHA256\",\n"
+             "  \"receipt_verify_ok\": %s,\n"
+             "  \"receipt_key_id_hex\": \"%s\",\n"
+             "  \"receipt_mac_hex\": \"%s\"\n"
              "}\n",
              res.as_of_ts,
              (res.mode == PROOF_MODE_FIXED) ? "fixed" : "causal-mdl",
@@ -594,12 +590,11 @@ static int cmd_calibrate(int argc, char **argv) {
              res.min_pillar_q16, res.max_pillar_q16, res.causal_disp_q16,
              wlen, wire_hex, sha_hex,
              (vok == 1U) ? "true" : "false",
-             pk_hex, sig_hex);
+             key_id_hex, mac_hex);
 
     if (cert_path) {
         FILE *cf = fopen(cert_path, "wb");
         if (!cf) {
-            free(pk); free(sig); free(pk_hex); free(sig_hex);
             fprintf(stderr, "ERROR: cannot write %s\n", cert_path);
             return 4;
         }
@@ -608,10 +603,6 @@ static int cmd_calibrate(int argc, char **argv) {
     }
 
     printf("%s", out_json);
-    free(pk);
-    free(sig);
-    free(pk_hex);
-    free(sig_hex);
     return (vok == 1U) ? 0 : 4;
 }
 
@@ -638,42 +629,32 @@ static int cmd_verify_cert(int argc, char **argv) {
 
     char wire_hex[PROOF_WIRE_MAX_BYTES * 2U + 1U];
     char sha_claimed[65];
-[redacted historical line]
-[redacted historical line]
-[redacted historical line]
-[redacted historical line]
-    if (!pk_hex || !sig_hex || !pk || !sig) {
-        free(json); free(pk_hex); free(sig_hex); free(pk); free(sig);
-        return 4;
-    }
+    char key_id_hex[65], mac_hex[65];
+    uint8_t key_id[32], mac[32];
 
     if (!json_get_string(json, "wire_hex", wire_hex, sizeof(wire_hex)) ||
         !json_get_string(json, "payload_sha256", sha_claimed, sizeof(sha_claimed)) ||
-[redacted historical line]
-[redacted historical line]
-        free(json); free(pk_hex); free(sig_hex); free(pk); free(sig);
+        !json_get_string(json, "receipt_key_id_hex", key_id_hex, sizeof(key_id_hex)) ||
+        !json_get_string(json, "receipt_mac_hex", mac_hex, sizeof(mac_hex))) {
+        free(json);
         fprintf(stderr, "REJECTED: missing fields in cert\n");
         return 3;
     }
     free(json);
 
     uint8_t wire[PROOF_WIRE_MAX_BYTES];
-    size_t wlen = 0U, pklen = 0U, siglen = 0U;
+    size_t wlen = 0U, idlen = 0U, maclen = 0U;
     if (!hex_to_bytes(wire_hex, strlen(wire_hex), wire, sizeof(wire), &wlen) ||
-[redacted historical line]
-[redacted historical line]
-[redacted historical line]
-[redacted historical line]
-        free(pk_hex); free(sig_hex); free(pk); free(sig);
+        !hex_to_bytes(key_id_hex, strlen(key_id_hex), key_id, sizeof(key_id), &idlen) ||
+        idlen != sizeof(key_id) ||
+        !hex_to_bytes(mac_hex, strlen(mac_hex), mac, sizeof(mac), &maclen) ||
+        maclen != sizeof(mac)) {
         fprintf(stderr, "REJECTED: invalid hex lengths\n");
         return 3;
     }
-    free(pk_hex);
-    free(sig_hex);
 
     proof_uom_res_t res;
     if (proof_r0_unpack_wire(wire, (uint32_t)wlen, &res) != PROOF_R0_OK) {
-        free(pk); free(sig);
         fprintf(stderr, "REJECTED: invalid PRF1 wire binary\n");
         return 3;
     }
@@ -688,16 +669,13 @@ static int cmd_verify_cert(int argc, char **argv) {
     flow_sha256_final(&sctx, digest);
     flow_sha256_digest_to_hex(digest, sha_got);
     if (strcmp(sha_got, sha_claimed) != 0) {
-        free(pk); free(sig);
         fprintf(stderr, "REJECTED: sha256 mismatch\n");
         return 3;
     }
 
-[redacted historical line]
-    free(pk);
-    free(sig);
+    uint32_t vok = verify_wire_receipt(UINT64_C(1), msg, (size_t)mlen, key_id, mac);
     if (vok != 1U) {
-[redacted historical line]
+        fprintf(stderr, "REJECTED: FLOW HMAC-SHA256 receipt invalid\n");
         return 3;
     }
 
@@ -799,7 +777,7 @@ static int cmd_compare_mdl(int argc, char **argv) {
 }
 
 /* ============================================================================
-[redacted historical line]
+ * Subcommand 5: clear-compare (ECON Eisenberg-Noe + Proof Ring-0 + FLOW HMAC)
  * ============================================================================ */
 
 static int cmd_clear_compare(int argc, char **argv) {
@@ -888,26 +866,19 @@ static int cmd_clear_compare(int argc, char **argv) {
     proof_r0_eval_clear_arch(&arch_f, &r_f);
     proof_r0_eval_clear_arch(&arch_p, &r_p);
 
-    /* Sign an O(1) constant-size PQ hybrid receipt covering the narrow settlement summary */
+    /* Compute and verify an O(1) 32-byte FLOW HMAC-SHA256 receipt covering the narrow settlement summary */
     uint8_t receipt_payload[32];
     flow_ir_wire_write_le64(receipt_payload + 0U, (uint64_t)res_narrow.total_paid_lo);
     flow_ir_wire_write_le64(receipt_payload + 8U, (uint64_t)res_narrow.systemic_shortfall_lo);
     flow_ir_wire_write_le64(receipt_payload + 16U, (uint64_t)res_narrow.conservation_ok);
     flow_ir_wire_write_le64(receipt_payload + 24U, (uint64_t)nb);
 
-[redacted historical line]
-[redacted historical line]
-[redacted historical line]
-    uint32_t pq_ok = 0U;
-    if (pk && sig && sk) {
-        uint8_t seed64[64], rnd[32];
-        derive_seed_material(UINT64_C(2), seed64, rnd);
-[redacted historical line]
-[redacted historical line]
-[redacted historical line]
-        }
-    }
-    free(pk); free(sig); free(sk);
+    uint8_t rkey[32], rkey_id[32], rmac[32];
+    derive_receipt_key(UINT64_C(2), rkey, rkey_id);
+    flow_hmac_sha256_bytes(rkey, 32U, receipt_payload, sizeof(receipt_payload), rmac);
+    memset(rkey, 0, sizeof(rkey));
+    uint32_t receipt_ok = verify_wire_receipt(
+        UINT64_C(2), receipt_payload, sizeof(receipt_payload), rkey_id, rmac);
 
     printf("{\n"
            "  \"n_banks\": %u,\n"
@@ -919,8 +890,8 @@ static int cmd_clear_compare(int argc, char **argv) {
            "    \"verify_entropy_q16\": %" PRIu64 ",\n"
            "    \"externality_cost_q16\": %" PRIu64 ",\n"
            "    \"info_insensitive_ok\": %s,\n"
-           "    \"pq_receipt_bytes\": %u,\n"
-           "    \"pq_verify_ok\": %s\n"
+           "    \"receipt_bytes\": %u,\n"
+           "    \"receipt_verify_ok\": %s\n"
            "  },\n"
            "  \"fractional_bank\": {\n"
            "    \"default_count\": %u,\n"
@@ -941,13 +912,13 @@ static int cmd_clear_compare(int argc, char **argv) {
            res_narrow.default_count_lo, res_narrow.systemic_shortfall_lo, res_narrow.total_paid_lo,
            r_n.verify_entropy_q16, r_n.externality_cost_q16,
            (r_n.info_insensitive_ok == 1U) ? "true" : "false",
-[redacted historical line]
+           (unsigned)sizeof(rmac), (receipt_ok == 1U) ? "true" : "false",
            res_frac.default_count_lo, res_frac.contagion_count_lo,
            res_frac.systemic_shortfall_lo, res_frac.total_paid_lo,
            r_f.verify_entropy_q16,
            (r_f.info_insensitive_ok == 1U) ? "true" : "false",
            r_p.verify_entropy_q16, r_p.externality_cost_q16, r_p.total_friction_q16);
-    return (pq_ok == 1U) ? 0 : 4;
+    return (receipt_ok == 1U) ? 0 : 4;
 }
 
 /* ============================================================================

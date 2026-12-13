@@ -1,13 +1,13 @@
 # `Desktop/Proof` — EVAL 5-Gate Acceptance Report (`U_t` Composite Unit of Measure)
 
 - **Overall Acceptance**: **ALL 5 GATES PASS**
-[redacted historical line]
+- **Sources Read-Only**: `ECON/data/actuarial_stats/world_actuarial_stats.db`, retired `EVAL/build/eval_cli`, `INFO`, `ECON`, `MATH`, `FLOW`
 
 ## Gate 1 — Strict-Causal Zero-Future-Leak (`EVAL v5` Truncation Proof)
 
 - `zero_future_leak_proved`: `True` | Passed: `True`
 
-| Cutoff | Deleted Future Rows | `U_t` (Fixed) | `U_t` (Causal-MDL) | Weights BPS `[E, C_grid, Y, A]` | Bit-Exact Truncation | PQ Verify |
+| Cutoff | Deleted Future Rows | `U_t` (Fixed) | `U_t` (Causal-MDL) | Weights BPS `[E, C_grid, Y, A]` | Bit-Exact Truncation | Receipt Verify |
 | :--- | ---: | ---: | ---: | :--- | :---: | :---: |
 | 2008-12-31 | 78,379 | 1.063293 | 1.040629 | `[2963, 3707, 1897, 1433]` | PASS | PASS |
 | 2019-12-31 | 27,564 | 1.258320 | 1.233590 | `[3388, 2188, 2486, 1938]` | PASS | PASS |
@@ -64,13 +64,13 @@
 | JPN | 53,722,177 | 40,039,980 | -25.47% | 42,997,283 | 42,381,377 | -1.43% | +24.04 |
 | DEU | 49,203,378 | 37,333,244 | -24.12% | 39,380,600 | 38,904,076 | -1.21% | +22.91 |
 
-[redacted historical line]
+## Gate 4 — Zero-Externality Clearing & Information-Insensitivity (`ECON` + `FLOW` HMAC-SHA256)
 
 - Passed: `True` | Interbank Graph: `n_banks=4`, Peers: `10,000`
 
-| Architecture | Defaults | Systemic Shortfall | Verification Entropy (Q16) | Externality Cost (Q16) | Info-Insensitive? | PQ Proof Size |
+| Architecture | Defaults | Systemic Shortfall | Verification Entropy (Q16) | Externality Cost (Q16) | Info-Insensitive? | Receipt Size |
 | :--- | ---: | ---: | ---: | ---: | :---: | ---: |
-[redacted historical line]
+| **Narrow `U_t` (100% Reserve + `FLOW` HMAC-SHA256)** | 0 | 0 | 0 | 0 | `True` | 32 B (`O(1)`) |
 | **Fractional Bank (55% Res, 30d Gap)** | 1 | 2000 | 1986080 | 0 | `False` | N/A |
 | **PoW Global Broadcast (`O(N)` Relay)** | 0 | 0 | 0 | 6,549,345 | `True` (at `O(N)` cost) | `O(N)` state |
 

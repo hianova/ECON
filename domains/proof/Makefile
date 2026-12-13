@@ -4,7 +4,6 @@ FLOW_DIR    ?= $(NATURE_ROOT)/FLOW
 MATH_DIR    ?= $(NATURE_ROOT)/MATH
 INFO_DIR    ?= $(NATURE_ROOT)/INFO
 ECON_DIR    ?= $(NATURE_ROOT)/ECON
-[redacted historical line]
 Z3          ?= z3
 LEAN        ?= $(shell command -v lean || echo $(HOME)/.elan/bin/lean)
 LEANCHECKER ?= $(shell command -v leanchecker || echo $(HOME)/.elan/bin/leanchecker)
@@ -19,13 +18,11 @@ GPR_FLAGS := -std=c17 -O2 -ffreestanding -fno-builtin -fno-stack-protector \
 HOST_FLAGS := -std=c17 -O2 -Wall -Wextra -Werror -Wpedantic -Wconversion \
               -Iinclude -I$(FLOW_DIR)/core -I$(FLOW_DIR)/sdk \
               -I$(MATH_DIR)/include -I$(INFO_DIR)/include -I$(INFO_DIR)/build \
-[redacted historical line]
+              -I$(ECON_DIR)/include \
               -isystem $(ECON_DIR)/domains/mkt/include
 
 NATURE_OBJS := $(INFO_DIR)/build/info_ring0.o \
-               $(ECON_DIR)/build/econ_ring0.o \
-[redacted historical line]
-[redacted historical line]
+               $(ECON_DIR)/build/econ_ring0.o
 
 .PHONY: all pure-gpr cli z3 lean audit oracle eval-accept credit-eval verify clean
 

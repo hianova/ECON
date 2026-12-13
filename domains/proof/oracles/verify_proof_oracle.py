@@ -6,9 +6,9 @@ Verifies:
   - Fixed & Causal-MDL U_t calibration across 50 randomized 4-pillar runs (`max_q32_diff == 0`).
   - Simplex sum == 10000, floor >= 1000, cap <= 7000, and convex bounds `[min, max]`.
   - Uniform scaling homogeneity (ratios preserved under common integer multiplier).
-[redacted historical line]
+  - Full `.proofcert.json` (`PRF1` + SHA-256 + FLOW HMAC-SHA256) roundtrip.
   - 14+ adversarial rejections (future timestamps, missing/tampered wire, tampered sha256,
-[redacted historical line]
+    tampered HMAC-SHA256 byte, tampered key-id byte, zero pillar, out-of-range weights).
 """
 
 from __future__ import annotations
@@ -156,7 +156,7 @@ def verify_all() -> None:
             assert diff == 0, f"q32 diff={diff} on idx={idx}"
             assert int(got["u_q16"]) == exp_q16
             assert int(got["min_pillar_q16"]) <= int(got["u_q16"]) <= int(got["max_pillar_q16"])
-            assert got["pq_verify_ok"] is True
+            assert got["receipt_verify_ok"] is True
 
             if idx % 10 == 0:
                 vcp = subprocess.run([str(CLI), "verify-cert", "--cert", str(cert_file)],
@@ -249,24 +249,24 @@ def verify_all() -> None:
         assert subprocess.run([str(CLI), "verify-cert", "--cert", str(tmp / "c10.json")], capture_output=True).returncode != 0
         rejections += 1
 
-[redacted historical line]
+        # 11: Tampered first half of receipt_mac_hex (byte 0)
         c11 = dict(orig_cert)
-        c11["pq_hybrid_sig_hex"] = flip_hex_first(orig_cert["pq_hybrid_sig_hex"])
+        c11["receipt_mac_hex"] = flip_hex_first(orig_cert["receipt_mac_hex"])
         (tmp / "c11.json").write_text(json.dumps(c11))
         assert subprocess.run([str(CLI), "verify-cert", "--cert", str(tmp / "c11.json")], capture_output=True).returncode != 0
         rejections += 1
 
-[redacted historical line]
+        # 12: Tampered second half of receipt_mac_hex (offset 32 hex chars = byte 16)
         c12 = dict(orig_cert)
-        shx = orig_cert["pq_hybrid_sig_hex"]
-        c12["pq_hybrid_sig_hex"] = shx[:128] + flip_hex_first(shx[128:])
+        shx = orig_cert["receipt_mac_hex"]
+        c12["receipt_mac_hex"] = shx[:32] + flip_hex_first(shx[32:])
         (tmp / "c12.json").write_text(json.dumps(c12))
         assert subprocess.run([str(CLI), "verify-cert", "--cert", str(tmp / "c12.json")], capture_output=True).returncode != 0
         rejections += 1
 
-        # 13: Tampered pq_hybrid_pk_hex
+        # 13: Tampered receipt_key_id_hex
         c13 = dict(orig_cert)
-        c13["pq_hybrid_pk_hex"] = flip_hex_first(orig_cert["pq_hybrid_pk_hex"])
+        c13["receipt_key_id_hex"] = flip_hex_first(orig_cert["receipt_key_id_hex"])
         (tmp / "c13.json").write_text(json.dumps(c13))
         assert subprocess.run([str(CLI), "verify-cert", "--cert", str(tmp / "c13.json")], capture_output=True).returncode != 0
         rejections += 1
@@ -277,7 +277,7 @@ def verify_all() -> None:
 
     print(
         f"ORACLE PASS: randomized=50 max_q32_diff={max_q32_diff} "
-        f"scale_invariance={scale_invariance_ok} wire_pq_certs=5 rejections={rejections}"
+        f"scale_invariance={scale_invariance_ok} wire_hmac_certs=5 rejections={rejections}"
     )
 
 

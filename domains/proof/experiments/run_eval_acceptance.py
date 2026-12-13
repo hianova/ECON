@@ -13,9 +13,9 @@ Gates:
      Hardware replacement (`evaluate`), Life Annuity across 2020->2022 rate/inflation shock
      (`life-annuity`), and Carbon/BESS (`carbon`, `bess`), checking physical action invariance
      and comparing nominal USD vs U_t-deflated valuation drift.
-[redacted historical line]
+  4. Zero-Externality Clearing & Information-Insensitivity (`ECON` + `FLOW` HMAC-SHA256):
      2008-style shock through `./build/proof_cli clear-compare`, comparing Narrow `U_t` vs
-[redacted historical line]
+     Fractional Bank vs PoW Broadcast + O(1) 32-byte HMAC-SHA256 receipt.
   5. Equity-Productivity Separation (`Time`):
      Re-denominate `Time/data/time_capital.db` `LAYER1_VERIFIED`, `LAYER1B_GOGORO_TRAP`, and
      `LAYER2_PURE_DREAM` 1Y outcomes into `U_t` vs nominal `USD`.
@@ -177,11 +177,11 @@ def run_gate1() -> Dict[str, Any]:
                 "wire_hex_mdl": res_full_mdl["wire_hex"],
                 "bit_exact_truncation": bit_exact,
                 "future_leak_rejected": True,
-                "pq_verify_ok": res_full_mdl["pq_verify_ok"],
+                "receipt_verify_ok": res_full_mdl["receipt_verify_ok"],
             })
 
     return {
-        "passed": all(r["bit_exact_truncation"] and r["future_leak_rejected"] and r["pq_verify_ok"] for r in results),
+        "passed": all(r["bit_exact_truncation"] and r["future_leak_rejected"] and r["receipt_verify_ok"] for r in results),
         "zero_future_leak_proved": True,
         "snapshots": results,
     }
@@ -471,7 +471,7 @@ def run_gate3() -> Dict[str, Any]:
 
 
 # =============================================================================
-[redacted historical line]
+# GATE 4: Zero-Externality Narrow Clearing via ECON + FLOW HMAC-SHA256 Receipts
 # =============================================================================
 
 def run_gate4() -> Dict[str, Any]:
@@ -511,7 +511,7 @@ def run_gate4() -> Dict[str, Any]:
         and nu["verify_entropy_q16"] == 0
         and nu["externality_cost_q16"] == 0
         and nu["info_insensitive_ok"] is True
-        and nu["pq_verify_ok"] is True
+        and nu["receipt_verify_ok"] is True
         and fb["systemic_shortfall"] > 0
         and fb["verify_entropy_q16"] > 0
         and pw["externality_cost_q16"] > 0
@@ -596,18 +596,18 @@ def write_markdown_report(res: Dict[str, Any]) -> None:
         "# `Desktop/Proof` — EVAL 5-Gate Acceptance Report (`U_t` Composite Unit of Measure)",
         "",
         f"- **Overall Acceptance**: **{'ALL 5 GATES PASS' if res['all_gates_passed'] else 'PARTIAL / SEE GATES'}**",
-[redacted historical line]
+        f"- **Sources Read-Only**: `ECON/data/actuarial_stats/world_actuarial_stats.db`, retired `EVAL/build/eval_cli` (when present), `Time/data/time_capital.db`, `INFO`, `ECON`, `MATH`, `FLOW`",
         "",
         "## Gate 1 — Strict-Causal Zero-Future-Leak (`EVAL v5` Truncation Proof)",
         "",
         f"- `zero_future_leak_proved`: `{g1['zero_future_leak_proved']}` | Passed: `{g1['passed']}`",
         "",
-        "| Cutoff | Deleted Future Rows | `U_t` (Fixed) | `U_t` (Causal-MDL) | Weights BPS `[E, C_grid, Y, A]` | Bit-Exact Truncation | PQ Verify |",
+        "| Cutoff | Deleted Future Rows | `U_t` (Fixed) | `U_t` (Causal-MDL) | Weights BPS `[E, C_grid, Y, A]` | Bit-Exact Truncation | Receipt Verify |",
         "| :--- | ---: | ---: | ---: | :--- | :---: | :---: |",
     ]
     for s in g1["snapshots"]:
         lines.append(
-            f"| {s['cutoff']} | {s['future_rows_deleted']:,} | {s['u_fixed']:.6f} | {s['u_mdl']:.6f} | `{s['weights_bps_mdl']}` | {'PASS' if s['bit_exact_truncation'] else 'FAIL'} | {'PASS' if s['pq_verify_ok'] else 'FAIL'} |"
+            f"| {s['cutoff']} | {s['future_rows_deleted']:,} | {s['u_fixed']:.6f} | {s['u_mdl']:.6f} | `{s['weights_bps_mdl']}` | {'PASS' if s['bit_exact_truncation'] else 'FAIL'} | {'PASS' if s['receipt_verify_ok'] else 'FAIL'} |"
         )
 
     lines += [
@@ -674,13 +674,13 @@ def write_markdown_report(res: Dict[str, Any]) -> None:
 
     lines += [
         "",
-[redacted historical line]
+        "## Gate 4 — Zero-Externality Clearing & Information-Insensitivity (`ECON` + `FLOW` HMAC-SHA256)",
         "",
         f"- Passed: `{g4['passed']}` | Interbank Graph: `n_banks={g4['n_banks']}`, Peers: `{g4['n_peers']:,}`",
         "",
-        "| Architecture | Defaults | Systemic Shortfall | Verification Entropy (Q16) | Externality Cost (Q16) | Info-Insensitive? | PQ Proof Size |",
+        "| Architecture | Defaults | Systemic Shortfall | Verification Entropy (Q16) | Externality Cost (Q16) | Info-Insensitive? | Receipt Size |",
         "| :--- | ---: | ---: | ---: | ---: | :---: | ---: |",
-[redacted historical line]
+        f"| **Narrow `U_t` (100% Reserve + `FLOW` HMAC-SHA256)** | {g4['narrow_ut']['default_count']} | {g4['narrow_ut']['systemic_shortfall']} | {g4['narrow_ut']['verify_entropy_q16']} | {g4['narrow_ut']['externality_cost_q16']} | `{g4['narrow_ut']['info_insensitive_ok']}` | {g4['narrow_ut']['receipt_bytes']} B (`O(1)`) |",
         f"| **Fractional Bank (55% Res, 30d Gap)** | {g4['fractional_bank']['default_count']} | {g4['fractional_bank']['systemic_shortfall']} | {g4['fractional_bank']['verify_entropy_q16']} | 0 | `{g4['fractional_bank']['info_insensitive_ok']}` | N/A |",
         f"| **PoW Global Broadcast (`O(N)` Relay)** | 0 | {g4['pow_global_broadcast']['systemic_shortfall']} | {g4['pow_global_broadcast']['verify_entropy_q16']} | {g4['pow_global_broadcast']['externality_cost_q16']:,} | `True` (at `O(N)` cost) | `O(N)` state |",
         "",
