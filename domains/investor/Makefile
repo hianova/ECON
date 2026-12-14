@@ -82,7 +82,7 @@ report: $(TARGET)
 	$(PYTHON) experiments/run_buffett_empirical.py
 
 audit: ring0
-	$(AUDITOR) check .
+	$(AUDITOR) scan -C . --bugs --include-untracked --strict
 	$(AUDITOR) bug csrc/investor_ring0.c -Iinclude --check-nsw --strict
 	$(AUDITOR) bug csrc/investor_cli.c -Iinclude --check-nsw --strict
 
